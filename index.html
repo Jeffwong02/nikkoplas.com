@@ -44,6 +44,7 @@
     {
       "@context": "https://schema.org",
       "@type": "ManufacturingBusiness",
+      "@id": "https://www.industrinikkoplas.com/#organization",
       "name": "Industri Nikkoplas Sdn. Bhd.",
       "alternateName": "Nikkoplas",
       "url": "https://www.industrinikkoplas.com",
@@ -67,8 +68,28 @@
         "latitude": 1.5104,
         "longitude": 103.7003
       },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=Industri+Nikkoplas+Sdn+Bhd+Tampoi+Johor+Bahru",
       "telephone": "+607-237-0021",
       "email": "bntee@nikkoplas.com",
+      "areaServed": [
+        { "@type": "City", "name": "Johor Bahru" },
+        { "@type": "State", "name": "Johor" },
+        { "@type": "Country", "name": "Malaysia" },
+        { "@type": "Country", "name": "Singapore" },
+        { "@type": "Country", "name": "Indonesia" },
+        { "@type": "Country", "name": "Thailand" },
+        { "@type": "Country", "name": "Vietnam" }
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "telephone": "+607-237-0021",
+          "email": "bntee@nikkoplas.com",
+          "areaServed": ["MY", "SG", "ID", "TH", "VN"],
+          "availableLanguage": ["English", "Malay", "Chinese"]
+        }
+      ],
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
@@ -1095,6 +1116,22 @@
     </div>
   </div>
 
+  <!-- SERVICE AREAS -->
+  <section id="service-areas" style="background: white;" aria-labelledby="areas-heading">
+    <div class="section-header">
+      <span class="section-label">Service Areas</span>
+      <h2 class="reveal" id="areas-heading">Serving Johor, Singapore &amp; Southeast Asia</h2>
+      <p class="reveal" style="color:var(--text-muted);max-width:720px;margin:16px auto 0;">From our factory in Tampoi, Johor Bahru, we supply moulded and finished plastic parts to manufacturers across the region.</p>
+      <div class="divider"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1100px;margin:0 auto;">
+      <a class="reveal" href="/locations/johor/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Johor</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Senai, Pasir Gudang, Kulai, Skudai, Iskandar Puteri, Batu Pahat</span></a>
+      <a class="reveal reveal-delay-1" href="/locations/singapore/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Singapore</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Moulding partner just across the Causeway for Singapore OEMs &amp; EMS</span></a>
+      <a class="reveal reveal-delay-2" href="/locations/malaysia/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Peninsular Malaysia</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Penang, Kulim, Klang Valley, Melaka, Negeri Sembilan</span></a>
+      <a class="reveal reveal-delay-3" href="/locations/southeast-asia/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Southeast Asia</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Batam, Indonesia, Thailand, Vietnam &amp; ASEAN export</span></a>
+    </div>
+  </section>
+
   <!-- FAQ -->
   <section id="faq" style="background: var(--bg-lighter);">
     <div class="section-header">
@@ -1141,6 +1178,16 @@
         </button>
         <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
           <div itemprop="text">Our manufacturing facility is located at 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia. We are approximately 8 km from the Johor Bahru city centre and within easy reach of Singapore via the Causeway.</div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
+          <span itemprop="name">Do you supply customers in Singapore and other countries?</span>
+          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
+        </button>
+        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+          <div itemprop="text">Yes. Besides Johor and the rest of Peninsular Malaysia, we supply customers in Singapore and other Southeast Asian countries such as Indonesia, Thailand and Vietnam. Parts can be delivered to Singapore by road or shipped via Johor and Singapore ports. See our <a href="/locations/">service areas</a> for details.</div>
         </div>
       </div>
 
@@ -1251,6 +1298,7 @@
     <a href="/machinery/">Machinery</a>
     <a href="/portfolio/">Portfolio</a>
     <a href="/certifications/">Certifications</a>
+    <a href="/locations/">Service Areas</a>
   </div>
   <p class="footer-meta">2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia</p>
   <p class="footer-meta">Tel: +607-237 0021 &nbsp;&bull;&nbsp; WhatsApp: 016-760 2667 &nbsp;&bull;&nbsp; bntee@nikkoplas.com</p>
