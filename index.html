@@ -809,6 +809,116 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <style>
+      /* ===== Homepage UX redesign: RFQ-first hero, one proof band, index of deeper pages ===== */
+      .hero-grid { position: relative; z-index: 1; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, .7fr); gap: 56px; align-items: center; }
+      .hero .hero-grid h1 { font-size: clamp(2.8rem, 5.4vw, 5.2rem) !important; }
+      .hero .hero-grid .hero-inner { max-width: none !important; }
+
+      .rfq-sheet { background: rgba(8,16,30,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.16); border-top: 3px solid var(--blue, #1f6bff); color: #fff; }
+      .rfq-head { padding: 22px 26px 6px; }
+      .rfq-tag { font: 500 .66rem var(--mono, monospace); letter-spacing: .2em; text-transform: uppercase; color: #8fb4e6; }
+      .rfq-sheet h2 { font-size: 1.65rem !important; line-height: 1.1; color: #fff; margin: 8px 0 0; }
+      .rfq-list { list-style: none; margin: 10px 0 0; padding: 0 26px; }
+      .rfq-list li { display: grid; grid-template-columns: 18px 1fr; column-gap: 14px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.1); }
+      .rfq-list li::before { content: ''; grid-row: 1 / 3; width: 14px; height: 14px; margin-top: 4px; border: 1.5px solid #5aa2ff; border-radius: 2px; }
+      .rfq-list strong { font: 600 1.08rem 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: #fff; }
+      .rfq-list span { font-size: .86rem; line-height: 1.5; color: #aeb9c9; }
+      .rfq-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding: 18px 26px 20px; }
+      .rfq-btn { display: block; text-align: center; padding: 14px 12px; background: var(--blue, #1f6bff); color: #fff; text-decoration: none; font-size: .74rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; border-radius: 2px; transition: background .2s; }
+      .rfq-btn:hover { background: #4d8dff; }
+      .rfq-btn-alt { background: transparent; border: 1px solid rgba(255,255,255,.35); }
+      .rfq-btn-alt:hover { background: rgba(255,255,255,.08); }
+      .rfq-btn:focus-visible, .ix-row:focus-visible, .m-act:focus-visible { outline: 2px solid #5aa2ff; outline-offset: 2px; }
+      .rfq-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; background: rgba(255,255,255,.12); border-top: 1px solid rgba(255,255,255,.12); }
+      .rfq-foot > div { background: rgba(8,16,30,.96); padding: 10px 26px 12px; }
+      .rfq-foot dt { font: 500 .6rem var(--mono, monospace); letter-spacing: .18em; text-transform: uppercase; color: #7d8ba0; }
+      .rfq-foot dd { margin: 2px 0 0; font-size: .82rem; color: #e3e9f2; }
+
+      /* Proof band: facts once, then customers */
+      section.proof { background: #fff; padding: 44px 5% 52px; }
+      .proof-facts { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--ink, #0a1424); border: 2px solid var(--ink, #0a1424); }
+      .proof-facts > div { background: #fff; padding: 12px 18px 14px; }
+      .proof-facts dt { font: 500 .62rem var(--mono, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+      .proof-facts dd { margin: 4px 0 0; font: 600 1.6rem 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; color: var(--ink, #0a1424); line-height: 1.1; }
+      .proof-clients { max-width: 1200px; margin: 34px auto 0; display: flex; align-items: center; justify-content: center; gap: 18px 44px; flex-wrap: wrap; }
+      .proof-label { font: 500 .68rem var(--mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+      .proof .clients-logos { gap: 20px 48px !important; }
+      .proof .client-logo-img { height: 38px; width: auto; filter: grayscale(1); opacity: .75; transition: filter .2s, opacity .2s; }
+      .proof .client-logo-img:hover { filter: none; opacity: 1; }
+
+      /* Quality policy inside About */
+      .policy { margin: 8px 0 26px; padding: 4px 0 4px 20px; border-left: 3px solid var(--blue, #1f6bff); }
+      .policy-label { font: 500 .64rem var(--mono, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+      .policy .quality-script { font-size: clamp(1.6rem, 2.6vw, 2.1rem); text-align: left; margin-top: 2px; }
+
+      /* Process ends with the ask */
+      .process-cta { max-width: 1100px; margin: 48px auto 0; padding-top: 28px; border-top: 1px solid var(--line, #e1e7ef); display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; }
+      .process-cta p { margin: 0; font-size: 1.05rem; color: var(--text); max-width: 52ch; }
+
+      /* Index of deeper pages (was six identical cards) */
+      section.ix { background: var(--bg-light); padding: 88px 5%; }
+      .ix-head { max-width: 1200px; margin: 0 auto 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 64px; align-items: end; }
+      .ix-head .section-label { grid-column: 1 / -1; }
+      .ix-head h2 { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.8rem); color: var(--ink, #0a1424); }
+      .ix-head p { margin: 0; color: var(--text-muted); }
+      .ix-head p a { color: var(--primary) !important; }
+      .ix-list { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; border-top: 2px solid var(--ink, #0a1424); }
+      .ix-row { display: grid; grid-template-columns: minmax(0, 1fr) 24px; column-gap: 16px; padding: 22px 4px 24px; border-bottom: 1px solid #d5dde8; text-decoration: none; transition: background .2s; }
+      .ix-row h3 { margin: 0 0 4px; font-size: 1.3rem; color: var(--ink, #0a1424); transition: color .2s; }
+      .ix-row p { grid-column: 1; margin: 0; font-size: .92rem; line-height: 1.6; color: var(--text-muted); }
+      .ix-go { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--blue, #1f6bff); font-size: 1.2rem; transition: transform .2s; }
+      .ix-row:hover { background: #fff; }
+      .ix-row:hover h3 { color: var(--blue, #1f6bff); }
+      .ix-row:hover .ix-go { transform: translateX(4px); }
+
+      /* Finishing cards are a menu, not a sequence: no numbers */
+      #secondary a.sec-card::after { content: none !important; }
+
+      /* Service areas as a route legend (matches /locations/ pages) */
+      .sa-legend { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink, #0a1424); }
+      .sa-item { display: flex; flex-direction: column; gap: 4px; padding: 24px 22px 26px; text-decoration: none; border-bottom: 1px solid #d5dde8; transition: background .2s; }
+      .sa-item + .sa-item { border-left: 1px solid #d5dde8; }
+      .sa-item:hover { background: var(--bg-light); }
+      .sa-item:focus-visible { outline: 2px solid #1f6bff; outline-offset: -2px; }
+      .sa-sw { width: 30px; height: 6px; border-radius: 3px; background: var(--c); margin-bottom: 12px; }
+      .sa-sea { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
+      .sa-item strong { font: 600 1.4rem 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .03em; color: var(--ink, #0a1424); }
+      .sa-mode { font: 500 .66rem var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--blue, #1f6bff); }
+      .sa-stops { font-size: .9rem; line-height: 1.6; color: var(--text-muted); margin-top: 6px; flex: 1; }
+      .sa-go { margin-top: 14px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue, #1f6bff); }
+      @media (max-width: 1000px) { .sa-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sa-item:nth-child(3) { border-left: 0; } }
+      @media (max-width: 560px) { .sa-legend { grid-template-columns: 1fr; } .sa-item + .sa-item { border-left: 0; } }
+      .ix-head h2 { line-height: 1.02 !important; }
+      .proof-facts { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.45fr); }
+      /* Mobile quick actions */
+      .m-actionbar { display: none; }
+      @media (max-width: 1000px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+        .rfq-sheet { max-width: 560px; }
+        .proof-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .ix-head, .ix-list { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 760px) {
+        .rfq-head, .rfq-list { padding-left: 18px; padding-right: 18px; }
+        .rfq-actions { padding: 16px 18px 18px; }
+        .rfq-foot > div { padding: 10px 18px 12px; }
+        section.proof { padding: 32px 16px 40px; }
+        .proof-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .proof-facts > div:last-child { grid-column: 1 / -1; }
+        .proof-facts dd { font-size: 1.35rem; }
+        section.ix { padding: 64px 16px; }
+        .whatsapp-float { display: none !important; }
+        .hero .hero-actions { display: none; }
+        .hero { min-height: 0 !important; padding-top: 56px !important; padding-bottom: 48px !important; }
+        .m-actionbar { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 999; background: rgba(255,255,255,.2); box-shadow: 0 -8px 24px rgba(10,20,36,.25); padding-bottom: env(safe-area-inset-bottom); }
+        .m-act { display: block; text-align: center; padding: 16px 8px; background: var(--blue, #1f6bff); color: #fff; font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+        .m-act-wa { background: #0f7a6d; }
+        body { padding-bottom: 56px; }
+        #nk-chat-launcher { bottom: 72px !important; right: 16px !important; }
+      }
+    </style>
+
 </head>
 <body>
 
@@ -842,73 +952,62 @@
 
   <!-- HERO -->
   <section class="hero" aria-label="Hero">
+    <div class="hero-grid">
     <div class="hero-inner">
       <div class="hero-badge reveal">
         <span class="hero-badge-dot"></span>
         ISO 9001:2015 &amp; ISO 14001:2015 Certified
       </div>
       <h1 class="reveal reveal-delay-1">Precision Plastic<br><span>Injection Moulding</span><br>in Johor Bahru</h1>
-      <p class="reveal reveal-delay-2">Industri Nikkoplas Sdn. Bhd. &mdash; 38+ years of plastic injection moulding experience in Johor Bahru. A one-stop manufacturing service from moulding to secondary process and sub-assembly, delivering precision PS, ABS, PC and engineering resin components for OEM clients across industries.</p>
+      <p class="reveal reveal-delay-2">Industri Nikkoplas Sdn. Bhd. has moulded plastic parts in Johor Bahru since 1988. We mould, paint, print and assemble PS, ABS, PC and engineering-resin components for OEMs &mdash; all under one roof.</p>
       <div class="hero-actions reveal reveal-delay-3">
-        <a href="#contact" class="hero-cta">Get a Quote</a>
-        <a href="/capabilities/" class="hero-cta-outline">Our Capabilities &rarr;</a>
-      </div>
-      <div class="hero-stats reveal reveal-delay-4">
-        <div>
-          <span class="hero-stat-val">38+</span>
-          <span class="hero-stat-label">Years in Business</span>
-        </div>
-        <div>
-          <span class="hero-stat-val">26</span>
-          <span class="hero-stat-label">Moulding Machines</span>
-        </div>
-        <div>
-          <span class="hero-stat-val">50&ndash;450T</span>
-          <span class="hero-stat-label">Clamping Force</span>
-        </div>
-        <div>
-          <span class="hero-stat-val">ISO</span>
-          <span class="hero-stat-label">9001 &amp; 14001</span>
-        </div>
+        <a href="#contact" class="hero-cta">Request a quote</a>
+        <a href="/capabilities/" class="hero-cta-outline">See our capabilities &rarr;</a>
       </div>
     </div>
-  </section>
-
-  <!-- TRUST BAR -->
-  <div class="trust-bar" aria-label="Certifications and trust signals">
-    <div class="trust-item">
-      <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-      ISO 9001:2015 Certified
-    </div>
-    <div class="trust-item">
-      <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-      ISO 14001:2015 Certified
-    </div>
-    <div class="trust-item">
-      <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      Est. 1988 &mdash; 38+ Years
-    </div>
-    <div class="trust-item">
-      <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      MNC Approved Supplier
-    </div>
-    <div class="trust-item">
-      <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-      In-House Secondary Processing
-    </div>
-    <div class="trust-item">
-      <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      Located in the Johor&ndash;Singapore SEZ
-    </div>
+    <aside class="rfq-sheet reveal reveal-delay-2" aria-labelledby="rfq-heading">
+      <div class="rfq-head">
+        <span class="rfq-tag">RFQ checklist</span>
+        <h2 id="rfq-heading">To quote your part, send us</h2>
+      </div>
+      <ul class="rfq-list">
+        <li><strong>3D drawing</strong><span>STEP or IGS file of the part</span></li>
+        <li><strong>Material</strong><span>PS, ABS, PC, PP or an engineering grade</span></li>
+        <li><strong>Finish</strong><span>Painting, printing, hot stamping or assembly needed</span></li>
+        <li><strong>Annual volume</strong><span>Estimated pieces per year</span></li>
+      </ul>
+      <div class="rfq-actions">
+        <a class="rfq-btn" href="mailto:bntee@nikkoplas.com?subject=RFQ%20for%20plastic%20moulded%20part">Email your drawing</a>
+        <a class="rfq-btn rfq-btn-alt" href="https://wa.me/60167602667" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <dl class="rfq-foot">
+        <div><dt>Reply</dt><dd>Quotation within 5 working days</dd></div>
+        <div><dt>Email</dt><dd>bntee@nikkoplas.com</dd></div>
+      </dl>
+    </aside>
   </div>
-
-  <!-- QUALITY POLICY -->
-  <section class="quality-band" aria-label="Quality Policy">
-    <span class="section-label">Our Quality Policy</span>
-    <p class="quality-script reveal"><span>Reliable Quality,</span> <span>Timely Delivery,</span> <span>Competitive Cost</span></p>
   </section>
 
-  <!-- ABOUT -->
+    <!-- PROOF -->
+  <section class="proof" aria-label="Company facts and customers">
+    <dl class="proof-facts">
+      <div><dt>Established</dt><dd>1988</dd></div>
+      <div><dt>Moulding machines</dt><dd>26</dd></div>
+      <div><dt>Clamping force</dt><dd>50&ndash;450 T</dd></div>
+      <div><dt>Certified</dt><dd>ISO 9001 &middot; 14001</dd></div>
+      <div><dt>Location</dt><dd>Johor&ndash;Singapore SEZ</dd></div>
+    </dl>
+    <div class="proof-clients">
+      <span class="proof-label">Approved supplier to multinational OEMs, including</span>
+      <div class="clients-logos">
+      <img src="/panasonic-logo.webp" alt="Panasonic" class="client-logo-img" loading="lazy" width="200" height="38">
+      <img src="/intretech-logo.webp" alt="Intretech" class="client-logo-img" loading="lazy" width="200" height="38">
+      <img src="/BMnagano-logo.png" alt="BM Nagano" class="client-logo-img" loading="lazy" width="200" height="38">
+    </div>
+    </div>
+  </section>
+
+<!-- ABOUT -->
   <div class="about-strip" id="about">
     <div class="about-img">
       <img src="/factory-floor.webp" alt="Injection moulding production floor at Industri Nikkoplas, Johor Bahru" width="960" height="1280" loading="lazy">
@@ -919,113 +1018,14 @@
       <p class="reveal">Industri Nikkoplas Sdn. Bhd. is an ISO 9001:2015 and ISO 14001:2015 certified precision plastic injection moulding manufacturer based in Johor Bahru, Malaysia. We have supplied quality plastic components to leading OEM clients across a wide range of industries for more than 38 years.</p>
       <p class="reveal">Our 26-machine fleet (50T&ndash;450T) processes PS, ABS, PC, PP, and engineering resins with tight tolerances. Every part is backed by in-house secondary processing &mdash; spray painting, silk screen printing, hot stamping, pad printing, and ultrasonic welding &mdash; under one ISO-controlled roof.</p>
       <p class="reveal">Our Johor Bahru facility sits within the Johor&ndash;Singapore Special Economic Zone (JS-SEZ), giving OEM and Tier 1 buyers streamlined cross-border logistics and easy access to the Singapore supply chain and port network &mdash; alongside Malaysia&rsquo;s competitive manufacturing cost base.</p>
-      <div class="cert-chips reveal">
-        <span class="cert-chip">ISO 9001:2015</span>
-        <span class="cert-chip">ISO 14001:2015</span>
-        <span class="cert-chip">MNC Supplier</span>
-        <span class="cert-chip">Johor&ndash;Singapore SEZ</span>
-      </div>
+      <blockquote class="policy reveal">
+        <span class="policy-label">Our quality policy</span>
+        <p class="quality-script"><span>Reliable Quality,</span> <span>Timely Delivery,</span> <span>Competitive Cost</span></p>
+      </blockquote>
       <a href="/about/" class="card-link" style="margin-top:28px;">Learn More About Us &rarr;</a>
     </div>
   </div>
 
-  <!-- CAPABILITIES -->
-  <section id="capabilities">
-    <div class="section-header">
-      <span class="section-label">Core Capabilities</span>
-      <h2 class="reveal">What We Make &amp; How We Make It</h2>
-      <p class="reveal">Full-service plastic injection moulding with DFM support, multi-cavity tooling, and <a href="/capabilities/one-stop-molding-finishing/" style="color:var(--primary);font-weight:700;">in-house finishing</a> — from prototype to <a href="/capabilities/small-to-mid-tonnage-precision-molding/" style="color:var(--primary);font-weight:700;">small-to-mid tonnage</a> serial production.</p>
-      <div class="divider"></div>
-    </div>
-    <div class="services-grid">
-      <a href="/capabilities/" class="service-card reveal reveal-delay-1">
-        <div class="card-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-        </div>
-        <h3>Precision Injection Moulding</h3>
-        <p>26 horizontal machines from 50T to 450T clamping force. Single-cavity to multi-cavity and family tooling for efficient production of PS, ABS, PC, PP, and engineering resin components.</p>
-        <span class="card-link">View Capabilities &rarr;</span>
-      </a>
-      <a href="/machinery/" class="service-card reveal reveal-delay-2">
-        <div class="card-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        </div>
-        <h3>Machinery &amp; Fleet</h3>
-        <p>A modern fleet of 26 horizontal injection moulding machines maintained for uptime. Large-tonnage capability (up to 450T) supports medium-to-large engineering and industrial parts.</p>
-        <span class="card-link">View Machinery &rarr;</span>
-      </a>
-      <a href="/secondary-processes/" class="service-card reveal reveal-delay-3">
-        <div class="card-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        </div>
-        <h3>In-House Secondary Processing</h3>
-        <p>Silk screen printing, pad printing, spray painting, hot stamping, and ultrasonic welding &mdash; all under one ISO-certified roof, eliminating outsourcing delays and quality risks.</p>
-        <span class="card-link">Explore Services &rarr;</span>
-      </a>
-      <a href="/portfolio/" class="service-card reveal reveal-delay-4">
-        <div class="card-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        </div>
-        <h3>Portfolio &amp; Track Record</h3>
-        <p>Decades of production across consumer electronics, telecommunication equipment, home appliances, and industrial enclosures. See the range of components we manufacture.</p>
-        <span class="card-link">View Portfolio &rarr;</span>
-      </a>
-      <a href="/certifications/" class="service-card reveal reveal-delay-5">
-        <div class="card-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-        </div>
-        <h3>Quality &amp; Certifications</h3>
-        <p>ISO 9001:2015 and ISO 14001:2015 certified. Full inspection records, traceability, and supplier-specific quality protocols for major clients.</p>
-        <span class="card-link">View Certifications &rarr;</span>
-      </a>
-      <a href="/industries/electronics-telecom-engineering/" class="service-card reveal reveal-delay-6">
-        <div class="card-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="15" x2="4" y2="15"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="15" x2="22" y2="15"/></svg>
-        </div>
-        <h3>Electronic, Telecom &amp; Engineering Plastics</h3>
-        <p>Connector housings, telecom enclosures and precision engineering-grade components. Tight tolerances, FAI documentation, and supply chain reliability for OEM buyers.</p>
-        <span class="card-link">Industries Page &rarr;</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- STATS -->
-  <div class="stats-band" aria-label="Key statistics">
-    <div class="reveal">
-      <span class="stat-val">38<span>+</span></span>
-      <span class="stat-label">Years in Manufacturing</span>
-    </div>
-    <div class="reveal reveal-delay-1">
-      <span class="stat-val">26</span>
-      <span class="stat-label">Injection Moulding Machines</span>
-    </div>
-    <div class="reveal reveal-delay-2">
-      <span class="stat-val">450<span>T</span></span>
-      <span class="stat-label">Max Clamping Force</span>
-    </div>
-    <div class="reveal reveal-delay-3">
-      <span class="stat-val">2<span>x</span></span>
-      <span class="stat-label">ISO Certifications</span>
-    </div>
-  </div>
-
-  <!-- PROCESS (redesign) -->
-  <section class="np-process" id="process" aria-labelledby="process-heading">
-    <div class="section-header">
-      <span class="section-label">How We Work</span>
-      <h2 class="reveal" id="process-heading">From Drawing to Finished Part</h2>
-      <p class="reveal">One production schedule, one quality system, one point of contact &mdash; here is how a part moves through our Johor Bahru facility.</p>
-      <div class="divider"></div>
-    </div>
-    <ol class="np-steps">
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">01</span><h3>Send Your Drawings</h3><p>Share 3D files (STEP / IGS), material, finish and annual volume.</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">02</span><h3>Tonnage Fit &amp; RFQ</h3><p>We match your part to the right machine tier and reply with an RFQ within 5 working days.</p></li>
-      <li class="np-step reveal reveal-delay-3"><span class="np-step-num">03</span><h3>Tooling &amp; DFM</h3><p>Mould design and DFM review with our tooling partner &mdash; wall thickness, draft, gates, weld lines.</p></li>
-      <li class="np-step reveal reveal-delay-4"><span class="np-step-num">04</span><h3>Injection Moulding</h3><p>Production on 26 machines from 50T to 450T in PS, ABS, PC, PP and engineering resins.</p></li>
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">05</span><h3>Finishing &amp; Assembly</h3><p>Spray painting, printing, hot stamping, ultrasonic welding and sub-assembly &mdash; all in-house.</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">06</span><h3>Inspection &amp; Delivery</h3><p>ISO 9001 controlled inspection records and traceability, shipped ready to install.</p></li>
-    </ol>
-  </section>
   <!-- FLEET & MATERIALS (redesign) -->
   <section class="np-fleet" id="fleet" aria-labelledby="fleet-heading">
     <div class="np-fleet-inner">
@@ -1046,7 +1046,7 @@
           <span class="np-tier-name">Precision micro moulding</span>
         </div>
         <div class="np-tier">
-          <div class="np-tier-head"><span class="np-tier-range">120T &ndash; 250T</span><span class="np-tier-units">10 units</span></div>
+          <div class="np-tier-head"><span class="np-tier-range">120T &ndash; 250T</span><span class="np-tier-units">11 units</span></div>
           <div class="np-bar" role="img" aria-label="11 / 26"><span style="--w:100%"></span></div>
           <span class="np-tier-name">Mid-range industrial</span>
         </div>
@@ -1106,17 +1106,69 @@
     </div>
   </section>
 
-  <!-- CLIENTS -->
-  <div class="clients-strip">
-    <span class="clients-label">Trusted by Leading Brands</span>
-    <div class="clients-logos">
-      <img src="/panasonic-logo.webp" alt="Panasonic" class="client-logo-img" loading="lazy" width="200" height="38">
-      <img src="/intretech-logo.webp" alt="Intretech" class="client-logo-img" loading="lazy" width="200" height="38">
-      <img src="/BMnagano-logo.png" alt="BM Nagano" class="client-logo-img" loading="lazy" width="200" height="38">
+  <!-- PROCESS (redesign) -->
+  <section class="np-process" id="process" aria-labelledby="process-heading">
+    <div class="section-header">
+      <span class="section-label">How We Work</span>
+      <h2 class="reveal" id="process-heading">From Drawing to Finished Part</h2>
+      <p class="reveal">One production schedule, one quality system, one point of contact &mdash; here is how a part moves through our Johor Bahru facility.</p>
+      <div class="divider"></div>
     </div>
-  </div>
+    <ol class="np-steps">
+      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">01</span><h3>Send Your Drawings</h3><p>Share 3D files (STEP / IGS), material, finish and annual volume.</p></li>
+      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">02</span><h3>Tonnage Fit &amp; RFQ</h3><p>We match your part to the right machine tier and reply with an RFQ within 5 working days.</p></li>
+      <li class="np-step reveal reveal-delay-3"><span class="np-step-num">03</span><h3>Tooling &amp; DFM</h3><p>Mould design and DFM review with our tooling partner &mdash; wall thickness, draft, gates, weld lines.</p></li>
+      <li class="np-step reveal reveal-delay-4"><span class="np-step-num">04</span><h3>Injection Moulding</h3><p>Production on 26 machines from 50T to 450T in PS, ABS, PC, PP and engineering resins.</p></li>
+      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">05</span><h3>Finishing &amp; Assembly</h3><p>Spray painting, printing, hot stamping, ultrasonic welding and sub-assembly &mdash; all in-house.</p></li>
+      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">06</span><h3>Inspection &amp; Delivery</h3><p>ISO 9001 controlled inspection records and traceability, shipped ready to install.</p></li>
+    </ol>
+    <div class="process-cta reveal">
+      <p>Start with step one: send your drawing, material, finish and annual volume.</p>
+      <a href="#contact" class="hero-cta">Send your drawing</a>
+    </div>
+  </section>
+    <!-- CAPABILITIES (index) -->
+  <section id="capabilities" class="ix" aria-labelledby="ix-heading">
+    <div class="ix-head">
+      <span class="section-label">Explore</span>
+      <h2 class="reveal" id="ix-heading">What We Make &amp; How We Make It</h2>
+      <p class="reveal">Full-service plastic injection moulding with DFM support, multi-cavity tooling, and <a href="/capabilities/one-stop-molding-finishing/" style="color:var(--primary);font-weight:700;">in-house finishing</a> — from prototype to <a href="/capabilities/small-to-mid-tonnage-precision-molding/" style="color:var(--primary);font-weight:700;">small-to-mid tonnage</a> serial production.</p>
+    </div>
+    <div class="ix-list">
+      <a href="/capabilities/" class="ix-row reveal">
+        <h3>Precision Injection Moulding</h3>
+        <p>26 horizontal machines from 50T to 450T clamping force. Single-cavity to multi-cavity and family tooling for efficient production of PS, ABS, PC, PP, and engineering resin components.</p>
+        <span class="ix-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="/machinery/" class="ix-row reveal">
+        <h3>Machinery &amp; Fleet</h3>
+        <p>A modern fleet of 26 horizontal injection moulding machines maintained for uptime. Large-tonnage capability (up to 450T) supports medium-to-large engineering and industrial parts.</p>
+        <span class="ix-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="/secondary-processes/" class="ix-row reveal">
+        <h3>In-House Secondary Processing</h3>
+        <p>Silk screen printing, pad printing, spray painting, hot stamping, and ultrasonic welding &mdash; all under one ISO-certified roof, eliminating outsourcing delays and quality risks.</p>
+        <span class="ix-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="/portfolio/" class="ix-row reveal">
+        <h3>Portfolio &amp; Track Record</h3>
+        <p>Decades of production across consumer electronics, telecommunication equipment, home appliances, and industrial enclosures. See the range of components we manufacture.</p>
+        <span class="ix-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="/certifications/" class="ix-row reveal">
+        <h3>Quality &amp; Certifications</h3>
+        <p>ISO 9001:2015 and ISO 14001:2015 certified. Full inspection records, traceability, and supplier-specific quality protocols for major clients.</p>
+        <span class="ix-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="/industries/electronics-telecom-engineering/" class="ix-row reveal">
+        <h3>Electronic, Telecom &amp; Engineering Plastics</h3>
+        <p>Connector housings, telecom enclosures and precision engineering-grade components. Tight tolerances, FAI documentation, and supply chain reliability for OEM buyers.</p>
+        <span class="ix-go" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </section>
 
-  <!-- SERVICE AREAS -->
+<!-- SERVICE AREAS -->
   <section id="service-areas" style="background: white;" aria-labelledby="areas-heading">
     <div class="section-header">
       <span class="section-label">Service Areas</span>
@@ -1124,11 +1176,11 @@
       <p class="reveal" style="color:var(--text-muted);max-width:720px;margin:16px auto 0;">From our factory in Tampoi, Johor Bahru, we supply moulded and finished plastic parts to manufacturers across the region.</p>
       <div class="divider"></div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1100px;margin:0 auto;">
-      <a class="reveal" href="/locations/johor/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Johor</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Senai, Pasir Gudang, Kulai, Skudai, Iskandar Puteri, Batu Pahat</span></a>
-      <a class="reveal reveal-delay-1" href="/locations/singapore/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Singapore</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Moulding partner just across the Causeway for Singapore OEMs &amp; EMS</span></a>
-      <a class="reveal reveal-delay-2" href="/locations/malaysia/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Peninsular Malaysia</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Penang, Kulim, Klang Valley, Melaka, Negeri Sembilan</span></a>
-      <a class="reveal reveal-delay-3" href="/locations/southeast-asia/" style="display:block;text-decoration:none;background:var(--bg-light);border-radius:12px;padding:22px;"><strong style="color:var(--secondary);">Southeast Asia</strong><br><span style="color:var(--text-muted);font-size:0.9rem;">Batam, Indonesia, Thailand, Vietnam &amp; ASEAN export</span></a>
+    <div class="sa-legend">
+      <a href="/locations/johor/" class="sa-item reveal"><span class="sa-sw" style="--c:#5aa2ff"></span><strong>Johor</strong><span class="sa-mode">Road</span><span class="sa-stops">Senai, Pasir Gudang, Kulai, Skudai, Iskandar Puteri, Batu Pahat</span><span class="sa-go">View Johor &rarr;</span></a>
+      <a href="/locations/singapore/" class="sa-item reveal"><span class="sa-sw" style="--c:#1f6bff"></span><strong>Singapore</strong><span class="sa-mode">Road via Causeway</span><span class="sa-stops">Moulding partner just across the Causeway for Singapore OEMs &amp; EMS</span><span class="sa-go">View Singapore &rarr;</span></a>
+      <a href="/locations/malaysia/" class="sa-item reveal"><span class="sa-sw" style="--c:#0a1424"></span><strong>Peninsular Malaysia</strong><span class="sa-mode">Road via North–South Expressway</span><span class="sa-stops">Penang, Kulim, Klang Valley, Melaka, Negeri Sembilan</span><span class="sa-go">View Peninsular Malaysia &rarr;</span></a>
+      <a href="/locations/southeast-asia/" class="sa-item reveal"><span class="sa-sw sa-sea" style="--c:#8fb4e6"></span><strong>Southeast Asia</strong><span class="sa-mode">Sea freight</span><span class="sa-stops">Batam, Indonesia, Thailand, Vietnam &amp; ASEAN export</span><span class="sa-go">View Southeast Asia &rarr;</span></a>
     </div>
   </section>
 
@@ -1304,6 +1356,11 @@
   <p class="footer-meta">Tel: +607-237 0021 &nbsp;&bull;&nbsp; WhatsApp: 016-760 2667 &nbsp;&bull;&nbsp; bntee@nikkoplas.com</p>
   <p class="footer-meta">&copy; 2026 Industri Nikkoplas Sdn. Bhd. All rights reserved.</p>
 </footer>
+
+<div class="m-actionbar" aria-label="Quick actions">
+  <a href="#contact" class="m-act">Request a quote</a>
+  <a href="https://wa.me/60167602667" class="m-act m-act-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+</div>
 
 <a href="https://wa.me/60167602667" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
