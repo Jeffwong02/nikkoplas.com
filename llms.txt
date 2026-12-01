@@ -13,6 +13,13 @@ Languages: English (default), Traditional Chinese (/zh/), Japanese (/ja/), Korea
 - [Industries: Electronics, Telecom & Engineering](https://www.industrinikkoplas.com/industries/electronics-telecom-engineering/): Connector housings, telecom enclosures, engineering components
 - [Portfolio](https://www.industrinikkoplas.com/portfolio/): Examples of moulded components
 
+## Service areas
+- [Service Areas overview](https://www.industrinikkoplas.com/locations/): Johor, Singapore, Peninsular Malaysia and Southeast Asia
+- [Johor](https://www.industrinikkoplas.com/locations/johor/): Senai, Pasir Gudang, Kulai, Skudai, Iskandar Puteri, Batu Pahat
+- [Singapore](https://www.industrinikkoplas.com/locations/singapore/): Moulding partner across the Causeway for Singapore OEMs and EMS
+- [Peninsular Malaysia](https://www.industrinikkoplas.com/locations/malaysia/): Penang, Kulim, Klang Valley, Melaka, Negeri Sembilan
+- [Southeast Asia](https://www.industrinikkoplas.com/locations/southeast-asia/): Batam/Indonesia, Thailand, Vietnam and ASEAN export
+
 ## Injection moulding
 - [Capabilities](https://www.industrinikkoplas.com/capabilities/): Overview of moulding, finishing and sub-assembly
 - [One-Stop Moulding, Finishing & Sub-Assembly](https://www.industrinikkoplas.com/capabilities/one-stop-molding-finishing/)
