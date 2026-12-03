@@ -188,10 +188,10 @@
         <div class="ib-phases" id="phases">
             <span class="ib-phase">Clamp</span><span class="ib-phase">Inject</span><span class="ib-phase">Hold</span><span class="ib-phase">Cool</span><span class="ib-phase">Eject</span>
         </div>
-        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom · Drop a PDF drawing or logo anywhere</div>
+        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom · Drop a drawing, 3D model or logo anywhere</div>
         <div class="ib-drop" id="dropZone"><div><b>Drop a drawing or your logo</b><span>PDF drawing → we estimate the process and run it in 3D<br>Image → we print it on your part<br>Files stay on your device.</span></div></div>
         <div class="ib-toast" id="toast" role="status" aria-live="polite"></div>
-        <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf,.step,.stp,.iges,.igs,.brep,.sldprt,.sldasm,.prt,.ipt,.catpart,.x_t" hidden>
         <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden>
     </div>
 
@@ -291,7 +291,7 @@ camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 controls.enableDamping = true;
-controls.minDistance = 0.5; controls.maxDistance = 24;
+controls.minDistance = 0.25; controls.maxDistance = 24;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.enablePan = false;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.35;
@@ -630,8 +630,12 @@ const PART_BUILDERS = {
     return { group: g, logo: { w: 0.4, y: 0.575, z: 0.1 } };
   },
   custom(mat) {
-    // open shell from the drawing's overall size and wall, scaled to fit the mould
     const d = state.drawing, k = 1.3 / Math.max(d.L, d.W), g = new THREE.Group();
+    if (d.geo) { // the customer's own 3D model
+      const m = mesh(d.geo, mat); m.scale.setScalar(1.3 / Math.max(d.geo.boundingBox.max.x - d.geo.boundingBox.min.x, d.geo.boundingBox.max.z - d.geo.boundingBox.min.z)); g.add(m);
+      return { group: g, logo: { w: d.W * k * 0.5, y: d.H * k + 0.004, z: 0 } };
+    }
+    // open shell from the drawing's overall size and wall, scaled to fit the mould
     const W = d.L * k, D = d.W * k, H = Math.max(d.H * k, 0.05), t = Math.min(Math.max(d.wall * k, 0.025), Math.min(W, D) / 4, H);
     const rad = d.round && Math.abs(d.L - d.W) < 0.01 ? Math.min(W, D) / 2 : Math.min(W, D) * 0.08;
     if (H <= t * 1.6) { // flat plate
@@ -849,7 +853,7 @@ async function runMoulding() {
   revealPart = buildPart(true); revealPart.scale.setScalar(partScale());
   revealPart.position.copy(REVEAL).add(V(0, -shot.userData.h1 / 2, 0)); revealPart.rotation.x = 0.35;
   scene.add(revealPart);
-  const dist = Math.max(0.75, pw * 3.4);
+  const dist = Math.max(0.35, pw * 3.4);
   flyCamera(REVEAL.clone().add(V(0.55, 0.38, 1).multiplyScalar(dist * fit())), REVEAL.clone(), 1500);
   burst(fin === 'foil' ? 0xffd166 : fin === 'spray' ? 0xbfe0ff : fin === 'pad' ? 0x5aa2ff : 0xffffff, REVEAL.clone(), ps);
   const rs = revealPart.scale.x;
@@ -891,6 +895,7 @@ function frame(now) {
   }
   updatePellets(dt, ms);
   if (revealPart && !state.busy) revealPart.rotation.y += dt * 0.6;
+  if (sheet?.userData.spin) sheet.rotation.y += dt * 0.5;
   ring.rotation.z += dt * 0.4;
   if (spkLife > 0) {
     spkLife -= dt * 0.8; spkMat.opacity = Math.max(spkLife, 0);
@@ -1087,7 +1092,7 @@ const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
 addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; dropZone.classList.add('on'); });
 addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
 addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0) { dragDepth = 0; dropZone.classList.remove('on'); } });
-addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; dropZone.classList.remove('on'); const f = e.dataTransfer.files[0]; isPdf(f) ? loadDrawing(f) : loadLogo(f); });
+addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; dropZone.classList.remove('on'); const f = e.dataTransfer.files[0]; isPdf(f) ? loadDrawing(f) : isCad(f) ? loadModel(f) : isNative(f) ? loadNative(f) : loadLogo(f); });
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadLogo(f); });
 
 /* ------------------------------------------------ PDF drawing → process */
@@ -1280,7 +1285,7 @@ function showSheet(canvas) {
   const page = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
   const frame = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.12, h + 0.12), new THREE.MeshBasicMaterial({ color: 0x1f6bff, side: THREE.DoubleSide }));
   frame.position.z = -0.01; sheet.add(frame, page);
-  sheet.position.set(-1.6, 5.4, -2.8); sheet.rotation.y = 0.15; sheet.scale.setScalar(0.001);
+  sheet.position.set(-2.4, 6.9, -2.8); sheet.rotation.y = 0.15; sheet.scale.setScalar(0.001);
   scene.add(sheet);
   tween(900, k => sheet && sheet.scale.setScalar(Math.max(k, 0.001)), ease.back);
 }
@@ -1318,7 +1323,7 @@ async function loadDrawing(file) {
   if (!state.drawing) builderSnapshot = { tonnage: state.tonnage, material: state.material, colour: state.colour, part: state.part, finish: state.finish, step: state.step, done: state.done };
   const v = (k, dflt) => f[k] ? f[k].v : dflt, s = (k, dflt = 'default') => f[k] ? f[k].src : dflt;
   state.drawing = {
-    file: file.name, pages, thumb: canvas.toDataURL('image/jpeg', 0.8), textFound: f.textFound,
+    file: file.name, pages, kind: 'pdf', thumb: canvas.toDataURL('image/jpeg', 0.8), textFound: f.textFound,
     name: v('name', file.name.replace(/\.pdf$/i, '')), partNo: v('partNo', ''), status: v('status', null), inch: v('inch', false),
     round: v('round', false), material: v('material', 'ABS'), colour: v('colour', 'natural'), L: v('L', 100), W: v('W', 60), H: v('H', 20), wall: v('wall', 2),
     weight: v('weight', null), volume: v('volume', null), cav: 'auto', moq: null, eau: null,
@@ -1328,9 +1333,126 @@ async function loadDrawing(file) {
   if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
   state.done = false;
   showSheet(canvas);
-  flyCamera(homePos().add(new THREE.Vector3(-1, 1.2, 1)), new THREE.Vector3(-0.8, 3.2, -0.5), 1200);
+  flyCamera(homePos().add(new THREE.Vector3(-1, 2.6, 1)), new THREE.Vector3(-1.2, 4.4, -0.8), 1200);
   toast(f.textFound ? 'Drawing read ✓ Check the values we picked up.' : 'No text found (scanned drawing?). Type the main dimensions in.');
   render();
+}
+// 3D CAD: STEP / IGES / BREP are read in the browser with OpenCascade (occt-import-js, WebAssembly).
+// Native CAD (SolidWorks, Creo, NX, Inventor, CATIA) can't be opened in a browser: we keep the file name and ask for a STEP export.
+const OCCT = 'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/';
+const CAD_EXT = /\.(step|stp|iges|igs|brep)$/i, NATIVE_EXT = /\.(sldprt|sldasm|prt|asm|ipt|iam|catpart|catproduct|x_t|x_b|par|3dm)$/i;
+const isCad = f => f && CAD_EXT.test(f.name), isNative = f => f && NATIVE_EXT.test(f.name);
+let occtP = null;
+function getOcct() {
+  if (!occtP) occtP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = OCCT + 'occt-import-js.js';
+    s.onload = () => occtimportjs({ locateFile: n => OCCT + n }).then(res, rej);
+    s.onerror = rej; document.head.appendChild(s);
+  }).catch(e => { occtP = null; throw e; });
+  return occtP;
+}
+function startDrawingState(file, extra) {
+  if (!state.drawing) builderSnapshot = { tonnage: state.tonnage, material: state.material, colour: state.colour, part: state.part, finish: state.finish, step: state.step, done: state.done };
+  state.drawing = {
+    file: file.name, pages: 1, kind: 'pdf', textFound: true, name: file.name.replace(/\.[^.]+$/, ''), partNo: '', status: null, inch: false,
+    round: false, material: 'ABS', colour: 'natural', L: 100, W: 60, H: 20, wall: 2, weight: null, volume: null, cav: 'auto', moq: null, eau: null,
+    src: { material: 'default', colour: 'default', L: 'default', W: 'default', H: 'default', wall: 'default', weight: 'none', moq: 'none', eau: 'none' }, ...extra
+  };
+  if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
+  state.done = false;
+}
+// guess resin from the file name, e.g. "cover_PC-ABS_rev2.step"
+function resinFromName(name) {
+  const f = parseDrawing([{ str: name.replace(/\.[^.]+$/, '').replace(/[_.]+/g, ' ').replace(/PC[\s-]*ABS/i, 'PC/ABS') }]);
+  return f.material ? f.material.v : null;
+}
+async function loadModel(file) {
+  if (state.busy) return toast('Wait for the current cycle to finish, then drop the file again.');
+  if (file.size > 60 * 1024 * 1024) return toast('That model is over 60 MB. Try exporting just the part, not the whole assembly.');
+  toast('Loading the 3D reader… (first time takes a few seconds)');
+  let res;
+  try {
+    const occt = await getOcct(), buf = new Uint8Array(await file.arrayBuffer());
+    toast('Reading your 3D model…');
+    const p = { linearUnit: 'millimeter', linearDeflectionType: 'bounding_box_ratio', linearDeflection: 0.002, angularDeflection: 0.3 };
+    res = /\.(iges|igs)$/i.test(file.name) ? occt.ReadIgesFile(buf, p) : /\.brep$/i.test(file.name) ? occt.ReadBrepFile(buf, null) : occt.ReadStepFile(buf, p);
+  } catch (e) { return toast('Couldn’t load the 3D reader. Check your connection and try again.'); }
+  if (!res?.success || !res.meshes?.length) return toast('Couldn’t read that model. Is it a valid STEP or IGES file?');
+  // merge every body into one geometry (mm)
+  const pos = [], idx = []; let base = 0;
+  res.meshes.forEach(m => {
+    const a = m.attributes.position.array; for (let i = 0; i < a.length; i++) pos.push(a[i]);
+    const ix = m.index ? m.index.array : [...Array(a.length / 3).keys()]; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + base);
+    base += a.length / 3;
+  });
+  let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+  geo.computeBoundingBox();
+  // lay the part flat: smallest dimension becomes the height (draw direction guess)
+  const sz = geo.boundingBox.getSize(new THREE.Vector3()), dims = [['x', sz.x], ['y', sz.y], ['z', sz.z]].sort((a, b) => a[1] - b[1]);
+  if (dims[0][0] === 'x') geo.rotateZ(Math.PI / 2); else if (dims[0][0] === 'z') geo.rotateX(Math.PI / 2);
+  geo.computeBoundingBox(); const bb = geo.boundingBox, s2 = bb.getSize(new THREE.Vector3());
+  if (s2.z > s2.x) { geo.rotateY(Math.PI / 2); geo.computeBoundingBox(); }
+  const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -geo.boundingBox.min.y, -c.z);
+  geo.computeBoundingBox(); geo.computeVertexNormals();
+  // volume (signed tetrahedra) and surface area
+  const P = geo.attributes.position, I = geo.index.array, va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), cr = new THREE.Vector3();
+  let vol = 0, area = 0;
+  for (let i = 0; i < I.length; i += 3) {
+    va.fromBufferAttribute(P, I[i]); vb.fromBufferAttribute(P, I[i + 1]); vc.fromBufferAttribute(P, I[i + 2]);
+    vol += va.dot(cr.crossVectors(vb, vc)) / 6;
+    area += cr.crossVectors(vb.clone().sub(va), vc.clone().sub(va)).length() / 2;
+  }
+  vol = Math.abs(vol);
+  const S = geo.boundingBox.getSize(new THREE.Vector3()), r1 = n => Math.round(n * 10) / 10;
+  const L = r1(Math.max(S.x, S.z)), W = r1(Math.min(S.x, S.z)), H = r1(S.y);
+  const wallRaw = area > 0 ? 2 * vol / area : 2, wall = Math.round(Math.min(Math.max(wallRaw, 0.6), 6) * 20) / 20;
+  const solidish = wallRaw > Math.min(W, H) * 0.4;
+  const resin = resinFromName(file.name);
+  startDrawingState(file, {
+    kind: 'model', geo, tris: I.length / 3, bodies: res.meshes.length, name: res.root?.name && !/^(Open CASCADE|unnamed)/i.test(res.root.name) ? res.root.name : file.name.replace(/\.[^.]+$/, ''),
+    material: resin || 'ABS', L, W, H, wall, volume: vol > 1 ? vol / 1000 : null, solidish,
+    src: { material: resin ? 'guess' : 'default', colour: 'default', L: 'model', W: 'model', H: 'model', wall: solidish ? 'guess' : 'model', weight: 'none', moq: 'none', eau: 'none' }
+  });
+  state.drawing.thumb = modelThumb(geo);
+  showModel(geo);
+  flyCamera(homePos().add(new THREE.Vector3(-1, 2.6, 1)), new THREE.Vector3(-1.2, 4.4, -0.8), 1200);
+  toast(`3D model read ✓ ${L} × ${W} × ${H} mm, ${(vol / 1000).toFixed(1)} cm³. Pick the resin to finish.`);
+  render();
+}
+function loadNative(file) {
+  if (state.busy) return toast('Wait for the current cycle to finish, then drop the file again.');
+  const ext = file.name.split('.').pop().toUpperCase();
+  const resin = resinFromName(file.name);
+  startDrawingState(file, { kind: 'native', ext, textFound: false, thumb: nativeThumb(ext), ...(resin ? { material: resin } : {}) });
+  if (resin) state.drawing.src.material = 'guess';
+  hideSheet();
+  toast(`${ext} files can’t be opened in a browser. Type the main dimensions, or save as STEP and drop that.`);
+  render();
+}
+function modelMaterial() { return new THREE.MeshStandardMaterial({ color: 0xc9d6ea, metalness: 0.1, roughness: 0.45, side: THREE.DoubleSide }); }
+function modelThumb(geo) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(320, 240, false);
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(3, 5, 4); sc.add(dl);
+  const m = new THREE.Mesh(geo, modelMaterial()); sc.add(m);
+  const s = geo.boundingBox.getSize(new THREE.Vector3()), R = s.length() / 2, cam = new THREE.PerspectiveCamera(35, 4 / 3, R / 50, R * 20);
+  cam.position.set(R * 1.6, R * 1.5 + s.y / 2, R * 2.2); cam.lookAt(0, s.y / 2, 0);
+  r.setClearColor(0x0f1d33, 1); r.render(sc, cam);
+  const url = r.domElement.toDataURL('image/jpeg', 0.85); m.material.dispose(); r.dispose(); r.forceContextLoss(); return url;
+}
+function nativeThumb(ext) {
+  const cv = document.createElement('canvas'); cv.width = 320; cv.height = 240; const c = cv.getContext('2d');
+  c.fillStyle = '#0f1d33'; c.fillRect(0, 0, 320, 240); c.strokeStyle = '#5aa2ff'; c.lineWidth = 3; c.strokeRect(110, 50, 100, 120);
+  c.fillStyle = '#5aa2ff'; c.font = '600 30px "Barlow Condensed", Arial Narrow, sans-serif'; c.textAlign = 'center'; c.fillText(ext, 160, 120);
+  c.font = '14px sans-serif'; c.fillStyle = '#8fb4ff'; c.fillText('native CAD', 160, 200); return cv.toDataURL('image/jpeg', 0.85);
+}
+// the model floats where the drawing sheet goes, slowly turning
+function showModel(geo) {
+  hideSheet();
+  const s = geo.boundingBox.getSize(new THREE.Vector3()), k = 2.4 / Math.max(s.x, s.y, s.z);
+  sheet = new THREE.Group(); sheet.userData.spin = true;
+  const m = new THREE.Mesh(geo.clone(), modelMaterial()); m.castShadow = true; m.scale.setScalar(k); m.position.y = -s.y * k / 2; m.rotation.x = 0.35;
+  sheet.add(m); sheet.position.set(-2.4, 6.9, -2.8); sheet.scale.setScalar(0.001); scene.add(sheet);
+  tween(900, kk => sheet && sheet.scale.setScalar(Math.max(kk, 0.001)), ease.back);
 }
 function exitDrawing() {
   state.drawing = null; hideSheet(); setPhaseLabels(null);
@@ -1354,7 +1476,7 @@ async function prepDrawingRun() {
   await wait(hopperLevel < 0.35 ? 1600 : 500);
 }
 
-const SRC_LABEL = { drawing: ['From drawing', 'ok'], guess: ['Guessed, please check', 'warn'], default: ['Default, please check', 'warn'], you: ['Edited', 'ok'], none: ['Optional', ''] };
+const SRC_LABEL = { model: ['From 3D model', 'ok'], drawing: ['From drawing', 'ok'], guess: ['Guessed, please check', 'warn'], default: ['Default, please check', 'warn'], you: ['Edited', 'ok'], none: ['Optional', ''] };
 function fieldHTML(key, label, inner) {
   const [txt, cls] = SRC_LABEL[state.drawing.src[key]] || ['', ''];
   return `<label class="ib-field"><span>${label}${txt ? ` <em class="${cls}">${txt}</em>` : ''}</span>${inner}</label>`;
@@ -1426,7 +1548,7 @@ function fitHTML(r) {
 }
 function quoteMsg(d, r) {
   const vol = [d.moq ? `MOQ ${d.moq.toLocaleString()} pcs` : '', d.eau ? `EAU ${d.eau.toLocaleString()} pcs/yr` : ''].filter(Boolean).join(', ');
-  return `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Volume: ${vol || 'MOQ / EAU to be advised'}\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.mc ? r.mc.name + ' (' + r.machine + 'T)' : 'no fit'}, cycle ≈ ${r.cycle.toFixed(0)} s\n`;
+  return `Hi Nikkoplas, please quote this part (I'll attach the ${d.kind === 'pdf' ? 'PDF drawing' : d.kind === 'model' ? '3D model' : d.ext + ' file'}):\n• File: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Volume: ${vol || 'MOQ / EAU to be advised'}\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.mc ? r.mc.name + ' (' + r.machine + 'T)' : 'no fit'}, cycle ≈ ${r.cycle.toFixed(0)} s\n`;
 }
 function renderDrawing() {
   const d = state.drawing;
@@ -1443,10 +1565,10 @@ function renderDrawing() {
   const n = (k, step = 0.1) => `<input type="number" inputmode="decimal" min="0" step="${step}" data-f="${k}" value="${d[k] ?? ''}"${k === 'weight' ? ' placeholder="estimate"' : k === 'moq' ? ' placeholder="e.g. 5000"' : k === 'eau' ? ' placeholder="e.g. 60000"' : ''}>`;
   const msg = quoteMsg(d, r);
   $body.innerHTML = `<div class="ib-fade">
-    <div class="ib-kicker">${state.done ? 'Process simulated ✓' : 'Drawing analysis'}</div>
+    <div class="ib-kicker">${state.done ? 'Process simulated ✓' : d.kind === 'model' ? '3D model analysis' : d.kind === 'native' ? 'CAD file received' : 'Drawing analysis'}</div>
     <h2 class="ib-title">${esc(d.name)}</h2>
-    <div class="ib-doc"><img src="${d.thumb}" alt="First page of your drawing"><span><strong>${esc(d.file)}</strong><small>${d.pages} page${d.pages > 1 ? 's' : ''}${d.partNo ? ' · ' + esc(d.partNo) : ''} · read in your browser, never uploaded</small>${d.status ? `<em class="ib-chip red">${esc(d.status)}</em>` : ''}</span></div>
-    ${d.textFound ? '' : '<p class="ib-sub" style="color:#f4b400">We couldn’t find any text in this PDF (it may be a scan). Type the main dimensions below.</p>'}
+    <div class="ib-doc"><img src="${d.thumb}" alt="${d.kind === 'pdf' ? 'First page of your drawing' : 'Your part'}"><span><strong>${esc(d.file)}</strong><small>${d.kind === 'model' ? `3D model · ${d.bodies} bod${d.bodies > 1 ? 'ies' : 'y'} · ${(d.volume ?? 0).toFixed(1)} cm³` : d.kind === 'native' ? `${esc(d.ext)} native CAD file` : `${d.pages} page${d.pages > 1 ? 's' : ''}`}${d.partNo ? ' · ' + esc(d.partNo) : ''} · ${d.kind === 'native' ? 'not opened, stays on your device' : 'read in your browser, never uploaded'}</small>${d.status ? `<em class="ib-chip red">${esc(d.status)}</em>` : ''}</span></div>
+    ${d.kind === 'native' ? `<p class="ib-sub" style="color:#f4b400">${esc(d.ext)} is a native CAD format that browsers can’t open. Type the main dimensions below, or in your CAD use Save As › STEP (.step) and drop that file for an automatic read. Send the ${esc(d.ext)} with your RFQ, our engineers open it in-house.</p>` : d.kind === 'model' && d.solidish ? '<p class="ib-sub" style="color:#f4b400">This part looks mostly solid. The wall is capped at 6 mm for the estimate; thick sections need coring out for moulding.</p>' : d.textFound ? '' : '<p class="ib-sub" style="color:#f4b400">We couldn’t find any text in this PDF (it may be a scan). Type the main dimensions below.</p>'}
     <div class="ib-form">
       ${fieldHTML('material', 'Resin', `<select data-f="material">${resinOpts}</select>`)}
       ${fieldHTML('colour', 'Colour', `<select data-f="colour">${colOpts}</select>`)}
@@ -1457,7 +1579,7 @@ function renderDrawing() {
       ${fieldHTML('moq', 'MOQ pcs / lot', n('moq', 100))}${fieldHTML('eau', 'EAU pcs / year', n('eau', 1000))}
     </div>
     <div id="procSheet">${sheetHTML()}</div>
-    <p class="ib-note">Engineering estimate from the drawing text, using the same rules our engineers use for first-pass estimates. It is not a quotation. Send us the drawing (and a STEP file if you have one) for a confirmed process and price.</p>
+    <p class="ib-note">Engineering estimate from ${d.kind === 'model' ? 'the 3D model (size, volume and average wall measured from the geometry)' : d.kind === 'native' ? 'the dimensions you type' : 'the drawing text'}, using the same rules our engineers use for first-pass estimates. It is not a quotation. Send us the ${d.kind === 'pdf' ? 'drawing (and a STEP file if you have one)' : 'file'} for a confirmed process and price.</p>
     <div class="ib-links"><a class="ib-btn wa" id="waLink" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp for a quote</a>
     <a class="ib-btn ghost" id="mailLink" href="mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg)}">Email</a></div>
   </div>`;
@@ -1482,10 +1604,10 @@ function renderDrawing() {
   }));
 }
 const pdfInput = document.getElementById('pdfInput');
-pdfInput.onchange = () => { if (pdfInput.files[0]) loadDrawing(pdfInput.files[0]); pdfInput.value = ''; };
+pdfInput.onchange = () => { const f = pdfInput.files[0]; if (f) isCad(f) ? loadModel(f) : isNative(f) ? loadNative(f) : loadDrawing(f); pdfInput.value = ''; };
 const isPdf = f => f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
 function drawingBoxHTML() {
-  return `<div class="ib-logo-box" id="pdfBox" role="button" tabindex="0"><span class="ib-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span><strong>Have a drawing? Drop the PDF</strong><small>We'll read it and estimate part weight, clamp force, machine and cycle time, then run it in 3D. It never leaves your device.</small></span></div>`;
+  return `<div class="ib-logo-box" id="pdfBox" role="button" tabindex="0"><span class="ib-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span><strong>Have a drawing or 3D model? Drop it here</strong><small>PDF drawing, STEP / IGES model or SolidWorks part. We'll estimate part weight, clamp force, machine and cycle time, then run it in 3D. It never leaves your device.</small></span></div>`;
 }
 function wirePdfBox() {
   const b = document.getElementById('pdfBox'); if (!b) return;
