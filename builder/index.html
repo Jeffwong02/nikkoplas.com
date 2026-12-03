@@ -265,6 +265,7 @@ const STEPS = [
   { key: 'finish', label: 'Finish' }
 ];
 
+const MIN_CYCLE = 40; // Nikkoplas shop practice: cycle times start from about 40 s
 const state = { logo: null, step: 0, tonnage: null, material: null, colour: null, part: null, finish: null, busy: false, done: false };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = (arr, id) => arr.find(x => x.id === id);
@@ -795,7 +796,7 @@ const maxReach = () => { let i = 0; while (i < STEPS.length && complete(i)) i++;
 function estimate() {
   const p = byId(PARTS, state.part), m = byId(MATERIALS, state.material), t = byId(TONNAGE, state.tonnage);
   const weight = p.vol * m.density;
-  const cycle = Math.round(p.cycle * m.cool * (t.tier === 3 ? 1.1 : 1));
+  const cycle = Math.max(MIN_CYCLE, Math.round(p.cycle * m.cool * (t.tier === 3 ? 1.1 : 1)));
   const cav = p.tier < t.tier ? (t.tier === 3 ? 8 : 4) : p.tier === t.tier ? 2 : 1;
   const perHour = Math.round(3600 / cycle * cav);
   return { weight: weight.toFixed(1) + ' g', cycle: cycle + ' s', cav: cav + '-cavity', perHour: perHour.toLocaleString() + ' pcs/h', melt: m.melt + ' °C' };
@@ -1129,10 +1130,11 @@ function computeProcess(d) {
   const mc = fit.best ? fit.best.mc : null, machine = mc ? mc.tons : null;
   const cooling = Math.max(1, P.k * t * t);
   const dry = !machine ? 6 : machine < 120 ? 3 : machine <= 220 ? 4 : machine <= 350 ? 5 : 6; // open/close/eject minimum
-  const cycle = Math.max(cooling * 1.5, cooling + dry), cycleLo = Math.max(cooling * 1.4, cooling + dry), cycleHi = Math.max(cooling * 1.6, cooling + dry + 1);
+  const base = Math.max(cooling * 1.5, cooling + dry); // formula cycle
+  const cycle = Math.max(base, MIN_CYCLE), cycleLo = Math.max(cooling * 1.4, cooling + dry, MIN_CYCLE), cycleHi = Math.max(cooling * 1.6, cooling + dry + 1, MIN_CYCLE);
   const perHour = 3600 / cycle * cav;
-  const rest = cycle - cooling;
-  const phases = [rest * 0.2, rest * 0.3, rest * 0.3, cooling, rest * 0.2];
+  const rest = base - cooling;
+  const phases = [rest * 0.2, rest * 0.3, rest * 0.3, cooling, rest * 0.2 + (cycle - base)]; // time above the formula goes to eject / part handling
   const flags = [];
   if (d.status) flags.push(['red', `Drawing marked “${d.status}”: everything here is preliminary.`]);
   if (d.inch) flags.push(['red', 'The drawing mentions inches. These figures assume millimetres. Please check.']);
@@ -1243,7 +1245,7 @@ function sheetHTML() {
   const wSrc = { drawing: 'from drawing', calc: 'volume × density', estimate: 'shell estimate' }[r.weightSrc];
   return `<div class="ib-result-spec">
       <div><span>Part weight</span><b>${fx(r.weight)} g</b><small>${wSrc}</small></div>
-      <div><span>Cycle time</span><b>${fx(r.cycle)} s</b><small>range ${fx(r.cycleLo)}–${fx(r.cycleHi)} s</small></div>
+      <div><span>Cycle time</span><b>${fx(r.cycle)} s</b><small>${r.cycleHi <= MIN_CYCLE ? `shop minimum ${MIN_CYCLE} s` : `range ${fx(r.cycleLo)}–${fx(r.cycleHi)} s`}</small></div>
       <div><span>Clamp force</span><b>${Math.round(r.clamp)} t</b><small>${fx(r.projCav, 0)} cm² × ${r.cav} cav + runner</small></div>
       <div><span>Machine</span><b>${r.mc ? r.mc.tons + 'T' : 'No fit'}</b><small>${r.mc ? esc(r.mc.name) : 'outside our fleet'}</small></div>
       <div><span>Cooling time</span><b>${fx(r.cooling)} s</b><small>${r.P.k} × ${d.wall}² mm</small></div>
