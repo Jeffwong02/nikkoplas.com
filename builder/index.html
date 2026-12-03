@@ -209,11 +209,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /* ------------------------------------------------------------------ data */
 const ICON = {
@@ -277,9 +272,9 @@ const byId = (arr, id) => arr.find(x => x.id === id);
 
 /* --------------------------------------------------------------- three */
 const stage = document.getElementById('stage');
-const HQ = !matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) >= 720; // desktop: ambient occlusion + sharper shadows
+const HQ = !matchMedia('(pointer: coarse)').matches; // the 3D is a demo: keep it light
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, HQ ? 2 : 1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -312,7 +307,7 @@ scene.environmentIntensity = 0.55;
 scene.add(new THREE.HemisphereLight(0xe8eef6, 0x30343a, 0.55));
 const sun = new THREE.DirectionalLight(0xfff3e4, 2.3);
 sun.position.set(7, 14, 9); sun.castShadow = true;
-sun.shadow.mapSize.set(HQ ? 4096 : 2048, HQ ? 4096 : 2048);
+sun.shadow.mapSize.set(HQ ? 2048 : 1024, HQ ? 2048 : 1024);
 Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
 scene.add(sun);
@@ -327,10 +322,10 @@ function canvasTex(w, h, draw, repeat, srgb = true) {
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 // epoxy-coated concrete floor with saw-cut joints
-const floorTex = canvasTex(1024, 1024, (c, w, h) => {
+const floorTex = canvasTex(512, 512, (c, w, h) => {
   c.fillStyle = '#5d6663'; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 260; i++) { const g = c.createRadialGradient(rnd(0, w), rnd(0, h), 0, rnd(0, w), rnd(0, h), rnd(40, 160)); const v = Math.random() < .5 ? 0 : 255; g.addColorStop(0, `rgba(${v},${v},${v},${rnd(.015, .05)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
-  for (let i = 0; i < 9000; i++) { const v = Math.random() < .5 ? 40 : 200; c.fillStyle = `rgba(${v},${v},${v},${rnd(.05, .18)})`; c.fillRect(rnd(0, w), rnd(0, h), rnd(1, 2.5), rnd(1, 2.5)); }
+  for (let i = 0; i < 120; i++) { const g = c.createRadialGradient(rnd(0, w), rnd(0, h), 0, rnd(0, w), rnd(0, h), rnd(40, 160)); const v = Math.random() < .5 ? 0 : 255; g.addColorStop(0, `rgba(${v},${v},${v},${rnd(.015, .05)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 2500; i++) { const v = Math.random() < .5 ? 40 : 200; c.fillStyle = `rgba(${v},${v},${v},${rnd(.05, .18)})`; c.fillRect(rnd(0, w), rnd(0, h), rnd(1, 2.5), rnd(1, 2.5)); }
   c.strokeStyle = 'rgba(25,28,30,.55)'; c.lineWidth = 3; c.strokeRect(1, 1, w - 2, h - 2);
 }, [8, 8]);
 const floorRough = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#8a8a8a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { const g = c.createRadialGradient(rnd(0, w), rnd(0, h), 0, rnd(0, w), rnd(0, h), rnd(20, 90)); g.addColorStop(0, `rgba(${Math.random() < .5 ? '40,40,40' : '230,230,230'},.25)`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } }, [8, 8], false);
@@ -358,13 +353,7 @@ function wall(len, x, z, ry) {
 function hazardTex(n) { return canvasTex(128, 32, (c, w, h) => { c.fillStyle = '#f2b705'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1a1a'; for (let x = -32; x < w + 32; x += 32) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 16, h); c.lineTo(x + 32, 0); c.lineTo(x + 16, 0); c.fill(); } }, [n, 1]); }
 wall(44, -2, -9, 0); wall(30, -18, 4, Math.PI / 2);
 
-// post-processing: ambient occlusion (desktop), subtle bloom on hot parts and screens
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera));
-let gtao = null;
-if (HQ) { gtao = new GTAOPass(scene, camera, 1, 1); gtao.blendIntensity = 0.9; gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1 }); composer.addPass(gtao); }
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.18, 0.35, 0.97); composer.addPass(bloom);
-composer.addPass(new OutputPass());
+
 
 /* ---------------------------------------------------------- tween util */
 const tweens = [];
@@ -887,7 +876,6 @@ turntable.add(cyl(0.26, 0.28, 0.05, M.frame, 48));
 const ttTop = cyl(0.25, 0.25, 0.012, std(0xf6f7f8, 0, 0.5), 48); ttTop.position.y = 0.03; turntable.add(ttTop);
 const lampArm = tube([[0.55, TABLE_H, -0.3], [0.55, TABLE_H + 0.9, -0.3], [0.35, TABLE_H + 1.25, -0.05], [0.05, TABLE_H + 1.15, 0]], 0.025, M.frame); pedestal.add(lampArm);
 const lampRing = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 12, 48), std(0xffffff, 0, 0.3, { emissive: 0xffffff, emissiveIntensity: 0.7 })); lampRing.rotation.x = Math.PI / 2; lampRing.position.set(0, TABLE_H + 1.12, 0); pedestal.add(lampRing);
-const tableLight = new THREE.SpotLight(0xffffff, 1.5, 2.2, 0.45, 0.6, 1.5); tableLight.position.set(0, TABLE_H + 1.1, 0); tableLight.target.position.set(0, TABLE_H, 0); pedestal.add(tableLight, tableLight.target);
 const ringMat = new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0 });
 const ring = new THREE.Object3D();
 const REVEAL = new THREE.Vector3(-0.6, 2.9, 3.9);
@@ -1089,12 +1077,12 @@ function frame(now) {
     spkGeo.attributes.position.needsUpdate = true;
   }
   controls.update();
-  composer.render();
+  renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); bloom.resolution.set(w, h); camera.aspect = w / h;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
   camera.fov = w / h < 1 ? 50 : 38; camera.updateProjectionMatrix();
   if (!framed) { camera.position.copy(homePos()); framed = true; }
 }
@@ -1109,13 +1097,17 @@ const $steps = document.getElementById('steps'), $body = document.getElementById
 const complete = i => state[STEPS[i].key] != null;
 const maxReach = () => { let i = 0; while (i < STEPS.length && complete(i)) i++; return Math.min(i, STEPS.length - 1); };
 
+// the builder's sample part runs through the same estimating rules as a customer drawing
+const SAMPLE = { name: 'Device Housing (sample part)', partNo: 'NP-DEMO-01', L: 120, W: 80, H: 32, wall: 2 };
+const MAT_TO_PROC = { abs: 'ABS', pp: 'PP', pc: 'PC', pa: 'PA66-GF30', pom: 'POM' };
+const TIER_TONS = { t1: [50, 100], t2: [120, 250], t3: [260, 450] };
+function sampleSpec() {
+  return { ...SAMPLE, file: 'Online part builder', pages: 1, material: MAT_TO_PROC[state.material] || 'ABS', colour: state.colour || 'natural', round: false, weight: null, volume: null,
+    cav: 'auto', moq: null, eau: null, status: null, inch: false, tons: TIER_TONS[state.tonnage], finish: state.finish, sample: true };
+}
 function estimate() {
-  const p = byId(PARTS, state.part), m = byId(MATERIALS, state.material), t = byId(TONNAGE, state.tonnage);
-  const weight = p.vol * m.density;
-  const cycle = Math.max(MIN_CYCLE, Math.round(p.cycle * m.cool * (t.tier === 3 ? 1.1 : 1)));
-  const cav = p.tier < t.tier ? (t.tier === 3 ? 8 : 4) : p.tier === t.tier ? 2 : 1;
-  const perHour = Math.round(3600 / cycle * cav);
-  return { weight: weight.toFixed(1) + ' g', cycle: cycle + ' s', cav: cav + '-cavity', perHour: perHour.toLocaleString() + ' pcs/h', melt: m.melt + ' °C' };
+  const r = computeProcess(sampleSpec());
+  return { r, weight: r.weight.toFixed(1) + ' g', cycle: Math.round(r.cycle) + ' s', cav: r.cav + '-cavity', perHour: Math.round(r.perHour).toLocaleString() + ' pcs/h', melt: r.P.melt };
 }
 
 function optionHTML(o, sel, extra = '') {
@@ -1187,12 +1179,15 @@ function renderResult() {
   $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Part complete ✓</div><h2 class="ib-title">Your ${byId(COLOURS, state.colour).name} ${p.name}</h2>
     <p class="ib-sub">${byId(MATERIALS, state.material).name} · ${f.name}${f.url ? ` — <a href="${f.url}" style="color:#5aa2ff">see how we do it</a>` : ''}. Drag to inspect it from every angle.</p>
     <div class="ib-result-spec">
-      <div><span>Shot weight</span><b>${e.weight}</b></div><div><span>Cycle time</span><b>${e.cycle}</b></div>
-      <div><span>Tooling</span><b>${e.cav}</b></div><div><span>Output</span><b>${e.perHour}</b></div>
+      <div><span>Part weight</span><b>${e.weight}</b><small>${SAMPLE.L} × ${SAMPLE.W} × ${SAMPLE.H} mm, ${SAMPLE.wall} mm wall</small></div><div><span>Cycle time</span><b>${e.cycle}</b><small>${e.r.P.melt} melt</small></div>
+      <div><span>Tooling</span><b>${e.cav}</b><small>${Math.round(e.r.clamp)} t clamp needed</small></div><div><span>Output</span><b>${e.perHour}</b><small>${e.r.mc ? esc(e.r.mc.name) + ' · ' + e.r.mc.tons + 'T' : 'no press fits'}</small></div>
     </div>
-    <p class="ib-note">Figures are illustrative for this demo only. Real cycle time, cavitation and pricing depend on your drawing — send us a STEP/IGS file for an RFQ within 5 working days.</p>
+    ${e.r.fit.outOfRange ? `<p class="ib-note" style="color:#f4b400">This part runs better on a ${e.r.mc.tons}T press than in the size range you picked.</p>` : ''}
+    <button class="ib-btn" id="specBtn" style="width:100%;margin:4px 0 12px">⤓ Download spec sheet (PDF)</button>
+    <p class="ib-note">Estimate for the sample part from our engineering rules. Drop your PDF drawing on the first step for figures on your own part, then send it for an RFQ within 5 working days.</p>
     ${logoBoxHTML()}${summaryHTML()}</div>`;
   wireLogoBox();
+  document.getElementById('specBtn').onclick = () => specSheet(sampleSpec());
   $foot.innerHTML = `<button class="ib-btn ghost" id="bAgain" title="Build another">↺</button>
     <a class="ib-btn wa" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Get a real quote</a>`;
   document.getElementById('bAgain').onclick = async () => {
@@ -1332,11 +1327,13 @@ function checkMachine(mc, need) {
   if (need.coreRequired && !mc.core) fails.push('no hydraulic core-pull circuit');
   return { mc, ok: !fails.length, fails, warns, util };
 }
-function fleetCheck(need) {
+function fleetCheck(need, tons) {
   const results = MACHINES.map(mc => checkMachine(mc, need));
   const ok = results.filter(r => r.ok);
-  const best = ok.find(r => !r.warns.length) || ok[0] || null;
-  return { results, best, okCount: ok.length };
+  const inRange = tons ? ok.filter(r => r.mc.tons >= tons[0] && r.mc.tons <= tons[1]) : ok;
+  const pick = l => l.find(r => !r.warns.length) || l[0] || null;
+  const best = pick(inRange) || pick(ok);
+  return { results, best, okCount: ok.length, outOfRange: !!(tons && best && !inRange.includes(best)) };
 }
 const PROC = {
   'PC':        { density: 1.20, factor: 0.6,  k: 2.75, melt: '280–320 °C', mould: '80–100 °C', dry: '120 °C × 3–4 h', vis: 'pc',  src: 'k' },
@@ -1428,10 +1425,14 @@ function computeProcess(d) {
     const runner = Math.max(1.5, weight * cav * 0.15), shot = weight * cav + runner, clamp = clampFor(cav);
     const mould = mouldSize(L, d.round && L === W ? L : W, H, cav);
     const need = { clamp, shot, mould, density: P.density, coreRequired: !!d.coreRequired };
-    return { cav, runner, shot, clamp, mould, ...fleetCheck(need) };
+    return { cav, runner, shot, clamp, mould, ...fleetCheck(need, d.tons) };
   };
   let fit;
-  if (d.cav === 'auto') {
+  if (d.cav === 'auto' && d.tons) { // builder demo: most cavities that run on the chosen press size
+    const tries = [8, 4, 2, 1].map(evalCav).filter(f => f.best && !f.outOfRange);
+    fit = tries.find(f => !f.best.warns.length && f.clamp <= f.best.mc.tons * 0.9) || tries[0];
+  }
+  if (fit) { /* chosen above */ } else if (d.cav === 'auto') {
     const start = d.eau ? (d.eau < 20000 ? 1 : d.eau < 100000 ? 2 : d.eau < 500000 ? 4 : 8) : (weight < 20 ? 4 : weight < 80 ? 2 : 1);
     for (let c = start; c >= 1; c /= 2) { fit = evalCav(c); if (fit.best) break; }
   } else fit = evalCav(+d.cav);
@@ -1618,6 +1619,144 @@ function quoteMsg(d, r) {
   const vol = [d.moq ? `MOQ ${d.moq.toLocaleString()} pcs` : '', d.eau ? `EAU ${d.eau.toLocaleString()} pcs/yr` : ''].filter(Boolean).join(', ');
   return `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Volume: ${vol || 'MOQ / EAU to be advised'}\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.mc ? r.mc.name + ' (' + r.machine + 'T)' : 'no fit'}, cycle ≈ ${r.cycle.toFixed(0)} s\n`;
 }
+/* ------------------------------------------------- spec sheet (PDF) */
+// Built in the browser with jsPDF: nothing is uploaded.
+const JSPDF = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+let jspdfP = null;
+function getJsPDF() {
+  if (!jspdfP) jspdfP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = JSPDF; sc.onload = () => res(window.jspdf.jsPDF); sc.onerror = rej; document.head.appendChild(sc); }).catch(e => { jspdfP = null; throw e; });
+  return jspdfP;
+}
+// studio render of the part for the sheet
+function partSnapshot(d) {
+  const keep = { material: state.material, colour: state.colour, part: state.part, finish: state.finish };
+  if (!d.sample) Object.assign(state, { material: VIS_TO_MAT[PROC[d.material].vis], colour: d.colour, part: 'custom', finish: 'none' });
+  let url = null;
+  try {
+    const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(900, 600, false);
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25; r.setClearColor(0xf3f5f8, 1);
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0xb8c0cc, 2.4));
+    const k1 = new THREE.DirectionalLight(0xffffff, 2.2); k1.position.set(3, 5, 4); sc.add(k1);
+    const k2 = new THREE.DirectionalLight(0xdfe8ff, 0.8); k2.position.set(-4, 2, -2); sc.add(k2);
+    const part = buildPart(true); sc.add(part);
+    const bb = new THREE.Box3().setFromObject(part), c = bb.getCenter(new THREE.Vector3()), R = bb.getSize(new THREE.Vector3()).length() / 2;
+    const cam = new THREE.PerspectiveCamera(30, 1.5, R / 20, R * 20);
+    cam.position.copy(c).add(new THREE.Vector3(1.1, 0.9, 1.6).normalize().multiplyScalar(R * 3.4)); cam.lookAt(c);
+    r.render(sc, cam); url = r.domElement.toDataURL('image/jpeg', 0.9);
+    part.traverse(o => { o.geometry?.dispose(); }); r.dispose(); r.forceContextLoss();
+  } catch (e) { url = null; }
+  Object.assign(state, keep);
+  return url;
+}
+function logoData() {
+  const img = document.querySelector('.logo-img'); if (!img || !img.complete || !img.naturalWidth) return null;
+  try { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); return { url: c.toDataURL('image/png'), ar: img.naturalWidth / img.naturalHeight }; } catch (e) { return null; }
+}
+const pdfTxt = s => String(s ?? '').replace(/≈/g, '~').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/→/g, '->').replace(/[✓★✗]/g, '').replace(/—/g, '-').replace(/[^\x00-\xff–]/g, '');
+async function specSheet(d) {
+  const btn = document.getElementById('specBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Preparing spec sheet…'; }
+  try {
+    const jsPDF = await getJsPDF();
+    const r = computeProcess(d), fx = (n, p = 1) => (+n).toFixed(p), now = new Date(), pad2 = n => String(n).padStart(2, '0');
+    const docNo = `NP-SS-${String(now.getFullYear()).slice(2)}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+    const fin = byId(FINISHES, d.finish)?.name || 'As-moulded';
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = 210, M = 14;
+    const NAVY = [10, 20, 36], BLUE = [31, 95, 214], GREY = [95, 107, 122], LINE = [222, 227, 234];
+    let y = 0;
+    const T = (txt, x, yy, o = {}) => doc.text(pdfTxt(txt), x, yy, o);
+    // header band
+    doc.setFillColor(...NAVY); doc.rect(0, 0, W, 26, 'F');
+    const lg = logoData(); let lx = M;
+    if (lg) { const h = 13; doc.addImage(lg.url, 'PNG', M, 6.5, h * lg.ar, h); lx = M + h * lg.ar + 4; }
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); T('INDUSTRI NIKKOPLAS', lx, 12.5);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(170, 190, 220); T('Plastic injection moulding · Johor Bahru, Malaysia', lx, 18);
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); T('PRELIMINARY PROCESS SPEC SHEET', W - M, 12, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(170, 190, 220); T(`${docNo}  ·  ${now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`, W - M, 18, { align: 'right' });
+    // title
+    y = 38; doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); T(d.name, M, y);
+    y += 6; doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GREY);
+    T([d.partNo ? `Part no. ${d.partNo}` : '', `Source: ${d.file}`, d.status ? `Drawing status: ${d.status}` : ''].filter(Boolean).join('   ·   '), M, y);
+    // image + part data
+    y += 5; const imgW = 84, imgH = 56;
+    const snap = partSnapshot(d);
+    doc.setDrawColor(...LINE); doc.setFillColor(243, 245, 248); doc.rect(M, y, imgW, imgH, 'FD');
+    if (snap) doc.addImage(snap, 'JPEG', M + 0.5, y + 0.5, imgW - 1, imgH - 1);
+    doc.setFontSize(6.5); doc.setTextColor(...GREY); T(d.sample ? 'Sample part, rendered' : 'Envelope model from the drawing dimensions, not to scale', M + 2, y + imgH - 2);
+    if (d.thumb && !d.sample) { try { doc.addImage(d.thumb, 'JPEG', M + imgW - 30, y + 2, 28, 28 * 0.7); doc.rect(M + imgW - 30, y + 2, 28, 28 * 0.7); } catch (e) { } }
+    const colX = M + imgW + 8, colW = W - M - colX;
+    const rows = (x, yy, w, list, title) => {
+      if (title) { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...BLUE); T(title.toUpperCase(), x, yy); yy += 2; doc.setDrawColor(...BLUE); doc.setLineWidth(0.4); doc.line(x, yy, x + w, yy); yy += 4.6; }
+      doc.setFontSize(8.6); doc.setLineWidth(0.15);
+      list.forEach(([k, v]) => {
+        doc.setFont('helvetica', 'normal'); doc.setTextColor(...GREY); T(k, x, yy);
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(...NAVY);
+        const lines = doc.splitTextToSize(pdfTxt(v), w * 0.56); doc.text(lines, x + w, yy, { align: 'right' });
+        yy += 4.4 * lines.length; doc.setDrawColor(...LINE); doc.line(x, yy - 3, x + w, yy - 3); yy += 1.2;
+      });
+      return yy + 2;
+    };
+    const wSrc = { drawing: 'from drawing', calc: 'volume × density', estimate: 'shell estimate' }[r.weightSrc];
+    rows(colX, y + 3, colW, [
+      ['Resin', d.material], ['Colour', byId(COLOURS, d.colour)?.name || d.colour], ['Finish', fin],
+      ['Overall size', `${d.L} × ${d.W} × ${d.H} mm`], ['Nominal wall', `${d.wall} mm`],
+      ['Part volume', `${fx(r.vol, 1)} cm³`], ['Part weight', `${fx(r.weight)} g (${wSrc})`], ['Projected area', `${fx(r.projCav, 0)} cm² per cavity`]
+    ], 'Part');
+    y += imgH + 9;
+    // two columns: tooling & machine / process window
+    const half = (W - 2 * M - 8) / 2, xL = M, xR = M + half + 8, m = r.fit.mould, mc = r.mc, b = r.fit.best;
+    const yL = rows(xL, y, half, [
+      ['Cavities', `${r.cav} (${m.nx} × ${m.ny} layout)`], ['Mould type', '2-plate, cold runner'], ['Est. mould size', `${m.narrow} × ${m.wide} × ${m.T} mm`],
+      ['Recommended press', mc ? `${mc.name}, ${mc.tons} T` : 'No fit in our fleet'],
+      ['Clamp force', mc ? `${Math.round(r.clamp)} t needed / ${mc.tons} t` : `${Math.round(r.clamp)} t needed`],
+      ...(mc ? [['Tie-bar gap', `${m.narrow} mm mould / ${mc.tieH} mm`], ['Mould thickness', `${m.T} mm / ${mc.tMin}-${mc.tMax} mm`], ['Opening stroke', `${m.stroke} mm / ${mc.open} mm`],
+        ['Shot size', `${Math.round(r.shot)} g / ${Math.round(b.util * 100)}% of barrel`]] : []),
+      ['Presses that fit', `${r.fit.okCount} of ${MACHINES.length}`]
+    ], 'Tooling & machine');
+    const ph = r.phases;
+    const yR = rows(xR, y, half, [
+      ['Melt temperature', r.P.melt], ['Mould temperature', r.P.mould], ['Resin drying', r.P.dry],
+      ['Cooling time', `${fx(r.cooling)} s (${r.P.k} × ${d.wall}² mm)`],
+      ['Cycle time', `${fx(r.cycle)} s${r.cycleHi <= MIN_CYCLE ? ' (shop minimum)' : ` (${fx(r.cycleLo)}-${fx(r.cycleHi)} s)`}`],
+      ['Cycle breakdown', `clamp ${fx(ph[0])} · inject ${fx(ph[1])} · hold ${fx(ph[2])} · cool ${fx(ph[3])} · eject ${fx(ph[4])} s`],
+      ['Shot weight', `${fx(r.shot)} g incl. ~${fx(r.runner)} g runner`],
+      ['Output', `${Math.round(r.perHour).toLocaleString()} pcs/h`], ['Resin use', `${fx(r.kgh, 2)} kg/h`]
+    ], 'Process window');
+    y = Math.max(yL, yR) + 2;
+    // production plan
+    if (d.moq || d.eau) {
+      const plan = [];
+      if (d.moq) { plan.push(['MOQ per lot', `${d.moq.toLocaleString()} pcs`], ['Run time per lot', `${fx(d.moq / r.perHour)} h + ~${SETUP_H} h setup`], ['Resin per lot', `${fx(d.moq / r.cav * r.shot / 1000)} kg`]); }
+      if (d.eau) { const yr = d.eau / r.perHour; plan.push(['EAU', `${d.eau.toLocaleString()} pcs/yr`], ['Machine time per year', `${fx(yr)} h (~${fx(yr / 24)} days)`], ['Resin per year', `${fx(d.eau / r.cav * r.shot / 1000)} kg`]); }
+      if (d.moq && d.eau) plan.push(['Lots per year', fx(d.eau / d.moq)]);
+      const h2 = Math.ceil(plan.length / 2);
+      const a = rows(xL, y, half, plan.slice(0, h2), 'Production plan'), bb = rows(xR, y, half, plan.slice(h2), ' ');
+      y = Math.max(a, bb) + 2;
+    }
+    // engineering notes
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...BLUE); T('ENGINEERING NOTES', M, y); doc.setDrawColor(...BLUE); doc.setLineWidth(0.4); doc.line(M, y + 2, W - M, y + 2); y += 7;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6);
+    const dot = { red: [215, 38, 61], amber: [230, 160, 0], green: [46, 160, 100] };
+    r.flags.forEach(([c, t]) => {
+      const lines = doc.splitTextToSize(pdfTxt(t), W - 2 * M - 6);
+      if (y + lines.length * 4.2 > 270) { doc.addPage(); y = 20; }
+      doc.setFillColor(...(dot[c] || GREY)); doc.circle(M + 1.5, y - 1.2, 1.2, 'F');
+      doc.setTextColor(...NAVY); doc.text(lines, M + 6, y); y += lines.length * 4.2 + 1.5;
+    });
+    // footer
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i); doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, 279, W - M, 279);
+      doc.setFontSize(7); doc.setTextColor(...GREY); doc.setFont('helvetica', 'normal');
+      doc.text(doc.splitTextToSize(pdfTxt('Preliminary engineering estimate generated by the Nikkoplas online part builder from ' + (d.sample ? 'a sample part' : 'the drawing text and the dimensions entered') + '. It is not a quotation; process, tooling and machine are confirmed after DFM review of your drawing and 3D model.'), W - 2 * M - 40), M, 283);
+      T('jeffwong@nikkoplas.com · +60 16-760 2667 · nikkoplas.com', M, 291);
+      T(`${docNo} · page ${i}/${pages}`, W - M, 291, { align: 'right' });
+    }
+    const fname = 'Nikkoplas_SpecSheet_' + String(d.partNo || d.name).replace(/[^\w.-]+/g, '_').slice(0, 60) + '.pdf';
+    doc.save(fname);
+    toast('Spec sheet downloaded ✓');
+  } catch (e) { console.error(e); toast('Couldn’t build the spec sheet. Check your connection and try again.'); }
+  if (btn) { btn.disabled = false; btn.textContent = '⤓ Download spec sheet (PDF)'; }
+}
 function renderDrawing() {
   const d = state.drawing;
   $steps.style.display = 'none';
@@ -1648,11 +1787,13 @@ function renderDrawing() {
     </div>
     <div id="procSheet">${sheetHTML()}</div>
     <p class="ib-note">Engineering estimate from the drawing text, using the same rules our engineers use for first-pass estimates. It is not a quotation. Send us the drawing (and a STEP file if you have one) for a confirmed process and price.</p>
+    <button class="ib-btn" id="specBtn" style="width:100%;margin:0 0 10px">⤓ Download spec sheet (PDF)</button>
     <div class="ib-links"><a class="ib-btn wa" id="waLink" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp for a quote</a>
     <a class="ib-btn ghost" id="mailLink" href="mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg)}">Email</a></div>
   </div>`;
   $foot.innerHTML = `<button class="ib-btn ghost" id="bExit" title="Back to the builder">×</button><button class="ib-btn go" id="bRun">▶ ${state.done ? 'Run again' : 'Simulate this process'}</button>`;
   document.getElementById('bExit').onclick = exitDrawing;
+  document.getElementById('specBtn').onclick = () => specSheet(d);
   const bRun = document.getElementById('bRun'); bRun.onclick = runMoulding; bRun.disabled = !r.mc; bRun.title = r.mc ? '' : 'No machine in our fleet fits. Change cavities or size.';
   $body.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
     const k = el.dataset.f, val = el.tagName === 'SELECT' ? el.value : (el.value === '' ? null : num(el.value));
