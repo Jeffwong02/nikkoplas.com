@@ -49,3 +49,33 @@ npx wrangler dev
 Starts the Worker locally (usually at `http://localhost:8787`), with a
 local Workers AI binding. Temporarily point `CHAT_ENDPOINT` at that local
 URL to test end-to-end before deploying.
+
+## Mould-fit check for the 3D builder (`POST /fit`)
+
+The same Worker answers `/fit` for the part builder at `/builder/`. It checks
+an estimated mould against every press (clamp, tie-bar clearance, mould
+thickness, opening stroke, shot size) and returns:
+
+- **visitors:** only whether it fits and the tonnage class;
+- **staff** (header `X-Staff-Key` = `STAFF_KEY`): the per-machine detail. Open
+  `/builder/?internal` and enter the key when asked (kept for the browser tab only).
+
+The machine list is **not** in this repository. Store it as encrypted secrets:
+
+| Secret | Value |
+|---|---|
+| `MACHINE_LIST` | JSON array, one row per active press: `[name, tons, mouldMin, mouldMax, tieBarH, tieBarV, openingStroke, shotGramsPS, corePull 0/1]` |
+| `STAFF_KEY` | a long random passphrase for the internal view |
+
+Dashboard: Worker → **Settings → Variables and Secrets → Add** → type **Secret**.
+CLI:
+
+```bash
+npx wrangler secret put MACHINE_LIST < MACHINE_LIST.json
+npx wrangler secret put STAFF_KEY
+```
+
+When a machine is added, sold or re-measured, update `MACHINE_LIST` only; no
+website change is needed. Until both secrets exist (and `src/index.js` is
+redeployed), the builder shows "fit check unavailable" and falls back to a
+clamp-force estimate.

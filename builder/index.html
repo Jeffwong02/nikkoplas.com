@@ -119,6 +119,22 @@
         .ib-flags { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; }
         .ib-flags li { font-size: .78rem; line-height: 1.45; padding: 8px 10px 8px 12px; border-left: 3px solid; background: rgba(255,255,255,.03); color: #cbd5e3; }
         .ib-flags li.red { border-color: #ff6b7d; } .ib-flags li.amber { border-color: #f4b400; } .ib-flags li.green { border-color: #3ecf8e; }
+        .ib-fit { margin-top: 14px; border: 1px solid rgba(255,255,255,.08); background: #0f1b30; padding: 14px; }
+        .ib-fit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+        .ib-fit-head span { font: 600 .62rem 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #5aa2ff; }
+        .ib-fit-head b { font-size: .8rem; color: #fff; }
+        .ib-fit-size { font-size: .78rem; color: #8a99ae; margin: 6px 0 10px; line-height: 1.5; } .ib-fit-size b { color: #fff; }
+        .ib-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+        .ib-checks li { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: #8a99ae; padding-left: 20px; position: relative; }
+        .ib-checks li::before { position: absolute; left: 0; font-weight: 700; }
+        .ib-checks li.ok::before { content: '✓'; color: #3ecf8e; } .ib-checks li.warn::before { content: '!'; color: #f4b400; left: 4px; } .ib-checks li.bad::before { content: '✗'; color: #ff6b7d; }
+        .ib-checks b { color: #e6edf7; font-weight: 600; text-align: right; }
+        .ib-fit details { margin-top: 10px; } .ib-fit summary { cursor: pointer; font-size: .76rem; color: #5aa2ff; }
+        .ib-mtable { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .72rem; }
+        .ib-mtable tr, .ib-mtable tr:nth-child(even), .ib-mtable tr:hover { background: transparent !important; }
+        .ib-mtable td { background: transparent !important; padding: 5px 6px; border: 0 !important; border-top: 1px solid rgba(255,255,255,.06) !important; color: #8a99ae; vertical-align: top; }
+        .ib-mtable td:first-child { color: #cbd5e3; } .ib-mtable td:nth-child(2) { white-space: nowrap; }
+        .ib-mtable tr.pick td { color: #fff; background: rgba(31,107,255,.18) !important; } .ib-mtable tr.ok td:last-child { color: #3ecf8e; } .ib-mtable tr.bad td:last-child { color: #ff8d9a; }
         .ib-links { display: flex; gap: 10px; margin-top: 14px; }
         .ib-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6c7c93; font: 600 .75rem 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
 
@@ -960,7 +976,52 @@ addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].f
 // weight = volume × density; clamp (t) = projected area of cavities + runner (cm²) × factor × 1.2, next machine up;
 // cooling ≈ k × wall² (k: PC 2.5–3, ABS ≈ 2); cycle ≈ cooling + 40–60 %.
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
-const FLEET = [50, 100, 120, 150, 180, 200, 220, 280, 290, 320, 350, 380, 450];
+// Public tonnage sizes (as listed on /machinery/), used only as a fallback when the fit service is unreachable.
+const FLEET = [50, 90, 100, 120, 150, 170, 180, 200, 220, 280, 290, 320, 350, 380, 450];
+// Rough 2-plate cold-runner mould size from the part envelope — engineering estimate, a toolmaker layout confirms it.
+function mouldSize(L, W, H, cav) {
+  const grids = { 1: [[1, 1]], 2: [[2, 1], [1, 2]], 4: [[2, 2], [4, 1]], 8: [[4, 2], [2, 4]] }[cav] || [[cav, 1]];
+  const side = Math.min(Math.max(20 + 0.5 * H, 25), 60), gap = side;
+  let best = null;
+  for (const [nx, ny] of grids) {
+    const X = nx * L + (nx - 1) * gap + 2 * side, Y = ny * W + (ny - 1) * gap + 2 * side;
+    if (!best || Math.max(X, Y) < Math.max(best.X, best.Y)) best = { nx, ny, X, Y };
+  }
+  const big = Math.max(best.X, best.Y), m = big <= 200 ? 50 : big <= 400 ? 65 : 80;
+  const a = best.X + 2 * m, b = best.Y + 2 * m, wide = Math.max(a, b), narrow = Math.min(a, b);
+  const clampPl = wide <= 300 ? 25 : wide <= 600 ? 35 : 45, support = wide <= 300 ? 30 : 40;
+  const T = 2 * clampPl + Math.max(40, H + 35) + Math.max(40, 0.4 * H + 40) + support + Math.max(70, H + 60);
+  return { nx: best.nx, ny: best.ny, narrow: Math.round(narrow), wide: Math.round(wide), T: Math.round(T), stroke: Math.round(Math.max(120, 2 * H + 60)) };
+}
+// Mould-fit check runs on our Cloudflare Worker: the machine list never ships to the browser.
+const FIT_ENDPOINT = 'https://nikkoplas-chatbot.wkwong04.workers.dev/fit';
+const INTERNAL = new URLSearchParams(location.search).has('internal'); // staff view: per-machine detail (needs the staff key)
+const fitCache = new Map(); // sig -> { status: 'pending'|'ok'|'error', data }
+let fitTimer = null;
+function staffKey() {
+  if (!INTERNAL) return null;
+  let k = sessionStorage.getItem('nkStaffKey');
+  if (k == null) { k = prompt('Internal view: enter the staff key (leave empty for the public view)') || ''; sessionStorage.setItem('nkStaffKey', k); }
+  return k || null;
+}
+function ensureFit(r) {
+  if (fitCache.has(r.sig)) return;
+  fitCache.set(r.sig, { status: 'pending' });
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(async () => {
+    const key = staffKey(), headers = { 'Content-Type': 'application/json' };
+    if (key) headers['X-Staff-Key'] = key;
+    try {
+      const res = await fetch(FIT_ENDPOINT, { method: 'POST', headers, body: JSON.stringify({ needs: r.needs, coreRequired: false }) });
+      if (res.status === 401) { sessionStorage.setItem('nkStaffKey', ''); toast('Wrong staff key. Showing the public view.'); fitCache.delete(r.sig); return refreshSheet(); }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      fitCache.set(r.sig, { status: 'ok', data: await res.json() });
+    } catch (e) {
+      fitCache.set(r.sig, { status: 'error' });
+    }
+    refreshSheet();
+  }, 250);
+}
 const PROC = {
   'PC':        { density: 1.20, factor: 0.6,  k: 2.75, melt: '280–320 °C', mould: '80–100 °C', dry: '120 °C × 3–4 h', vis: 'pc',  src: 'k' },
   'PC-FR':     { density: 1.20, factor: 0.6,  k: 2.75, melt: '260–300 °C (stay inside FR grade limit)', mould: '80–100 °C', dry: '120 °C × 3–4 h', vis: 'abs', src: 'k' },
@@ -1047,29 +1108,43 @@ function computeProcess(d) {
   const weightSrc = d.weight != null ? 'drawing' : d.volume != null ? 'calc' : 'estimate';
   const projCav = (d.round && L === W ? Math.PI * L * L / 4 : L * W) / 100; // cm²
   const clampFor = cav => projCav * cav * 1.15 * P.factor * 1.2;
-  let cav = d.cav === 'auto' ? (weight < 20 ? 4 : weight < 80 ? 2 : 1) : +d.cav;
-  if (d.cav === 'auto') while (cav > 1 && clampFor(cav) > 450) cav /= 2;
-  const clamp = clampFor(cav);
-  const machine = FLEET.find(x => x >= clamp) || null;
+  const cands = [];
+  if (d.cav === 'auto') for (let c = weight < 20 ? 4 : weight < 80 ? 2 : 1; c >= 1; c /= 2) cands.push(c); else cands.push(+d.cav);
+  const opts = cands.map(cav => {
+    const runner = Math.max(1.5, weight * cav * 0.15), shot = weight * cav + runner, clamp = clampFor(cav);
+    return { cav, runner, shot, clamp, mould: mouldSize(L, d.round && L === W ? L : W, H, cav) };
+  });
+  const needs = opts.map(o => ({ cav: o.cav, clamp: +o.clamp.toFixed(1), shot: +o.shot.toFixed(1), density: P.density, mould: o.mould }));
+  const sig = JSON.stringify(needs), cached = fitCache.get(sig) || { status: 'pending' };
+  let pick, remote = null;
+  if (cached.status === 'ok') {
+    const i = cached.data.results.findIndex(x => x.fits);
+    pick = opts[i >= 0 ? i : opts.length - 1]; remote = cached.data.results[i >= 0 ? i : opts.length - 1];
+  } else pick = opts.find(o => o.clamp <= 450) || opts[opts.length - 1]; // fallback: clamp force only
+  const fit = { status: cached.status, staff: !!cached.data?.staff, remote, mould: pick.mould };
+  const { cav, clamp, runner, shot } = pick;
+  const machine = remote ? remote.tons : (FLEET.find(x => x >= clamp) || null);
+  const mc = machine ? { tons: machine, name: remote?.best?.name || null } : null;
   const cooling = Math.max(1, P.k * t * t);
   const dry = !machine ? 6 : machine < 120 ? 3 : machine <= 220 ? 4 : machine <= 350 ? 5 : 6; // open/close/eject minimum
   const cycle = Math.max(cooling * 1.5, cooling + dry), cycleLo = Math.max(cooling * 1.4, cooling + dry), cycleHi = Math.max(cooling * 1.6, cooling + dry + 1);
-  const runner = Math.max(1.5, weight * cav * 0.15);
-  const shot = weight * cav + runner;
   const perHour = 3600 / cycle * cav;
   const rest = cycle - cooling;
   const phases = [rest * 0.2, rest * 0.3, rest * 0.3, cooling, rest * 0.2];
   const flags = [];
   if (d.status) flags.push(['red', `Drawing marked “${d.status}”: everything here is preliminary.`]);
   if (d.inch) flags.push(['red', 'The drawing mentions inches. These figures assume millimetres. Please check.']);
-  if (!machine) flags.push(['red', `Clamp force ≈ ${Math.round(clamp)} t is above our 450T maximum. Fewer cavities or a design change is needed.`]);
+  if (!mc) {
+    const big = remote?.largest;
+    flags.push(['red', `No machine in our fleet fits this ${cav}-cavity mould.${big ? ` On our largest (${big.name}): ${big.fails.join('; ')}.` : ''} ${cav > 1 ? 'Try fewer cavities.' : 'A design change or a larger press is needed.'}`]);
+  } else if (remote?.best?.warns?.length) flags.push(['amber', `${remote.best.name}: ${remote.best.warns.join('; ')}.`]);
   if (t > 4) flags.push(['amber', `${t} mm wall is thick: sink marks and long cooling. Consider coring out.`]);
   if (t < 0.8) flags.push(['amber', `${t} mm wall is thin: short-shot risk. Moldflow recommended.`]);
   const flowRatio = Math.max(L, W) / t;
   if (flowRatio > 150) flags.push(['amber', `Flow length/wall ≈ ${Math.round(flowRatio)}:1, so it may need more than one gate.`]);
   if (H > Math.min(L, W) * 0.8) flags.push(['amber', 'Deep part: check draft angles and ejection.']);
   if (!flags.length) flags.push(['green', 'No major moulding risks spotted from the drawing text.']);
-  return { vol, weight, weightSrc, projCav, cav, clamp, machine, cooling, cycle, cycleLo, cycleHi, runner, shot, perHour, kgh: shot * 3600 / cycle / 1000, phases, flags, P };
+  return { vol, weight, weightSrc, projCav, cav, clamp, machine, mc, fit, needs, sig, cooling, cycle, cycleLo, cycleHi, runner, shot, perHour, kgh: shot * 3600 / cycle / 1000, phases, flags, P };
 }
 
 // 3D sheet showing the drawing
@@ -1163,12 +1238,13 @@ function fieldHTML(key, label, inner) {
 }
 function sheetHTML() {
   const d = state.drawing, r = computeProcess(d), fx = (n, p = 1) => (+n).toFixed(p);
+  ensureFit(r);
   const wSrc = { drawing: 'from drawing', calc: 'volume × density', estimate: 'shell estimate' }[r.weightSrc];
   return `<div class="ib-result-spec">
       <div><span>Part weight</span><b>${fx(r.weight)} g</b><small>${wSrc}</small></div>
       <div><span>Cycle time</span><b>${fx(r.cycle)} s</b><small>range ${fx(r.cycleLo)}–${fx(r.cycleHi)} s</small></div>
       <div><span>Clamp force</span><b>${Math.round(r.clamp)} t</b><small>${fx(r.projCav, 0)} cm² × ${r.cav} cav + runner</small></div>
-      <div><span>Machine</span><b>${r.machine ? r.machine + 'T' : '> 450T'}</b><small>${r.machine ? 'from our fleet' : 'above our range'}</small></div>
+      <div><span>Machine</span><b>${r.mc ? r.mc.tons + 'T' : 'No fit'}</b><small>${r.mc ? (r.mc.name ? esc(r.mc.name) : r.fit.status === 'ok' ? 'class in our fleet' : 'by clamp force') : 'outside our fleet'}</small></div>
       <div><span>Cooling time</span><b>${fx(r.cooling)} s</b><small>${r.P.k} × ${d.wall}² mm</small></div>
       <div><span>Cavities</span><b>${r.cav}</b><small>${d.cav === 'auto' ? 'suggested' : 'your choice'}</small></div>
       <div><span>Shot weight</span><b>${fx(r.shot)} g</b><small>incl. ≈${fx(r.runner)} g runner</small></div>
@@ -1180,7 +1256,49 @@ function sheetHTML() {
       <div class="ib-row"><span>Resin drying</span><b>${r.P.dry}</b></div>
       <div class="ib-row"><span>Density used</span><b>${r.P.density} g/cm³</b></div>
     </div>
+    ${fitHTML(r)}
     <ul class="ib-flags">${r.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+}
+function fitHTML(r) {
+  const m = r.fit.mould, mc = r.mc, x = r.fit.remote;
+  const size = `<p class="ib-fit-size">Estimated mould <b>${m.narrow} × ${m.wide} × ${m.T} mm</b> · ${r.cav} cavit${r.cav > 1 ? 'ies' : 'y'} (${m.nx}×${m.ny}), 2-plate cold runner</p>`;
+  if (r.fit.status === 'pending') return `<div class="ib-fit"><div class="ib-fit-head"><span>Mould fit check</span><b>Checking our machines…</b></div>${size}</div>`;
+  if (r.fit.status === 'error') return `<div class="ib-fit"><div class="ib-fit-head"><span>Mould fit check</span><b>Unavailable</b></div>${size}<p class="ib-fit-size" style="margin:0">We couldn't reach the fit check just now, so the machine above is based on clamp force only. We'll confirm the fit when you send the drawing.</p></div>`;
+  if (!r.fit.staff) return `<div class="ib-fit">
+    <div class="ib-fit-head"><span>Mould fit check</span><b>${mc ? '✓ Fits our fleet' : '✗ No fit'}</b></div>${size}
+    <p class="ib-fit-size" style="margin:0">${mc ? `Checked against our machines for clamp force, tie-bar clearance, mould thickness, opening stroke and shot size. Smallest suitable press: <b>${mc.tons}T class</b>.` : 'None of our presses can take this mould as estimated. Try fewer cavities, or send us the drawing to review.'}</p>
+  </div>`;
+  const b = x.best, row = (ok, label, detail) => `<li class="${ok === true ? 'ok' : ok === 'warn' ? 'warn' : 'bad'}"><span>${label}</span><b>${detail}</b></li>`;
+  const checks = b ? `<ul class="ib-checks">
+      ${row(true, 'Clamp force', `${Math.round(r.clamp)} t needed · ${b.tons} t`)}
+      ${row(b.warns.some(w => /tie bars/.test(w)) ? 'warn' : true, 'Between tie bars', `${m.narrow} mm mould · ${b.tieH} mm gap`)}
+      ${row(b.warns.some(w => /thick/.test(w)) ? 'warn' : true, 'Mould thickness', `${m.T} mm · ${b.tMin}–${b.tMax} mm`)}
+      ${row(true, 'Opening stroke', `${m.stroke} mm needed · ${b.open} mm`)}
+      ${row(b.util > 0.7 || b.util < 0.15 ? 'warn' : true, 'Shot size', `${Math.round(r.shot)} g · ${Math.round(b.util * 100)}% of ${b.cap} g`)}
+    </ul>` : '';
+  const smaller = b ? x.machines.filter(y => !y.ok && y.tons < b.tons) : [];
+  const why = smaller.length ? `<p class="ib-note" style="margin:6px 0 0">Smaller press ruled out: ${esc(smaller[smaller.length - 1].name)} (${smaller[smaller.length - 1].tons}T), ${esc(smaller[smaller.length - 1].fails[0])}.</p>` : '';
+  const table = x.machines.map(y => `<tr class="${y.ok ? (y.best ? 'pick' : 'ok') : 'bad'}"><td>${esc(y.name)}</td><td>${y.tons}T</td><td>${y.ok ? (y.best ? '★ Recommended' : '✓ Fits' + (y.warns.length ? ' (' + esc(y.warns[0]) + ')' : '')) : '✗ ' + esc(y.fails[0])}</td></tr>`).join('');
+  return `<div class="ib-fit">
+    <div class="ib-chip" style="color:#f4b400;border:1px solid rgba(244,180,0,.5);margin:0 0 8px">INTERNAL VIEW</div>
+    <div class="ib-fit-head"><span>Mould fit check</span><b>${x.okCount} of ${x.total} machines fit</b></div>${size}
+    ${checks}${why}
+    <details><summary>See all ${x.total} machines</summary><table class="ib-mtable"><tbody>${table}</tbody></table></details>
+  </div>`;
+}
+function quoteMsg(d, r) {
+  return `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.machine ? r.machine + 'T class' : 'no fit'}, cycle ≈ ${r.cycle.toFixed(0)} s\nAnnual volume: `;
+}
+function refreshSheet() {
+  const d = state.drawing, el = document.getElementById('procSheet');
+  if (!d || !el) return;
+  const r = computeProcess(d);
+  el.innerHTML = sheetHTML();
+  const b = document.getElementById('bRun');
+  if (b && !state.busy) { const blocked = r.fit.status === 'ok' && !r.mc; b.disabled = blocked; b.title = blocked ? 'No machine in our fleet fits. Change cavities or size.' : ''; }
+  const msg = quoteMsg(d, r), wa = document.getElementById('waLink'), ml = document.getElementById('mailLink');
+  if (wa) wa.href = `https://wa.me/60167602667?text=${encodeURIComponent(msg)}`;
+  if (ml) ml.href = `mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg)}`;
 }
 function renderDrawing() {
   const d = state.drawing;
@@ -1195,7 +1313,7 @@ function renderDrawing() {
   const colOpts = COLOURS.map(c => `<option value="${c.id}"${c.id === d.colour ? ' selected' : ''}>${c.name}</option>`).join('');
   const cavOpts = ['auto', '1', '2', '4', '8'].map(c => `<option value="${c}"${c === String(d.cav) ? ' selected' : ''}>${c === 'auto' ? 'Suggest for me' : c}</option>`).join('');
   const n = (k, step = 0.1) => `<input type="number" inputmode="decimal" min="0" step="${step}" data-f="${k}" value="${d[k] ?? ''}"${k === 'weight' ? ' placeholder="estimate"' : ''}>`;
-  const msg = `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.machine ? r.machine + 'T' : '>450T'}, cycle ≈ ${r.cycle.toFixed(0)} s\nAnnual volume: `;
+  const msg = quoteMsg(d, r);
   $body.innerHTML = `<div class="ib-fade">
     <div class="ib-kicker">${state.done ? 'Process simulated ✓' : 'Drawing analysis'}</div>
     <h2 class="ib-title">${esc(d.name)}</h2>
@@ -1216,7 +1334,7 @@ function renderDrawing() {
   </div>`;
   $foot.innerHTML = `<button class="ib-btn ghost" id="bExit" title="Back to the builder">×</button><button class="ib-btn go" id="bRun">▶ ${state.done ? 'Run again' : 'Simulate this process'}</button>`;
   document.getElementById('bExit').onclick = exitDrawing;
-  document.getElementById('bRun').onclick = runMoulding;
+  document.getElementById('bRun').onclick = runMoulding; refreshSheet();
   $body.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
     const k = el.dataset.f, val = el.tagName === 'SELECT' ? el.value : (el.value === '' ? null : num(el.value));
     if (k === 'weight') d.weight = val > 0 ? val : null;
@@ -1225,11 +1343,8 @@ function renderDrawing() {
     if (k === 'weight') d.volume = null;
     if (d.src[k] !== undefined) d.src[k] = 'you';
     const lab = el.closest('.ib-field').querySelector('em'); if (lab) { lab.textContent = 'Edited'; lab.className = 'ok'; }
-    document.getElementById('procSheet').innerHTML = sheetHTML();
     if (k === 'colour' || k === 'material') { fillMat.color.setHex((COLOURS.find(c => c.id === d.colour).hex) ?? MATERIALS.find(m => m.id === VIS_TO_MAT[PROC[d.material].vis]).natural); }
-    const r2 = computeProcess(d), msg2 = msg.replace(/• Resin:.*\n• Size:.*\n• Builder estimate:.*\n/, `• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r2.weight.toFixed(1)} g, ${r2.cav}-cav, ${r2.machine ? r2.machine + 'T' : '>450T'}, cycle ≈ ${r2.cycle.toFixed(0)} s\n`);
-    document.getElementById('waLink').href = `https://wa.me/60167602667?text=${encodeURIComponent(msg2)}`;
-    document.getElementById('mailLink').href = `mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg2)}`;
+    refreshSheet();
   }));
 }
 const pdfInput = document.getElementById('pdfInput');

@@ -40,13 +40,98 @@ const MAX_HISTORY_TURNS = 8;
 function corsHeaders(origin, allowedOrigin) {
   const headers = {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Staff-Key',
     'Vary': 'Origin',
   };
   if (origin === allowedOrigin) {
     headers['Access-Control-Allow-Origin'] = allowedOrigin;
   }
   return headers;
+}
+
+/* ------------------------------------------------------------------
+ * POST /fit — mould-fit check for the 3D part builder (/builder/).
+ * The machine list lives ONLY in the MACHINE_LIST secret (never in this
+ * public repo). Visitors get a yes/no + tonnage class; staff who send the
+ * STAFF_KEY secret in an X-Staff-Key header get the per-machine detail.
+ * MACHINE_LIST format: JSON array of
+ *   [name, tons, mouldMin, mouldMax, tieBarH, tieBarV, openingStroke, shotGramsPS, corePull(0/1)]
+ * ------------------------------------------------------------------ */
+const PLATEN_OVERHANG = 150; // mould may extend this far past the vertical tie-bar gap onto the platen (assumption)
+const MAX_NEEDS = 4;
+
+function loadMachines(env) {
+  if (!env.MACHINE_LIST) return null;
+  try {
+    const rows = JSON.parse(env.MACHINE_LIST);
+    return rows.map(([name, tons, tMin, tMax, tieH, tieV, open, shot, core]) => ({ name, tons, tMin, tMax, tieH, tieV, open, shot, core: !!core }))
+      .sort((a, b) => a.tons - b.tons || a.shot - b.shot);
+  } catch (e) {
+    return null;
+  }
+}
+
+function checkMachine(mc, need) {
+  const fails = [], warns = [];
+  if (mc.tons < need.clamp) fails.push(`needs ${Math.round(need.clamp)} t clamp`);
+  if (need.mould.narrow > mc.tieH - 10) fails.push(`mould ${need.mould.narrow} mm wide, tie-bar gap ${mc.tieH} mm`);
+  else if (need.mould.wide > mc.tieV + PLATEN_OVERHANG) fails.push(`mould ${need.mould.wide} mm tall, too big for the ${mc.tieV} mm platen area`);
+  else if (mc.tieH < need.mould.narrow * 1.1) warns.push('tight between tie bars');
+  if (need.mould.T > mc.tMax) fails.push(`mould ${need.mould.T} mm thick, max ${mc.tMax} mm`);
+  else if (need.mould.T < mc.tMin) warns.push(`mould ${need.mould.T} mm thick, below the ${mc.tMin} mm minimum (needs thicker plates)`);
+  if (mc.open < need.mould.stroke) fails.push(`needs ${need.mould.stroke} mm opening, has ${mc.open} mm`);
+  const cap = mc.shot * need.density / 1.05, util = need.shot / cap;
+  if (util > 0.8) fails.push(`shot ${Math.round(need.shot)} g is ${Math.round(util * 100)}% of ${Math.round(cap)} g capacity`);
+  else if (util < 0.15) warns.push(`shot only ${Math.round(util * 100)}% of capacity (long residence time)`);
+  else if (util > 0.7) warns.push(`shot at ${Math.round(util * 100)}% of capacity`);
+  if (need.coreRequired && !mc.core) fails.push('no hydraulic core-pull circuit');
+  return { ok: !fails.length, fails, warns, util, cap };
+}
+
+const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+function validNeed(n) {
+  return n && isNum(n.cav, 1, 64) && isNum(n.clamp, 0, 1e5) && isNum(n.shot, 0, 1e6) && isNum(n.density, 0.5, 3) && n.mould &&
+    isNum(n.mould.narrow, 1, 1e4) && isNum(n.mould.wide, 1, 1e4) && isNum(n.mould.T, 1, 1e4) && isNum(n.mould.stroke, 1, 1e4);
+}
+
+async function sameSecret(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))]);
+  const x = new Uint8Array(ha), y = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+async function handleFit(request, env, cors) {
+  const machines = loadMachines(env);
+  if (!machines || !machines.length) return json({ error: 'Fit check is not configured (MACHINE_LIST secret missing or invalid).' }, 503, cors);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: 'Invalid JSON body' }, 400, cors); }
+  const needs = Array.isArray(body.needs) ? body.needs.slice(0, MAX_NEEDS) : [];
+  if (!needs.length || !needs.every(validNeed)) return json({ error: 'Invalid "needs"' }, 400, cors);
+
+  const staffHeader = request.headers.get('X-Staff-Key');
+  const staff = staffHeader ? await sameSecret(staffHeader, env.STAFF_KEY) : false;
+  if (staffHeader && !staff) return json({ error: 'Wrong staff key' }, 401, cors);
+
+  const results = needs.map((n) => {
+    const need = { ...n, coreRequired: !!body.coreRequired };
+    const rows = machines.map((mc) => ({ mc, ...checkMachine(mc, need) }));
+    const ok = rows.filter((r) => r.ok);
+    const best = ok.find((r) => !r.warns.length) || ok[0] || null;
+    const pub = { cav: n.cav, fits: !!best, tons: best ? best.mc.tons : null };
+    if (!staff) return pub;
+    const biggest = rows[rows.length - 1];
+    return {
+      ...pub, okCount: ok.length, total: machines.length,
+      best: best && { name: best.mc.name, tons: best.mc.tons, tMin: best.mc.tMin, tMax: best.mc.tMax, tieH: best.mc.tieH, tieV: best.mc.tieV, open: best.mc.open, cap: Math.round(best.cap), util: best.util, warns: best.warns },
+      largest: { name: biggest.mc.name, fails: biggest.fails },
+      machines: rows.map((r) => ({ name: r.mc.name, tons: r.mc.tons, ok: r.ok, best: r === best, fails: r.fails, warns: r.warns })),
+    };
+  });
+  return json({ staff, results }, 200, { ...cors, 'Cache-Control': 'no-store' });
 }
 
 function json(data, status, extraHeaders) {
@@ -72,6 +157,10 @@ export default {
 
     if (allowedOrigin && origin !== allowedOrigin) {
       return json({ error: 'Origin not allowed' }, 403, cors);
+    }
+
+    if (new URL(request.url).pathname.replace(/\/+$/, '') === '/fit') {
+      return handleFit(request, env, cors);
     }
 
     if (!env.AI) {
