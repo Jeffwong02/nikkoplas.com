@@ -291,7 +291,7 @@ camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 controls.enableDamping = true;
-controls.minDistance = 0.5; controls.maxDistance = 24;
+controls.minDistance = 0.25; controls.maxDistance = 24;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.enablePan = false;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.35;
@@ -849,7 +849,7 @@ async function runMoulding() {
   revealPart = buildPart(true); revealPart.scale.setScalar(partScale());
   revealPart.position.copy(REVEAL).add(V(0, -shot.userData.h1 / 2, 0)); revealPart.rotation.x = 0.35;
   scene.add(revealPart);
-  const dist = Math.max(0.75, pw * 3.4);
+  const dist = Math.max(0.35, pw * 3.4);
   flyCamera(REVEAL.clone().add(V(0.55, 0.38, 1).multiplyScalar(dist * fit())), REVEAL.clone(), 1500);
   burst(fin === 'foil' ? 0xffd166 : fin === 'spray' ? 0xbfe0ff : fin === 'pad' ? 0x5aa2ff : 0xffffff, REVEAL.clone(), ps);
   const rs = revealPart.scale.x;
@@ -1280,7 +1280,7 @@ function showSheet(canvas) {
   const page = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
   const frame = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.12, h + 0.12), new THREE.MeshBasicMaterial({ color: 0x1f6bff, side: THREE.DoubleSide }));
   frame.position.z = -0.01; sheet.add(frame, page);
-  sheet.position.set(-1.6, 5.4, -2.8); sheet.rotation.y = 0.15; sheet.scale.setScalar(0.001);
+  sheet.position.set(-2.4, 6.9, -2.8); sheet.rotation.y = 0.15; sheet.scale.setScalar(0.001);
   scene.add(sheet);
   tween(900, k => sheet && sheet.scale.setScalar(Math.max(k, 0.001)), ease.back);
 }
@@ -1328,7 +1328,7 @@ async function loadDrawing(file) {
   if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
   state.done = false;
   showSheet(canvas);
-  flyCamera(homePos().add(new THREE.Vector3(-1, 1.2, 1)), new THREE.Vector3(-0.8, 3.2, -0.5), 1200);
+  flyCamera(homePos().add(new THREE.Vector3(-1, 2.6, 1)), new THREE.Vector3(-1.2, 4.4, -0.8), 1200);
   toast(f.textFound ? 'Drawing read ✓ Check the values we picked up.' : 'No text found (scanned drawing?). Type the main dimensions in.');
   render();
 }
