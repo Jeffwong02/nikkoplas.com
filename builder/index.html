@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="/factory-logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Build Your Part — 3D Injection Moulding Builder | Nikkoplas</title>
+    <meta name="description" content="Pick a machine, resin, colour, mould and finish — then watch your part get moulded in 3D. An interactive demo from Industri Nikkoplas, Johor Bahru.">
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#0a1424">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#1f6bff; --secondary:#0a1424; --text:#16202e; }
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; margin: 0; }
+        header { padding: 0.75rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo-container { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+        .logo-text { font-weight: 800; margin: 0; }
+        nav ul { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; align-items: center; }
+        nav a { text-decoration: none; font-weight: 600; text-transform: uppercase; padding: 8px 10px; display: inline-block; }
+        .cta-btn { text-decoration: none; display: inline-block; text-transform: uppercase; }
+        @media (max-width: 768px) { header { flex-direction: column; gap: 14px; padding: 1rem; } nav ul { flex-wrap: wrap; justify-content: center; gap: 12px; } }
+    </style>
+    <link rel="stylesheet" href="/industrial.css">
+    <style>
+        /* ===== Builder ===== */
+        body.ib-body { background: #070e1a; color: #e6edf7; overflow-x: hidden; }
+        .ib-app { display: grid; grid-template-columns: minmax(0,1fr) 420px; height: calc(100vh - 68px); height: calc(100dvh - 68px); min-height: 560px; }
+        .ib-stage { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 40% 30%, #16294a 0%, #0a1424 55%, #050a13 100%); }
+        .ib-stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; outline: none; }
+        .ib-hud { position: absolute; left: 20px; top: 18px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 12px; }
+        .ib-tag { font-family: 'JetBrains Mono', monospace; font-size: .72rem; letter-spacing: .12em; color: #8fb4ff; background: rgba(10,20,36,.7); border: 1px solid rgba(90,162,255,.25); padding: 6px 10px; text-transform: uppercase; backdrop-filter: blur(6px); }
+        .ib-tag b { color: #fff; font-weight: 700; }
+        .ib-phases { position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0; transition: .4s; display: flex; gap: 6px; background: rgba(10,20,36,.82); border: 1px solid rgba(255,255,255,.08); padding: 10px; backdrop-filter: blur(8px); pointer-events: none; }
+        .ib-phases.on { opacity: 1; transform: translate(-50%, 0); }
+        .ib-phase { font-family: 'JetBrains Mono', monospace; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: #5f6f86; padding: 6px 10px; position: relative; white-space: nowrap; }
+        .ib-phase.active { color: #fff; background: var(--primary); }
+        .ib-phase.done { color: #8fb4ff; }
+        .ib-hint { position: absolute; bottom: 22px; left: 22px; font-size: .74rem; color: #6c7c93; pointer-events: none; transition: opacity .4s; }
+
+        .ib-panel { background: #0b1526; border-left: 1px solid rgba(255,255,255,.07); display: flex; flex-direction: column; min-height: 0; }
+        .ib-steps { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid rgba(255,255,255,.07); }
+        .ib-step { background: none; border: 0; color: #5f6f86; font: 600 .62rem/1.2 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 14px 4px 12px; cursor: pointer; position: relative; }
+        .ib-step span { display: block; font: 600 1.15rem/1 'Barlow Condensed', sans-serif; margin-bottom: 4px; color: inherit; }
+        .ib-step::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); transform: scaleX(0); transition: transform .3s; }
+        .ib-step.active { color: #fff; } .ib-step.active::after { transform: scaleX(1); }
+        .ib-step.done { color: #8fb4ff; }
+        .ib-step:disabled { cursor: not-allowed; opacity: .45; }
+        .ib-body-scroll { flex: 1; overflow-y: auto; padding: 26px 26px 18px; min-height: 0; }
+        .ib-kicker { font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .18em; color: #5aa2ff; text-transform: uppercase; }
+        .ib-title { font-family: 'Barlow Condensed', sans-serif !important; font-size: 2.1rem; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .02em; margin: 6px 0 6px; color: #fff; line-height: 1.05; }
+        .ib-sub { color: #8a99ae; font-size: .88rem; margin: 0 0 20px; line-height: 1.55; }
+        .ib-opts { display: grid; gap: 10px; }
+        .ib-opts.grid2 { grid-template-columns: 1fr 1fr; }
+        .ib-opt { text-align: left; background: #101d33; border: 1px solid rgba(255,255,255,.08); color: #e6edf7; padding: 14px 16px; cursor: pointer; display: flex; gap: 14px; align-items: center; font: inherit; transition: border-color .2s, background .2s, transform .15s; position: relative; }
+        .ib-opt:hover { border-color: rgba(90,162,255,.5); background: #13233e; }
+        .ib-opt:active { transform: scale(.98); }
+        .ib-opt.sel { border-color: var(--primary); background: linear-gradient(135deg, rgba(31,107,255,.22), rgba(31,107,255,.06)); box-shadow: inset 0 0 0 1px var(--primary); }
+        .ib-opt:disabled { opacity: .35; cursor: not-allowed; }
+        .ib-opt .ib-ico { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
+        .ib-opt .ib-ico svg { width: 26px; height: 26px; }
+        .ib-opt strong { display: block; font-size: .92rem; font-weight: 700; color: #fff; }
+        .ib-opt small { display: block; color: #8a99ae; font-size: .76rem; line-height: 1.45; margin-top: 2px; }
+        .ib-badge { position: absolute; top: 8px; right: 8px; font: 700 .56rem/1 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: #3ecf8e; border: 1px solid rgba(62,207,142,.4); padding: 3px 5px; }
+        .ib-badge.warn { color: #f4b400; border-color: rgba(244,180,0,.4); }
+        .ib-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .ib-sw { background: #101d33; border: 1px solid rgba(255,255,255,.08); padding: 12px 6px 10px; cursor: pointer; display: grid; justify-items: center; gap: 8px; color: #cbd5e3; font: 600 .7rem 'Inter', sans-serif; transition: .2s; }
+        .ib-sw i { width: 38px; height: 38px; border-radius: 50%; display: block; box-shadow: inset 0 -6px 12px rgba(0,0,0,.35), inset 0 4px 8px rgba(255,255,255,.25); }
+        .ib-sw:hover { border-color: rgba(90,162,255,.5); }
+        .ib-sw.sel { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); color: #fff; }
+        .ib-summary { margin-top: 22px; border-top: 1px dashed rgba(255,255,255,.1); padding-top: 16px; display: grid; gap: 6px; }
+        .ib-row { display: flex; justify-content: space-between; font-size: .8rem; color: #8a99ae; gap: 10px; }
+        .ib-row b { color: #fff; font-weight: 600; text-align: right; }
+        .ib-foot { padding: 16px 26px 20px; border-top: 1px solid rgba(255,255,255,.07); display: flex; gap: 10px; }
+        .ib-btn { flex: 1; border: 0; cursor: pointer; font: 700 .78rem 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 15px 18px; background: var(--primary); color: #fff; transition: background .2s, box-shadow .2s, opacity .2s; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .ib-btn:hover { background: #4d8dff; box-shadow: 0 8px 24px -6px rgba(31,107,255,.7); }
+        .ib-btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; background: var(--primary); }
+        .ib-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.18); flex: 0 0 auto; }
+        .ib-btn.ghost:hover { background: rgba(255,255,255,.06); box-shadow: none; }
+        .ib-btn.go { background: linear-gradient(135deg, #1f6bff, #00b2ff); font-size: .9rem; padding: 18px; animation: ib-pulse 2s infinite; }
+        .ib-btn.wa { background: #1faa59; } .ib-btn.wa:hover { background: #25c266; box-shadow: 0 8px 24px -6px rgba(37,194,102,.6); }
+        @keyframes ib-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(31,107,255,.55); } 50% { box-shadow: 0 0 0 10px rgba(31,107,255,0); } }
+        .ib-result-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.07); margin: 4px 0 16px; }
+        .ib-result-spec div { background: #0f1b30; padding: 12px 14px; }
+        .ib-result-spec span { display: block; font: 600 .6rem 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #6c7c93; }
+        .ib-result-spec b { display: block; font: 600 1.35rem 'Barlow Condensed', sans-serif; color: #fff; margin-top: 2px; }
+        .ib-note { font-size: .7rem; color: #5f6f86; line-height: 1.5; }
+        .ib-fade { animation: ib-in .35s ease both; }
+        @keyframes ib-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .ib-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6c7c93; font: 600 .75rem 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
+
+        @media (max-width: 900px) {
+            .ib-app { grid-template-columns: 1fr; grid-template-rows: 48vh auto; height: auto; min-height: 0; }
+            .ib-stage { height: 48vh; height: 48dvh; position: sticky; top: 0; z-index: 5; }
+            .ib-panel { border-left: 0; border-top: 1px solid rgba(255,255,255,.07); }
+            .ib-body-scroll { overflow: visible; padding: 20px 18px 12px; }
+            .ib-foot { position: sticky; bottom: 0; background: #0b1526; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
+            .ib-title { font-size: 1.7rem; }
+            .ib-swatches { grid-template-columns: repeat(4, 1fr); }
+            .ib-hint { display: none; }
+            .ib-phase { font-size: .56rem; padding: 5px 6px; }
+            .whatsapp-float { display: none !important; }
+        }
+    </style>
+    <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+    </script>
+</head>
+<body class="ib-body">
+
+<header>
+    <a href="/" class="logo-container" aria-label="Industri Nikkoplas Sdn. Bhd. — Home">
+        <img src="/factory-logo.png" alt="Industri Nikkoplas Logo" class="logo-img" width="84" height="58">
+        <span class="logo-text">Industri Nikkoplas</span>
+    </a>
+    <nav aria-label="Main navigation">
+        <ul>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/capabilities/">Capabilities</a></li>
+            <li><a href="/secondary-processes/">Secondary Processes</a></li>
+            <li><a href="/machinery/">Machinery</a></li>
+            <li><a href="/portfolio/">Portfolio</a></li>
+            <li><a href="/#contact" class="cta-btn">Contact</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="ib-app">
+    <div class="ib-stage" id="stage">
+        <div class="ib-loading" id="loading">Loading 3D workshop…</div>
+        <div class="ib-hud">
+            <span class="ib-tag" id="hudMachine">Machine <b>—</b></span>
+            <span class="ib-tag" id="hudHopper">Hopper <b>0%</b></span>
+        </div>
+        <div class="ib-phases" id="phases">
+            <span class="ib-phase">Clamp</span><span class="ib-phase">Inject</span><span class="ib-phase">Hold</span><span class="ib-phase">Cool</span><span class="ib-phase">Eject</span>
+        </div>
+        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom</div>
+    </div>
+
+    <aside class="ib-panel" aria-label="Part builder">
+        <div class="ib-steps" id="steps"></div>
+        <div class="ib-body-scroll" id="panelBody"></div>
+        <div class="ib-foot" id="panelFoot"></div>
+    </aside>
+</main>
+
+<a href="https://wa.me/60167602667" class="whatsapp-float" target="_blank" rel="noopener">WhatsApp Us</a>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ------------------------------------------------------------------ data */
+const ICON = {
+  machine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="13" width="20" height="5"/><rect x="4" y="7" width="3" height="6"/><rect x="10" y="7" width="3" height="6"/><path d="M7 9h3M7 11h3M13 10h6"/><path d="M16 4h4l-1 4h-2z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></svg>',
+  cap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9h14v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9a7 3 0 0 1 14 0"/><path d="M8 11v7M11 11v7M14 11v7M17 11v7"/></svg>',
+  housing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="2"/><rect x="6" y="9" width="12" height="6" rx="1"/><circle cx="5.5" cy="8.5" r=".8"/><circle cx="18.5" cy="15.5" r=".8"/></svg>',
+  knob: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/><path d="M12 7v4"/></svg>',
+  pellet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="9" rx="3" ry="2"/><ellipse cx="15" cy="7" rx="3" ry="2"/><ellipse cx="12" cy="14" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/><ellipse cx="7" cy="17" rx="3" ry="2"/></svg>',
+  raw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/></svg>',
+  spray: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="7" height="11" rx="1"/><path d="M7 10V7h3v3M10 7h2"/><path d="M15 6h.01M18 4h.01M18 8h.01M21 6h.01M16 10h.01M20 11h.01"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3h8v6H8z"/><path d="M12 9v4"/><path d="M5 17h14v4H5z"/><path d="M9 13h6l1 4H8z"/></svg>',
+  foil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg>'
+};
+
+const TONNAGE = [
+  { id: 't1', name: '50T – 100T', label: '80T', tag: 'Precision micro moulding', units: 5, scale: 0.82, tier: 1 },
+  { id: 't2', name: '120T – 250T', label: '180T', tag: 'Mid-range industrial — our workhorse', units: 11, scale: 1.0, tier: 2 },
+  { id: 't3', name: '260T – 450T', label: '350T', tag: 'Large format structural parts', units: 10, scale: 1.2, tier: 3 }
+];
+const MATERIALS = [
+  { id: 'abs', name: 'ABS', tag: 'Tough, glossy — housings & consumer goods', natural: 0xe8dfc6, rough: 0.32, clear: 0.35, melt: 230, cool: 1.0, density: 1.05 },
+  { id: 'pp', name: 'PP', tag: 'Light, chemical resistant — caps & clips', natural: 0xf1f0ea, rough: 0.5, clear: 0.0, melt: 220, cool: 1.1, density: 0.91 },
+  { id: 'pc', name: 'PC', tag: 'Crystal clear, impact strong — lenses & covers', natural: 0xffffff, rough: 0.08, clear: 1.0, melt: 300, cool: 1.15, density: 1.2, transparent: true },
+  { id: 'pa', name: 'PA66 + 30% GF', tag: 'Glass-filled nylon — gears & brackets', natural: 0xd9d2bd, rough: 0.82, clear: 0.0, melt: 285, cool: 0.9, density: 1.36 },
+  { id: 'pom', name: 'POM', tag: 'Low friction, precise — mechanisms', natural: 0xf4f3ee, rough: 0.22, clear: 0.2, melt: 200, cool: 1.05, density: 1.41 }
+];
+const COLOURS = [
+  { id: 'natural', name: 'Natural', hex: null },
+  { id: 'black', name: 'Jet Black', hex: 0x15181d },
+  { id: 'white', name: 'Snow', hex: 0xf3f4f6 },
+  { id: 'blue', name: 'Nikko Blue', hex: 0x1f6bff },
+  { id: 'red', name: 'Signal Red', hex: 0xd7263d },
+  { id: 'yellow', name: 'Sunflower', hex: 0xf4b400 },
+  { id: 'green', name: 'Mint', hex: 0x2ec27e },
+  { id: 'grey', name: 'Graphite', hex: 0x5b6573 }
+];
+const PARTS = [
+  { id: 'gear', name: 'Spur Gear', tag: '24-tooth drive gear', icon: 'gear', tier: 1, vol: 6.5, cycle: 18 },
+  { id: 'cap', name: 'Knurled Cap', tag: 'Screw cap with grip ribs', icon: 'cap', tier: 1, vol: 4.2, cycle: 14 },
+  { id: 'knob', name: 'Control Knob', tag: 'Fluted appliance knob', icon: 'knob', tier: 1, vol: 8, cycle: 20 },
+  { id: 'housing', name: 'Device Housing', tag: 'Enclosure with screw bosses', icon: 'housing', tier: 2, vol: 48, cycle: 32 }
+];
+const FINISHES = [
+  { id: 'none', name: 'As-moulded', tag: 'Straight off the tool', icon: 'raw' },
+  { id: 'spray', name: 'Spray Painting', tag: 'Metallic coat, in-house paint line', icon: 'spray', url: '/services/spray-painting/' },
+  { id: 'pad', name: 'Pad Printing', tag: 'Crisp logo print on the face', icon: 'print', url: '/services/pad-printing/' },
+  { id: 'foil', name: 'Hot Stamping', tag: 'Gold foil logo', icon: 'foil', url: '/services/hot-stamping/' }
+];
+const STEPS = [
+  { key: 'tonnage', label: 'Machine' },
+  { key: 'material', label: 'Resin' },
+  { key: 'colour', label: 'Colour' },
+  { key: 'part', label: 'Mould' },
+  { key: 'finish', label: 'Finish' }
+];
+
+const state = { step: 0, tonnage: null, material: null, colour: null, part: null, finish: null, busy: false, done: false };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const byId = (arr, id) => arr.find(x => x.id === id);
+
+/* --------------------------------------------------------------- three */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.prepend(renderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.fog = new THREE.Fog(0x0a1424, 22, 45);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+const HOME = { pos: new THREE.Vector3(7.5, 6.2, 11), target: new THREE.Vector3(0, 2.1, 0) };
+camera.position.copy(HOME.pos);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target);
+controls.enableDamping = true;
+controls.minDistance = 3; controls.maxDistance = 24;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.enablePan = false;
+controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.35;
+renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; document.getElementById('hint').style.opacity = 0; });
+
+scene.add(new THREE.HemisphereLight(0xbcd4ff, 0x0a1424, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(6, 12, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x5aa2ff, 1.2); rim.position.set(-8, 5, -6); scene.add(rim);
+
+// floor + grid
+const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshStandardMaterial({ color: 0x0d192c, roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(32, 32, 0x1f6bff, 0x1a2a44); grid.position.y = 0.002;
+grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+
+/* ---------------------------------------------------------- tween util */
+const tweens = [];
+const ease = {
+  inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  out: t => 1 - Math.pow(1 - t, 3),
+  back: t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+  lin: t => t
+};
+function tween(ms, fn, e = ease.inOut) {
+  if (reduceMotion) ms = Math.min(ms, 200);
+  return new Promise(res => tweens.push({ t0: performance.now(), ms, fn, e, res }));
+}
+const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? Math.min(ms, 100) : ms));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ------------------------------------------------------- the machine */
+const M = {
+  body: new THREE.MeshStandardMaterial({ color: 0x1f6bff, metalness: 0.3, roughness: 0.45 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1b2433, metalness: 0.5, roughness: 0.5 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc9d1dc, metalness: 0.95, roughness: 0.22 }),
+  platen: new THREE.MeshStandardMaterial({ color: 0x2c3a50, metalness: 0.6, roughness: 0.4 }),
+  mould: new THREE.MeshStandardMaterial({ color: 0x9aa6b6, metalness: 0.9, roughness: 0.3 }),
+  heater: new THREE.MeshStandardMaterial({ color: 0x3a2a22, metalness: 0.6, roughness: 0.4, emissive: 0xff5a1f, emissiveIntensity: 0 }),
+  stripe: new THREE.MeshStandardMaterial({ color: 0xf4b400, roughness: 0.6 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.95, thickness: 0.05, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
+  screen: new THREE.MeshStandardMaterial({ color: 0x0a1424, emissive: 0x1f6bff, emissiveIntensity: 0.9 })
+};
+function box(w, h, d, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m;
+}
+function cyl(rt, rb, h, mat, seg = 32) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.castShadow = m.receiveShadow = true; return m;
+}
+
+const machine = new THREE.Group(); scene.add(machine);
+const AX = 2.35; // machine axis height
+// base
+machine.add(box(10.4, 1.3, 2.3, M.body, 0, 0.75, 0));
+machine.add(box(10.6, 0.12, 2.4, M.dark, 0, 0.06, 0));
+machine.add(box(10.42, 0.08, 2.32, M.stripe, 0, 1.35, 0));
+[-4.6, 4.6].forEach(x => [-1, 1].forEach(z => machine.add(box(0.3, 0.12, 0.3, M.dark, x, 0.06, z * 1.05))));
+// clamp side
+const rearPlaten = box(0.45, 2.3, 2.1, M.platen, -4.6, AX, 0); machine.add(rearPlaten);
+const fixedPlaten = box(0.45, 2.3, 2.1, M.platen, 0.25, AX, 0); machine.add(fixedPlaten);
+[[0.8, 0.75], [0.8, -0.75], [-0.8, 0.75], [-0.8, -0.75]].forEach(([y, z]) => {
+  const tb = cyl(0.085, 0.085, 5.2, M.steel); tb.rotation.z = Math.PI / 2; tb.position.set(-2.2, AX + y, z); machine.add(tb);
+});
+const movingGroup = new THREE.Group(); machine.add(movingGroup);
+movingGroup.add(box(0.45, 2.1, 1.95, M.platen, 0, 0, 0));
+movingGroup.position.set(-1.2, AX, 0);
+// ram between rear and moving platen
+const ram = cyl(0.22, 0.22, 1, M.steel); ram.rotation.z = Math.PI / 2; machine.add(ram);
+const ramHousing = cyl(0.34, 0.34, 1.1, M.dark); ramHousing.rotation.z = Math.PI / 2; ramHousing.position.set(-3.85, AX, 0); machine.add(ramHousing);
+// mould halves
+const mouldFixed = new THREE.Group(); mouldFixed.position.set(-0.27, AX, 0); machine.add(mouldFixed);
+const mouldMoving = new THREE.Group(); mouldMoving.position.set(-0.47, 0, 0); movingGroup.add(mouldMoving);
+movingGroup.position.x = -1.2 - 1.5; // start open
+function buildMould(colour = 0x9aa6b6) {
+  [mouldFixed, mouldMoving].forEach(g => g.clear());
+  const mat = M.mould.clone(); mat.color.setHex(colour);
+  const a = box(0.5, 1.45, 1.45, mat); mouldFixed.add(a);
+  const b = box(0.5, 1.45, 1.45, mat); mouldMoving.add(b);
+  // guide pins + water lines detail
+  [[0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5]].forEach(([y, z]) => {
+    const p = cyl(0.05, 0.05, 0.3, M.steel, 12); p.rotation.z = Math.PI / 2; p.position.set(0.38, y, z); mouldMoving.add(p);
+  });
+  [-0.45, 0.45].forEach(y => { const c = cyl(0.04, 0.04, 0.1, M.stripe, 10); c.rotation.x = Math.PI / 2; c.position.set(0, y, 0.75); mouldFixed.add(c); mouldMoving.add(c.clone()); });
+  return mat;
+}
+let mouldMat = buildMould();
+// injection unit
+const barrel = cyl(0.22, 0.22, 3.4, M.steel); barrel.rotation.z = Math.PI / 2; barrel.position.set(2.35, AX, 0); machine.add(barrel);
+const heaters = [];
+for (let i = 0; i < 5; i++) { const h = cyl(0.29, 0.29, 0.38, M.heater); h.rotation.z = Math.PI / 2; h.position.set(1.0 + i * 0.6, AX, 0); machine.add(h); heaters.push(h); }
+const nozzle = cyl(0.06, 0.2, 0.35, M.steel); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(0.5, AX, 0); machine.add(nozzle);
+const melt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 12), new THREE.MeshStandardMaterial({ color: 0xff7a2a, emissive: 0xff5a1f, emissiveIntensity: 2 }));
+melt.rotation.z = Math.PI / 2; melt.visible = false; machine.add(melt);
+const injBox = box(1.6, 1.4, 1.6, M.body, 4.6, 2.15, 0); machine.add(injBox);
+machine.add(box(1.62, 0.08, 1.62, M.stripe, 4.6, 2.86, 0));
+const motor = cyl(0.42, 0.42, 0.9, M.dark); motor.rotation.z = Math.PI / 2; motor.position.set(5.7, 2.1, 0); machine.add(motor);
+// hopper
+const HOP = { x: 2.9, y: AX + 0.3, h: 1.3, rt: 0.62, rb: 0.16 };
+const throat = cyl(0.18, 0.18, 0.35, M.dark); throat.position.set(HOP.x, AX + 0.35, 0); machine.add(throat);
+const hopperGlass = cyl(HOP.rt, HOP.rb, HOP.h, M.glass, 40); hopperGlass.castShadow = false; hopperGlass.position.set(HOP.x, HOP.y + 0.25 + HOP.h / 2, 0); machine.add(hopperGlass);
+const hopperRim = new THREE.Mesh(new THREE.TorusGeometry(HOP.rt, 0.035, 8, 40), M.steel); hopperRim.rotation.x = Math.PI / 2; hopperRim.position.set(HOP.x, HOP.y + 0.25 + HOP.h, 0); machine.add(hopperRim);
+const fillMat = new THREE.MeshPhysicalMaterial({ color: 0xe8dfc6, roughness: 0.6 });
+const hopperFill = cyl(1, 1, 1, fillMat, 40); hopperFill.castShadow = false; machine.add(hopperFill);
+let hopperLevel = 0; // 0..1
+function setHopperLevel(l) {
+  hopperLevel = Math.max(0, Math.min(1, l));
+  const h = Math.max(0.001, HOP.h * hopperLevel * 0.92);
+  const rTop = HOP.rb + (HOP.rt - HOP.rb) * (h / HOP.h) - 0.03;
+  hopperFill.geometry.dispose();
+  hopperFill.geometry = new THREE.CylinderGeometry(Math.max(rTop, 0.05), HOP.rb - 0.03, h, 40);
+  hopperFill.scale.set(1, 1, 1);
+  hopperFill.position.set(HOP.x, HOP.y + 0.25 + h / 2, 0);
+  hopperFill.visible = hopperLevel > 0.002;
+  document.querySelector('#hudHopper b').textContent = Math.round(hopperLevel * 100) + '%';
+}
+setHopperLevel(0);
+// control panel
+const pole = cyl(0.06, 0.06, 1.6, M.dark); pole.position.set(1.4, 2.2, 1.45); machine.add(pole);
+const panel = box(0.9, 0.65, 0.12, M.dark, 1.4, 3.1, 1.45); panel.rotation.x = -0.25; machine.add(panel);
+const screen = box(0.75, 0.5, 0.02, M.screen, 1.4, 3.1, 1.52); screen.rotation.x = -0.25; machine.add(screen);
+// safety guard glass over clamp
+const guard = box(4.6, 1.8, 0.04, M.glass, -2.1, AX + 0.15, 1.2); guard.castShadow = false; machine.add(guard);
+const guardFrame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6, 1.8, 0.04)), new THREE.LineBasicMaterial({ color: 0xf4b400 }));
+guardFrame.position.copy(guard.position); machine.add(guardFrame);
+// tonnage plate (canvas texture)
+const plateCanvas = document.createElement('canvas'); plateCanvas.width = 512; plateCanvas.height = 160;
+const plateTex = new THREE.CanvasTexture(plateCanvas); plateTex.colorSpace = THREE.SRGBColorSpace;
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.4, metalness: 0.2 }));
+plate.position.set(-2.2, 0.78, 1.152); machine.add(plate);
+function drawPlate(label) {
+  const c = plateCanvas.getContext('2d');
+  c.fillStyle = '#0a1424'; c.fillRect(0, 0, 512, 160);
+  c.strokeStyle = '#f4b400'; c.lineWidth = 6; c.strokeRect(6, 6, 500, 148);
+  c.fillStyle = '#fff'; c.font = '600 92px "Barlow Condensed", Arial Narrow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(label, 256, 70);
+  c.fillStyle = '#8fb4ff'; c.font = '500 24px "JetBrains Mono", monospace'; c.fillText('NIKKOPLAS · JB', 256, 130);
+  plateTex.needsUpdate = true;
+}
+drawPlate('— T');
+
+function layoutRam() {
+  const a = -4.6 + 0.22, b = movingGroup.position.x - 0.22;
+  ram.scale.y = (b - a); ram.position.set((a + b) / 2, AX, 0);
+}
+layoutRam();
+
+/* ------------------------------------------------------------ pellets */
+const MAXP = 260;
+const pelletGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.07, 8);
+const pellets = new THREE.InstancedMesh(pelletGeo, new THREE.MeshStandardMaterial({ roughness: 0.45 }), MAXP);
+pellets.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pellets.frustumCulled = false; pellets.castShadow = true;
+const pState = Array.from({ length: MAXP }, () => ({ on: false, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(), delay: 0, add: 0 }));
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), hideM = new THREE.Matrix4().makeScale(0, 0, 0);
+for (let i = 0; i < MAXP; i++) { pellets.setMatrixAt(i, hideM); pellets.setColorAt(i, new THREE.Color(0xffffff)); }
+machine.add(pellets);
+let pIdx = 0;
+function pourPellets(count, colourHex, levelGain) {
+  const c = new THREE.Color(colourHex);
+  for (let k = 0; k < count; k++) {
+    const s = pState[pIdx]; pIdx = (pIdx + 1) % MAXP;
+    const a = Math.random() * Math.PI * 2, r = Math.random() * 0.35;
+    s.on = true; s.delay = k * (reduceMotion ? 0 : 9) + Math.random() * 40; s.add = levelGain / count;
+    s.p.set(HOP.x + Math.cos(a) * r, HOP.y + HOP.h + 2.8 + Math.random() * 0.8, Math.sin(a) * r);
+    s.v.set((Math.random() - 0.5) * 0.4, -1 - Math.random(), (Math.random() - 0.5) * 0.4);
+    s.r.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    s.w.set(Math.random() * 10 - 5, Math.random() * 10 - 5, Math.random() * 10 - 5);
+    pellets.setColorAt(pState.indexOf(s), c);
+  }
+  pellets.instanceColor.needsUpdate = true;
+}
+let pendingLevel = 0;
+function updatePellets(dt, ms) {
+  let any = false;
+  for (let i = 0; i < MAXP; i++) {
+    const s = pState[i]; if (!s.on) continue; any = true;
+    if (s.delay > 0) { s.delay -= ms; pellets.setMatrixAt(i, hideM); continue; }
+    s.v.y -= 14 * dt; s.p.addScaledVector(s.v, dt);
+    s.r.x += s.w.x * dt; s.r.y += s.w.y * dt; s.r.z += s.w.z * dt;
+    const surface = HOP.y + 0.25 + HOP.h * hopperLevel * 0.92;
+    if (s.p.y < surface + 0.03) { s.on = false; pellets.setMatrixAt(i, hideM); pendingLevel += s.add; continue; }
+    tmpQ.setFromEuler(s.r); tmpM.compose(s.p, tmpQ, new THREE.Vector3(1, 1, 1)); pellets.setMatrixAt(i, tmpM);
+  }
+  if (any) pellets.instanceMatrix.needsUpdate = true;
+  if (pendingLevel > 0.001) { setHopperLevel(hopperLevel + pendingLevel); pendingLevel = 0; }
+}
+
+/* -------------------------------------------------------------- parts */
+function logoTexture(color, sub) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+  const c = cv.getContext('2d');
+  c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+  let fs = 200; do { c.font = `700 ${fs}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`; fs -= 8; } while (c.measureText('NIKKOPLAS').width > 900);
+  c.fillText('NIKKOPLAS', 512, 220);
+  c.font = '600 64px "JetBrains Mono", monospace'; c.fillText(sub, 512, 380);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+function mesh(geo, mat) { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m; }
+// each builder returns { group, top, logo: width of logo }
+const PART_BUILDERS = {
+  gear(mat) {
+    const g = new THREE.Group(), teeth = 24, R = 0.62, r = 0.53, shape = new THREE.Shape();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * Math.PI * 2, step = Math.PI * 2 / teeth;
+      const pts = [[r, a0], [R, a0 + step * 0.18], [R, a0 + step * 0.48], [r, a0 + step * 0.66]];
+      pts.forEach(([rad, a], j) => { const x = Math.cos(a) * rad, y = Math.sin(a) * rad; (i === 0 && j === 0) ? shape.moveTo(x, y) : shape.lineTo(x, y); });
+    }
+    shape.closePath();
+    const hole = new THREE.Path(); hole.absarc(0, 0, 0.12, 0, Math.PI * 2, true); shape.holes.push(hole);
+    for (let i = 0; i < 5; i++) { const a = Math.PI * 1.5 + Math.PI / 5 + i / 5 * Math.PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * 0.31, Math.sin(a) * 0.31, 0.065, 0, Math.PI * 2, true); shape.holes.push(h); }
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 24 });
+    geo.rotateX(-Math.PI / 2); g.add(mesh(geo, mat));
+    const hub = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 32, 1, true), mat); hub.position.y = 0.11; g.add(hub);
+    const hubTop = mesh(new THREE.RingGeometry(0.12, 0.2, 32), mat); hubTop.rotation.x = -Math.PI / 2; hubTop.position.y = 0.24; g.add(hubTop);
+    return { group: g, logo: { w: 0.26, y: 0.176, z: 0.385 } };
+  },
+  cap(mat) {
+    const g = new THREE.Group();
+    const prof = [[0, 0.42], [0.4, 0.42], [0.45, 0.39], [0.46, 0.02], [0.44, 0], [0.4, 0], [0.4, 0.36], [0, 0.36]].map(([x, y]) => new THREE.Vector2(x, y)).reverse();
+    g.add(mesh(new THREE.LatheGeometry(prof, 64), mat));
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * Math.PI * 2, rib = mesh(new THREE.BoxGeometry(0.035, 0.32, 0.03), mat);
+      rib.position.set(Math.cos(a) * 0.465, 0.2, Math.sin(a) * 0.465); rib.rotation.y = -a; g.add(rib);
+    }
+    return { group: g, logo: { w: 0.62, y: 0.425, z: 0 } };
+  },
+  knob(mat) {
+    const g = new THREE.Group();
+    const prof = [[0, 0], [0.42, 0], [0.44, 0.04], [0.37, 0.5], [0.32, 0.56], [0, 0.57]].map(([x, y]) => new THREE.Vector2(x, y));
+    g.add(mesh(new THREE.LatheGeometry(prof, 64), mat));
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2, f = mesh(new THREE.BoxGeometry(0.05, 0.42, 0.06), mat);
+      f.position.set(Math.cos(a) * 0.41, 0.24, Math.sin(a) * 0.41); f.rotation.y = -a; f.rotation.z = 0; f.rotation.x = 0;
+      f.lookAt(0, 0.24, 0); f.rotateX(-0.14); g.add(f);
+    }
+    const pointer = mesh(new THREE.BoxGeometry(0.05, 0.03, 0.26), mat); pointer.position.set(0, 0.585, -0.17); g.add(pointer);
+    return { group: g, logo: { w: 0.4, y: 0.575, z: 0.1 } };
+  },
+  housing(mat) {
+    const g = new THREE.Group(), W = 1.3, D = 0.9, H = 0.42, t = 0.06;
+    const outer = roundedRect(W, D, 0.14), inner = roundedRect(W - t * 2, D - t * 2, 0.09);
+    const wall = new THREE.ExtrudeGeometry((() => { outer.holes.push(inner); return outer; })(), { depth: H, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2, curveSegments: 16 });
+    wall.rotateX(-Math.PI / 2); g.add(mesh(wall, mat));
+    const base = new THREE.ExtrudeGeometry(roundedRect(W, D, 0.14), { depth: 0.05, bevelEnabled: false, curveSegments: 16 });
+    base.rotateX(-Math.PI / 2); g.add(mesh(base, mat));
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => {
+      const b = mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.3, 20), mat); b.position.set(sx * (W / 2 - 0.15), 0.2, sz * (D / 2 - 0.15)); g.add(b);
+    });
+    for (let i = 0; i < 5; i++) { const r = mesh(new THREE.BoxGeometry(0.03, 0.12, D - 0.2), mat); r.position.set(-0.25 + i * 0.125, 0.1, 0); g.add(r); }
+    // vent slots on side as dark insets
+    return { group: g, side: { w: 0.8, y: 0.22, z: D / 2 + 0.012 } };
+  }
+};
+
+function partMaterial() {
+  const mat = byId(MATERIALS, state.material) || MATERIALS[0];
+  const col = byId(COLOURS, state.colour) || COLOURS[0];
+  const fin = state.finish;
+  const hex = col.hex ?? mat.natural;
+  const m = new THREE.MeshPhysicalMaterial({ color: hex, roughness: mat.rough, clearcoat: mat.clear, clearcoatRoughness: 0.15, side: THREE.DoubleSide });
+  if (mat.transparent) {
+    m.transmission = col.hex == null ? 0.96 : 0.7; m.thickness = 0.4; m.ior = 1.58; m.roughness = 0.05;
+    if (col.hex == null) m.color.setHex(0xf2f8ff);
+  }
+  if (fin === 'spray') { m.metalness = 0.75; m.roughness = 0.22; m.clearcoat = 1; m.transmission = 0; }
+  return m;
+}
+function resinColourHex() {
+  const mat = byId(MATERIALS, state.material); const col = byId(COLOURS, state.colour);
+  return (col && col.hex != null) ? col.hex : (mat ? mat.natural : 0xe8dfc6);
+}
+function buildPart(withFinish) {
+  const p = byId(PARTS, state.part) || PARTS[0];
+  const mat = partMaterial();
+  const built = PART_BUILDERS[p.id](mat);
+  if (withFinish && (state.finish === 'pad' || state.finish === 'foil')) {
+    const isFoil = state.finish === 'foil';
+    const base = new THREE.Color(resinColourHex());
+    const light = base.getHSL({}).l > 0.55 && !(byId(MATERIALS, state.material)?.transparent && byId(COLOURS, state.colour)?.hex == null);
+    const tex = logoTexture(isFoil ? '#ffffff' : (light ? '#0a1424' : '#ffffff'), isFoil ? 'GOLD FOIL' : 'JOHOR BAHRU');
+    const dm = isFoil
+      ? new THREE.MeshStandardMaterial({ color: 0xe3b341, metalness: 1, roughness: 0.18, alphaMap: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })
+      : new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -4 });
+    const L = built.side || built.logo;
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(L.w, L.w / 2), dm);
+    d.position.set(0, L.y, L.z);
+    if (!built.side) d.rotation.x = -Math.PI / 2;
+    built.group.add(d);
+  }
+  return built.group;
+}
+
+/* --------------------------------------------------- part display slot */
+let partInMould = null, revealPart = null;
+const pedestal = new THREE.Group(); scene.add(pedestal);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0 });
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 0.96, 64), ringMat); ring.rotation.x = -Math.PI / 2; pedestal.add(ring);
+const REVEAL = new THREE.Vector3(-0.6, 2.9, 3.9);
+pedestal.position.set(REVEAL.x, 0.02, REVEAL.z);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.93, 0.93, 2.2, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+beam.position.y = 1.1; pedestal.add(beam);
+
+// sparkles
+const SPK = 90, spkGeo = new THREE.BufferGeometry(), spkPos = new Float32Array(SPK * 3), spkVel = [];
+spkGeo.setAttribute('position', new THREE.BufferAttribute(spkPos, 3));
+const spkMat = new THREE.PointsMaterial({ color: 0xffe08a, size: 0.07, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const sparks = new THREE.Points(spkGeo, spkMat); sparks.frustumCulled = false; scene.add(sparks);
+let spkLife = 0;
+function burst(colour) {
+  spkMat.color.setHex(colour);
+  for (let i = 0; i < SPK; i++) {
+    spkPos.set([REVEAL.x, REVEAL.y, REVEAL.z], i * 3);
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(1.5 + Math.random() * 2.5); spkVel[i] = v;
+  }
+  spkGeo.attributes.position.needsUpdate = true; spkLife = 1;
+}
+
+/* ------------------------------------------------------------ actions */
+async function applyTonnage() {
+  const t = byId(TONNAGE, state.tonnage);
+  drawPlate(t.label);
+  document.querySelector('#hudMachine b').textContent = t.name;
+  const from = machine.scale.x, to = t.scale;
+  await tween(700, k => { const s = lerp(from, to, k); machine.scale.set(s, s, s); }, ease.back);
+}
+function applyMaterial() {
+  const mat = byId(MATERIALS, state.material);
+  fillMat.color.setHex(mat.natural);
+  fillMat.transmission = mat.transparent ? 0.6 : 0; fillMat.roughness = mat.rough;
+  if (hopperLevel < 0.55) pourPellets(90, mat.natural, 0.6 - hopperLevel);
+}
+function applyColour() {
+  const hex = resinColourHex();
+  const col = byId(COLOURS, state.colour);
+  if (col.hex != null) pourPellets(40, col.hex, 0.25);
+  else pourPellets(20, byId(MATERIALS, state.material).natural, 0.12);
+  const from = fillMat.color.clone(), to = new THREE.Color(hex);
+  setTimeout(() => tween(900, k => fillMat.color.copy(from).lerp(to, k)), reduceMotion ? 0 : 700);
+}
+async function applyPart() {
+  const p = byId(PARTS, state.part);
+  const tint = { gear: 0x9aa6b6, cap: 0xa8b4a6, knob: 0xb2a69a, housing: 0x8fa0b8 }[p.id];
+  // drop new mould halves in from above
+  const y0 = mouldFixed.position.y;
+  await tween(250, k => { mouldFixed.position.y = y0 + k * 3; mouldMoving.position.y = k * 3; mouldFixed.scale.setScalar(1 - k * .3); mouldMoving.scale.setScalar(1 - k * .3); }, ease.lin);
+  mouldMat = buildMould(tint);
+  await tween(600, k => { mouldFixed.position.y = y0 + (1 - k) * 3; mouldMoving.position.y = (1 - k) * 3; mouldFixed.scale.setScalar(.7 + k * .3); mouldMoving.scale.setScalar(.7 + k * .3); }, ease.back);
+}
+function setPhase(i) {
+  document.querySelectorAll('.ib-phase').forEach((el, j) => { el.classList.toggle('active', j === i); el.classList.toggle('done', j < i); });
+}
+async function flyCamera(pos, target, ms = 1400) {
+  const p0 = camera.position.clone(), t0 = controls.target.clone();
+  controls.autoRotate = false;
+  await tween(ms, k => { camera.position.lerpVectors(p0, pos, k); controls.target.lerpVectors(t0, target, k); });
+}
+
+async function runMoulding() {
+  state.busy = true; render();
+  if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
+  const phases = document.getElementById('phases'); phases.classList.add('on');
+  const scale = machine.scale.x;
+  await flyCamera(new THREE.Vector3(1.0, 2.3, 7.6 + (scale - 1) * 5).multiplyScalar(fit()).add(new THREE.Vector3(-0.6, 2.4 * scale, 0)), new THREE.Vector3(-0.6, 2.4 * scale, 0), 1200);
+
+  // CLAMP
+  setPhase(0);
+  const open = -1.2 - 1.5, closed = -1.2;
+  await tween(1100, k => { movingGroup.position.x = lerp(open, closed, k); layoutRam(); });
+  // INJECT — heat bands glow, melt flows to mould
+  setPhase(1);
+  await tween(600, k => heaters.forEach(h => h.material.emissiveIntensity = k * 2.2));
+  melt.visible = true;
+  const lv0 = hopperLevel;
+  await tween(1300, k => {
+    const xEnd = lerp(0.6, 0.0, k), xStart = 2.9;
+    melt.scale.y = xStart - xEnd; melt.position.set((xStart + xEnd) / 2, AX, 0);
+    mouldMat.emissive.setHex(0xff5a1f); mouldMat.emissiveIntensity = k * 0.35;
+    setHopperLevel(lv0 - k * 0.12);
+  });
+  // HOLD
+  setPhase(2);
+  await tween(700, k => { mouldMat.emissiveIntensity = 0.35 + Math.sin(k * Math.PI * 3) * 0.08; });
+  melt.visible = false;
+  // COOL
+  setPhase(3);
+  await tween(1400, k => {
+    heaters.forEach(h => h.material.emissiveIntensity = 2.2 * (1 - k * 0.6));
+    mouldMat.emissiveIntensity = 0.35 * (1 - k);
+    mouldMat.emissive.lerpColors(new THREE.Color(0xff5a1f), new THREE.Color(0x1f6bff), k);
+  });
+  mouldMat.emissiveIntensity = 0;
+  // EJECT
+  setPhase(4);
+  partInMould = buildPart(false);
+  partInMould.scale.setScalar(0.85 * scale);
+  partInMould.rotation.z = Math.PI / 2; // face the parting line
+  const pv = new THREE.Vector3(-0.5, AX, 0).multiplyScalar(scale);
+  partInMould.position.copy(pv);
+  scene.add(partInMould);
+  await tween(1000, k => { movingGroup.position.x = lerp(closed, open, k); layoutRam(); partInMould.position.x = lerp(pv.x, (-0.5 - 0.9) * scale, k); });
+  heaters.forEach(h => h.material.emissiveIntensity = 0.5);
+  // pop part up to the reveal spot
+  const p0 = partInMould.position.clone(), r0 = partInMould.rotation.z;
+  flyCamera(REVEAL.clone().add(new THREE.Vector3(2.2, 1.6, 5.6).multiplyScalar(fit())), REVEAL.clone(), 1500);
+  await tween(1300, k => {
+    partInMould.position.lerpVectors(p0, REVEAL, k); partInMould.position.y += Math.sin(k * Math.PI) * 1.2;
+    partInMould.rotation.z = lerp(r0, 0.0, k); partInMould.rotation.x = lerp(0, 0.45, k);
+    partInMould.scale.setScalar(lerp(0.85 * scale, 1.6, k));
+    ringMat.opacity = k * 0.8; beam.material.opacity = k * 0.08;
+  }, ease.inOut);
+  phases.classList.remove('on');
+
+  // FINISH — swap in finished part
+  revealPart = buildPart(true);
+  revealPart.position.copy(REVEAL); revealPart.rotation.copy(partInMould.rotation); revealPart.scale.copy(partInMould.scale);
+  scene.remove(partInMould); partInMould = null; scene.add(revealPart);
+  const fin = state.finish;
+  burst(fin === 'foil' ? 0xffd166 : fin === 'spray' ? 0xbfe0ff : fin === 'pad' ? 0x5aa2ff : 0xffffff);
+  await tween(500, k => revealPart.scale.setScalar(1.6 + Math.sin(k * Math.PI) * 0.18), ease.out);
+  setHopperLevel(hopperLevel);
+  state.busy = false; state.done = true;
+  controls.autoRotate = false;
+  render();
+}
+
+/* ---------------------------------------------------------------- loop */
+let last = performance.now();
+function frame(now) {
+  const ms = Math.min(now - last, 50), dt = ms / 1000; last = now;
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i], k = Math.min((now - tw.t0) / tw.ms, 1);
+    tw.fn(tw.e(k)); if (k >= 1) { tweens.splice(i, 1); tw.res(); }
+  }
+  updatePellets(dt, ms);
+  if (revealPart && !state.busy) revealPart.rotation.y += dt * 0.6;
+  ring.rotation.z += dt * 0.4;
+  if (spkLife > 0) {
+    spkLife -= dt * 0.8; spkMat.opacity = Math.max(spkLife, 0);
+    for (let i = 0; i < SPK; i++) { spkPos[i * 3] += spkVel[i].x * dt; spkPos[i * 3 + 1] += spkVel[i].y * dt; spkPos[i * 3 + 2] += spkVel[i].z * dt; spkVel[i].multiplyScalar(0.96); }
+    spkGeo.attributes.position.needsUpdate = true;
+  }
+  screen.material.emissiveIntensity = 0.7 + Math.sin(now / 400) * 0.2;
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < 1 ? 50 : 38; camera.updateProjectionMatrix();
+  if (!framed) { camera.position.copy(homePos()); framed = true; }
+}
+let framed = false;
+function fit() { const a = camera.aspect; return a < 1 ? 1.5 : a < 1.3 ? 1.25 : 1; }
+function homePos() { return HOME.target.clone().add(HOME.pos.clone().sub(HOME.target).multiplyScalar(fit())); }
+new ResizeObserver(resize).observe(stage); resize();
+requestAnimationFrame(frame);
+
+/* ------------------------------------------------------------------ UI */
+const $steps = document.getElementById('steps'), $body = document.getElementById('panelBody'), $foot = document.getElementById('panelFoot');
+const complete = i => state[STEPS[i].key] != null;
+const maxReach = () => { let i = 0; while (i < STEPS.length && complete(i)) i++; return Math.min(i, STEPS.length - 1); };
+
+function estimate() {
+  const p = byId(PARTS, state.part), m = byId(MATERIALS, state.material), t = byId(TONNAGE, state.tonnage);
+  const weight = p.vol * m.density;
+  const cycle = Math.round(p.cycle * m.cool * (t.tier === 3 ? 1.1 : 1));
+  const cav = p.tier < t.tier ? (t.tier === 3 ? 8 : 4) : p.tier === t.tier ? 2 : 1;
+  const perHour = Math.round(3600 / cycle * cav);
+  return { weight: weight.toFixed(1) + ' g', cycle: cycle + ' s', cav: cav + '-cavity', perHour: perHour.toLocaleString() + ' pcs/h', melt: m.melt + ' °C' };
+}
+
+function optionHTML(o, sel, extra = '') {
+  return `<button class="ib-opt${sel ? ' sel' : ''}" data-id="${o.id}" ${extra}>
+    <span class="ib-ico">${ICON[o.icon] || ICON.machine}</span>
+    <span><strong>${o.name}</strong><small>${o.tag}</small></span></button>`;
+}
+
+function render() {
+  // steps bar
+  const reach = maxReach();
+  $steps.innerHTML = STEPS.map((s, i) => `<button class="ib-step${i === state.step && !state.done ? ' active' : ''}${complete(i) ? ' done' : ''}" data-i="${i}" ${i > reach || state.busy ? 'disabled' : ''}><span>0${i + 1}</span>${s.label}</button>`).join('');
+  $steps.querySelectorAll('.ib-step').forEach(b => b.onclick = () => { state.step = +b.dataset.i; state.done = false; render(); });
+
+  if (state.busy) {
+    $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Production run</div><h2 class="ib-title">Moulding your part…</h2>
+      <p class="ib-sub">Clamping the mould, injecting molten ${byId(MATERIALS, state.material).name} at ${byId(MATERIALS, state.material).melt} °C, holding pressure, cooling and ejecting.</p>${summaryHTML()}</div>`;
+    $foot.innerHTML = `<button class="ib-btn" disabled>Running cycle…</button>`; return;
+  }
+  if (state.done) return renderResult();
+
+  const s = STEPS[state.step];
+  let html = '', sub = '';
+  if (s.key === 'tonnage') {
+    sub = 'Clamping force decides how big a part we can hold shut while molten plastic is injected. We run 26 machines across three tiers.';
+    html = `<div class="ib-opts">${TONNAGE.map(t => optionHTML({ ...t, icon: 'machine', tag: `${t.tag} · ${t.units} units` }, state.tonnage === t.id)).join('')}</div>`;
+  } else if (s.key === 'material') {
+    sub = 'Choose the resin. Watch the pellets fill the hopper.';
+    html = `<div class="ib-opts">${MATERIALS.map(m => optionHTML({ ...m, icon: 'pellet', tag: `${m.tag} · melt ${m.melt} °C` }, state.material === m.id)).join('')}</div>`;
+  } else if (s.key === 'colour') {
+    const mat = byId(MATERIALS, state.material);
+    sub = `Masterbatch is blended into the ${mat.name}${mat.transparent ? ' — Natural PC stays crystal clear' : ''}.`;
+    html = `<div class="ib-swatches">${COLOURS.map(c => {
+      const hex = c.hex ?? mat.natural, bg = '#' + hex.toString(16).padStart(6, '0');
+      const style = (c.hex == null && mat.transparent) ? 'background: linear-gradient(135deg,rgba(255,255,255,.55),rgba(160,200,255,.15)); border:1px solid rgba(255,255,255,.4)' : `background:${bg}`;
+      return `<button class="ib-sw${state.colour === c.id ? ' sel' : ''}" data-id="${c.id}"><i style="${style}"></i>${c.name}</button>`;
+    }).join('')}</div>`;
+  } else if (s.key === 'part') {
+    const t = byId(TONNAGE, state.tonnage);
+    sub = 'Pick the mould to load into the machine.';
+    html = `<div class="ib-opts">${PARTS.map(p => {
+      let badge = '';
+      if (p.tier > t.tier) badge = `<span class="ib-badge warn">Needs ≥120T</span>`;
+      else if (p.tier < t.tier) badge = `<span class="ib-badge">Multi-cavity</span>`;
+      return optionHTML(p, state.part === p.id).replace('</button>', badge + '</button>');
+    }).join('')}</div>`;
+  } else if (s.key === 'finish') {
+    sub = 'Secondary processing happens on the same site, right after moulding.';
+    html = `<div class="ib-opts">${FINISHES.map(f => optionHTML(f, state.finish === f.id)).join('')}</div>`;
+  }
+  if (matchMedia('(max-width: 900px)').matches && scrollY > 0) scrollTo({ top: 0, behavior: 'smooth' });
+  $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Step 0${state.step + 1} / 05</div><h2 class="ib-title">${titleFor(s.key)}</h2><p class="ib-sub">${sub}</p>${html}${summaryHTML()}</div>`;
+
+  $body.querySelectorAll('[data-id]').forEach(b => b.onclick = () => choose(s.key, b.dataset.id));
+
+  const allDone = STEPS.every((_, i) => complete(i));
+  const back = state.step > 0 ? `<button class="ib-btn ghost" id="bBack" aria-label="Back">←</button>` : '';
+  if (allDone) $foot.innerHTML = `${back}<button class="ib-btn go" id="bGo">▶ Start moulding</button>`;
+  else $foot.innerHTML = `${back}<button class="ib-btn" id="bNext" ${complete(state.step) ? '' : 'disabled'}>Next →</button>`;
+  const bb = document.getElementById('bBack'); if (bb) bb.onclick = () => { state.step--; render(); };
+  const bn = document.getElementById('bNext'); if (bn) bn.onclick = () => { state.step = Math.min(state.step + 1, 4); render(); };
+  const bg = document.getElementById('bGo'); if (bg) bg.onclick = runMoulding;
+}
+function titleFor(k) { return { tonnage: 'Pick your machine', material: 'Load the resin', colour: 'Mix the colour', part: 'Choose the mould', finish: 'Add a finish' }[k]; }
+function summaryHTML() {
+  const rows = [
+    ['Machine', byId(TONNAGE, state.tonnage)?.name], ['Resin', byId(MATERIALS, state.material)?.name],
+    ['Colour', byId(COLOURS, state.colour)?.name], ['Mould', byId(PARTS, state.part)?.name], ['Finish', byId(FINISHES, state.finish)?.name]
+  ];
+  return `<div class="ib-summary">${rows.map(([k, v]) => `<div class="ib-row"><span>${k}</span><b>${v || '—'}</b></div>`).join('')}</div>`;
+}
+function renderResult() {
+  const e = estimate(), p = byId(PARTS, state.part), f = byId(FINISHES, state.finish);
+  const msg = `Hi Nikkoplas, I built a part in your 3D builder:\n• Part: ${p.name}\n• Resin: ${byId(MATERIALS, state.material).name}\n• Colour: ${byId(COLOURS, state.colour).name}\n• Machine: ${byId(TONNAGE, state.tonnage).name}\n• Finish: ${f.name}\nCan you quote this for my project?`;
+  $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Part complete ✓</div><h2 class="ib-title">Your ${byId(COLOURS, state.colour).name} ${p.name}</h2>
+    <p class="ib-sub">${byId(MATERIALS, state.material).name} · ${f.name}${f.url ? ` — <a href="${f.url}" style="color:#5aa2ff">see how we do it</a>` : ''}. Drag to inspect it from every angle.</p>
+    <div class="ib-result-spec">
+      <div><span>Shot weight</span><b>${e.weight}</b></div><div><span>Cycle time</span><b>${e.cycle}</b></div>
+      <div><span>Tooling</span><b>${e.cav}</b></div><div><span>Output</span><b>${e.perHour}</b></div>
+    </div>
+    <p class="ib-note">Figures are illustrative for this demo only. Real cycle time, cavitation and pricing depend on your drawing — send us a STEP/IGS file for an RFQ within 5 working days.</p>
+    ${summaryHTML()}</div>`;
+  $foot.innerHTML = `<button class="ib-btn ghost" id="bAgain" title="Build another">↺</button>
+    <a class="ib-btn wa" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Get a real quote</a>`;
+  document.getElementById('bAgain').onclick = async () => {
+    state.done = false; state.step = 3; state.part = null; state.finish = null;
+    if (revealPart) { const rp = revealPart; await tween(400, k => rp.scale.setScalar(1.6 * (1 - k)), ease.inOut); scene.remove(rp); revealPart = null; }
+    ringMat.opacity = 0; beam.material.opacity = 0;
+    flyCamera(homePos(), HOME.target, 1200);
+    render();
+  };
+}
+
+let choosing = false;
+async function choose(key, id) {
+  if (state.busy || choosing) return;
+  const changed = state[key] !== id;
+  state[key] = id;
+  if (key === 'material' && changed) state.colour = null; // re-mix colour for new resin
+  render();
+  if (!changed) return;
+  choosing = true;
+  if (key === 'tonnage') applyTonnage();
+  if (key === 'material') { if (hopperLevel > 0.05) setHopperLevel(0.05); applyMaterial(); }
+  if (key === 'colour') applyColour();
+  if (key === 'part') applyPart();
+  await wait(650);
+  choosing = false;
+  if (state.step < 4 && STEPS[state.step].key === key) { state.step++; render(); }
+}
+
+render();
+</script>
+<script src="/site.js" defer></script>
+</body>
+</html>
