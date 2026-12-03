@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Build Your Part — 3D Injection Moulding Builder | Nikkoplas</title>
-    <meta name="description" content="Pick a machine, resin, colour, mould and finish — then watch your part get moulded in 3D. An interactive demo from Industri Nikkoplas, Johor Bahru.">
+    <meta name="description" content="Pick a machine, resin, colour and finish — then watch your part get moulded in 3D. An interactive demo from Industri Nikkoplas, Johor Bahru.">
     <meta name="robots" content="noindex, follow">
     <meta name="theme-color" content="#0a1424">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -261,12 +261,11 @@ const STEPS = [
   { key: 'tonnage', label: 'Machine' },
   { key: 'material', label: 'Resin' },
   { key: 'colour', label: 'Colour' },
-  { key: 'part', label: 'Mould' },
   { key: 'finish', label: 'Finish' }
 ];
 
 const MIN_CYCLE = 40; // Nikkoplas shop practice: cycle times start from about 40 s
-const state = { logo: null, step: 0, tonnage: null, material: null, colour: null, part: null, finish: null, busy: false, done: false };
+const state = { logo: null, step: 0, tonnage: null, material: null, colour: null, part: 'housing', finish: null, busy: false, done: false }; // demo moulds one sample product
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = (arr, id) => arr.find(x => x.id === id);
 
@@ -384,7 +383,7 @@ function buildMould(colour = 0x9aa6b6) {
   [-0.45, 0.45].forEach(y => { const c = cyl(0.04, 0.04, 0.1, M.stripe, 10); c.rotation.x = Math.PI / 2; c.position.set(0, y, 0.75); mouldFixed.add(c); mouldMoving.add(c.clone()); });
   return mat;
 }
-let mouldMat = buildMould();
+let mouldMat = buildMould(0x8fa0b8);
 // injection unit
 const barrel = cyl(0.22, 0.22, 3.4, M.steel); barrel.rotation.z = Math.PI / 2; barrel.position.set(2.35, AX, 0); machine.add(barrel);
 const heaters = [];
@@ -826,7 +825,7 @@ function render() {
   const s = STEPS[state.step];
   let html = '', sub = '';
   if (s.key === 'tonnage') {
-    sub = 'Clamping force decides how big a part we can hold shut while molten plastic is injected. We run 26 machines across three tiers.';
+    sub = 'Clamping force decides how big a part we can hold shut while molten plastic is injected. We run 26 machines across three tiers. The demo moulds a sample device housing — drop a PDF drawing below to run your own part.';
     html = `<div class="ib-opts">${TONNAGE.map(t => optionHTML({ ...t, icon: 'machine', tag: `${t.tag} · ${t.units} units` }, state.tonnage === t.id)).join('')}</div>${drawingBoxHTML()}`;
   } else if (s.key === 'material') {
     sub = 'Choose the resin. Watch the pellets fill the hopper.';
@@ -839,21 +838,12 @@ function render() {
       const style = (c.hex == null && mat.transparent) ? 'background: linear-gradient(135deg,rgba(255,255,255,.55),rgba(160,200,255,.15)); border:1px solid rgba(255,255,255,.4)' : `background:${bg}`;
       return `<button class="ib-sw${state.colour === c.id ? ' sel' : ''}" data-id="${c.id}"><i style="${style}"></i>${c.name}</button>`;
     }).join('')}</div>`;
-  } else if (s.key === 'part') {
-    const t = byId(TONNAGE, state.tonnage);
-    sub = 'Pick the mould to load into the machine.';
-    html = `<div class="ib-opts">${PARTS.map(p => {
-      let badge = '';
-      if (p.tier > t.tier) badge = `<span class="ib-badge warn">Needs ≥120T</span>`;
-      else if (p.tier < t.tier) badge = `<span class="ib-badge">Multi-cavity</span>`;
-      return optionHTML(p, state.part === p.id).replace('</button>', badge + '</button>');
-    }).join('')}</div>`;
   } else if (s.key === 'finish') {
     sub = 'Secondary processing happens on the same site, right after moulding.';
     html = `<div class="ib-opts">${FINISHES.map(f => optionHTML(f, state.finish === f.id)).join('')}</div>${logoBoxHTML()}`;
   }
   if (matchMedia('(max-width: 900px)').matches && scrollY > 0) scrollTo({ top: 0, behavior: 'smooth' });
-  $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Step 0${state.step + 1} / 05</div><h2 class="ib-title">${titleFor(s.key)}</h2><p class="ib-sub">${sub}</p>${html}${summaryHTML()}</div>`;
+  $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Step 0${state.step + 1} / 0${STEPS.length}</div><h2 class="ib-title">${titleFor(s.key)}</h2><p class="ib-sub">${sub}</p>${html}${summaryHTML()}</div>`;
 
   $body.querySelectorAll('[data-id]').forEach(b => b.onclick = () => choose(s.key, b.dataset.id));
   wireLogoBox(); wirePdfBox();
@@ -863,14 +853,14 @@ function render() {
   if (allDone) $foot.innerHTML = `${back}<button class="ib-btn go" id="bGo">▶ Start moulding</button>`;
   else $foot.innerHTML = `${back}<button class="ib-btn" id="bNext" ${complete(state.step) ? '' : 'disabled'}>Next →</button>`;
   const bb = document.getElementById('bBack'); if (bb) bb.onclick = () => { state.step--; render(); };
-  const bn = document.getElementById('bNext'); if (bn) bn.onclick = () => { state.step = Math.min(state.step + 1, 4); render(); };
+  const bn = document.getElementById('bNext'); if (bn) bn.onclick = () => { state.step = Math.min(state.step + 1, STEPS.length - 1); render(); };
   const bg = document.getElementById('bGo'); if (bg) bg.onclick = runMoulding;
 }
-function titleFor(k) { return { tonnage: 'Pick your machine', material: 'Load the resin', colour: 'Mix the colour', part: 'Choose the mould', finish: 'Add a finish' }[k]; }
+function titleFor(k) { return { tonnage: 'Pick your machine', material: 'Load the resin', colour: 'Mix the colour', finish: 'Add a finish' }[k]; }
 function summaryHTML() {
   const rows = [
     ['Machine', byId(TONNAGE, state.tonnage)?.name], ['Resin', byId(MATERIALS, state.material)?.name],
-    ['Colour', byId(COLOURS, state.colour)?.name], ['Mould', byId(PARTS, state.part)?.name], ['Finish', byId(FINISHES, state.finish)?.name], ['Artwork', state.logo ? 'Your logo' : 'Nikkoplas logo']
+    ['Colour', byId(COLOURS, state.colour)?.name], ['Sample part', byId(PARTS, state.part)?.name], ['Finish', byId(FINISHES, state.finish)?.name], ['Artwork', state.logo ? 'Your logo' : 'Nikkoplas logo']
   ];
   return `<div class="ib-summary">${rows.map(([k, v]) => `<div class="ib-row"><span>${k}</span><b>${v || '—'}</b></div>`).join('')}</div>`;
 }
@@ -889,7 +879,7 @@ function renderResult() {
   $foot.innerHTML = `<button class="ib-btn ghost" id="bAgain" title="Build another">↺</button>
     <a class="ib-btn wa" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Get a real quote</a>`;
   document.getElementById('bAgain').onclick = async () => {
-    state.done = false; state.step = 3; state.part = null; state.finish = null;
+    state.done = false; state.step = STEPS.length - 1; state.finish = null;
     if (revealPart) { const rp = revealPart; await tween(400, k => rp.scale.setScalar(1.6 * (1 - k)), ease.inOut); scene.remove(rp); revealPart = null; }
     ringMat.opacity = 0; beam.material.opacity = 0;
     flyCamera(homePos(), HOME.target, 1200);
@@ -957,7 +947,7 @@ async function loadLogo(file) {
   if (state.finish !== 'pad' && state.finish !== 'foil') state.finish = 'pad';
   if (state.done) { refreshReveal(); toast('Your logo is printed on the part ✓'); }
   else if (state.busy) toast('Logo loaded. It’ll be printed when the part comes out.');
-  else if (complete(4) || STEPS[state.step].key === 'finish') toast('Logo loaded ✓ Press Start moulding to see it on your part.');
+  else if (state.finish != null || STEPS[state.step].key === 'finish') toast('Logo loaded ✓ Press Start moulding to see it on your part.');
   else toast('Logo loaded ✓ It’ll be pad-printed on your part at the end.');
   render();
 }
@@ -1387,10 +1377,9 @@ async function choose(key, id) {
   if (key === 'tonnage') applyTonnage();
   if (key === 'material') { if (hopperLevel > 0.05) setHopperLevel(0.05); applyMaterial(); }
   if (key === 'colour') applyColour();
-  if (key === 'part') applyPart();
   await wait(650);
   choosing = false;
-  if (state.step < 4 && STEPS[state.step].key === key) { state.step++; render(); }
+  if (state.step < STEPS.length - 1 && STEPS[state.step].key === key) { state.step++; render(); }
 }
 
 render();
