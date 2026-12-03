@@ -1124,7 +1124,8 @@ function computeProcess(d) {
   };
   let fit;
   if (d.cav === 'auto') {
-    for (let c = weight < 20 ? 4 : weight < 80 ? 2 : 1; c >= 1; c /= 2) { fit = evalCav(c); if (fit.best) break; }
+    const start = d.eau ? (d.eau < 20000 ? 1 : d.eau < 100000 ? 2 : d.eau < 500000 ? 4 : 8) : (weight < 20 ? 4 : weight < 80 ? 2 : 1);
+    for (let c = start; c >= 1; c /= 2) { fit = evalCav(c); if (fit.best) break; }
   } else fit = evalCav(+d.cav);
   const { cav, clamp, runner, shot } = fit;
   const mc = fit.best ? fit.best.mc : null, machine = mc ? mc.tons : null;
@@ -1202,8 +1203,8 @@ async function loadDrawing(file) {
     file: file.name, pages, thumb: canvas.toDataURL('image/jpeg', 0.8), textFound: f.textFound,
     name: v('name', file.name.replace(/\.pdf$/i, '')), partNo: v('partNo', ''), status: v('status', null), inch: v('inch', false),
     round: v('round', false), material: v('material', 'ABS'), colour: v('colour', 'natural'), L: v('L', 100), W: v('W', 60), H: v('H', 20), wall: v('wall', 2),
-    weight: v('weight', null), volume: v('volume', null), cav: 'auto',
-    src: { material: s('material'), colour: s('colour'), L: s('L'), W: s('W'), H: s('H'), wall: s('wall'), weight: f.weight ? 'drawing' : 'none' }
+    weight: v('weight', null), volume: v('volume', null), cav: 'auto', moq: null, eau: null,
+    src: { material: s('material'), colour: s('colour'), L: s('L'), W: s('W'), H: s('H'), wall: s('wall'), weight: f.weight ? 'drawing' : 'none', moq: 'none', eau: 'none' }
   };
   if (state.drawing.W > state.drawing.L) [state.drawing.L, state.drawing.W] = [state.drawing.W, state.drawing.L];
   if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
@@ -1249,7 +1250,7 @@ function sheetHTML() {
       <div><span>Clamp force</span><b>${Math.round(r.clamp)} t</b><small>${fx(r.projCav, 0)} cm² × ${r.cav} cav + runner</small></div>
       <div><span>Machine</span><b>${r.mc ? r.mc.tons + 'T' : 'No fit'}</b><small>${r.mc ? esc(r.mc.name) : 'outside our fleet'}</small></div>
       <div><span>Cooling time</span><b>${fx(r.cooling)} s</b><small>${r.P.k} × ${d.wall}² mm</small></div>
-      <div><span>Cavities</span><b>${r.cav}</b><small>${d.cav === 'auto' ? 'suggested' : 'your choice'}</small></div>
+      <div><span>Cavities</span><b>${r.cav}</b><small>${d.cav === 'auto' ? (d.eau ? 'suggested from EAU' : 'suggested') : 'your choice'}</small></div>
       <div><span>Shot weight</span><b>${fx(r.shot)} g</b><small>incl. ≈${fx(r.runner)} g runner</small></div>
       <div><span>Output</span><b>${Math.round(r.perHour).toLocaleString()}/h</b><small>${fx(r.kgh, 2)} kg resin/h</small></div>
     </div>
@@ -1257,10 +1258,29 @@ function sheetHTML() {
       <div class="ib-row"><span>Melt temperature</span><b>${r.P.melt}</b></div>
       <div class="ib-row"><span>Mould temperature</span><b>${r.P.mould}</b></div>
       <div class="ib-row"><span>Resin drying</span><b>${r.P.dry}</b></div>
+      ${planHTML(d, r)}
       <div class="ib-row"><span>Density used</span><b>${r.P.density} g/cm³</b></div>
     </div>
     ${fitHTML(r)}
     <ul class="ib-flags">${r.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+}
+const SETUP_H = 3; // per lot: mould change, drying, purge
+function planHTML(d, r) {
+  if (!d.moq && !d.eau) return '<div class="ib-row"><span>Production plan</span><b>Add MOQ / EAU above</b></div>';
+  const h = n => n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString(), rows = [];
+  if (d.moq) {
+    const run = d.moq / r.perHour;
+    rows.push(['Run time per MOQ lot', `${h(run)} h + ≈${SETUP_H} h setup`]);
+    rows.push(['Resin per lot', `${h(d.moq / r.cav * r.shot / 1000)} kg incl. runner`]);
+  }
+  if (d.eau) {
+    const yr = d.eau / r.perHour;
+    rows.push(['Machine time per year', `${h(yr)} h (≈${h(yr / 24)} days at 24 h)`]);
+    rows.push(['Shots per year', `${Math.round(d.eau / r.cav).toLocaleString()}`]);
+    rows.push(['Resin per year', `${h(d.eau / r.cav * r.shot / 1000)} kg`]);
+  }
+  if (d.moq && d.eau) rows.push(['Lots per year', `${h(d.eau / d.moq)}`]);
+  return rows.map(([k, v]) => `<div class="ib-row"><span>${k}</span><b>${v}</b></div>`).join('');
 }
 function fitHTML(r) {
   const m = r.fit.mould, b = r.fit.best, mc = r.mc;
@@ -1286,6 +1306,10 @@ function fitHTML(r) {
     <details><summary>See all ${MACHINES.length} machines</summary><table class="ib-mtable"><tbody>${table}</tbody></table></details>
   </div>`;
 }
+function quoteMsg(d, r) {
+  const vol = [d.moq ? `MOQ ${d.moq.toLocaleString()} pcs` : '', d.eau ? `EAU ${d.eau.toLocaleString()} pcs/yr` : ''].filter(Boolean).join(', ');
+  return `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Volume: ${vol || 'MOQ / EAU to be advised'}\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.mc ? r.mc.name + ' (' + r.machine + 'T)' : 'no fit'}, cycle ≈ ${r.cycle.toFixed(0)} s\n`;
+}
 function renderDrawing() {
   const d = state.drawing;
   $steps.style.display = 'none';
@@ -1298,8 +1322,8 @@ function renderDrawing() {
   const resinOpts = Object.keys(PROC).map(k => `<option${k === d.material ? ' selected' : ''}>${k}</option>`).join('');
   const colOpts = COLOURS.map(c => `<option value="${c.id}"${c.id === d.colour ? ' selected' : ''}>${c.name}</option>`).join('');
   const cavOpts = ['auto', '1', '2', '4', '8'].map(c => `<option value="${c}"${c === String(d.cav) ? ' selected' : ''}>${c === 'auto' ? 'Suggest for me' : c}</option>`).join('');
-  const n = (k, step = 0.1) => `<input type="number" inputmode="decimal" min="0" step="${step}" data-f="${k}" value="${d[k] ?? ''}"${k === 'weight' ? ' placeholder="estimate"' : ''}>`;
-  const msg = `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.mc ? r.mc.name + ' (' + r.machine + 'T)' : 'no fit'}, cycle ≈ ${r.cycle.toFixed(0)} s\nAnnual volume: `;
+  const n = (k, step = 0.1) => `<input type="number" inputmode="decimal" min="0" step="${step}" data-f="${k}" value="${d[k] ?? ''}"${k === 'weight' ? ' placeholder="estimate"' : k === 'moq' ? ' placeholder="e.g. 5000"' : k === 'eau' ? ' placeholder="e.g. 60000"' : ''}>`;
+  const msg = quoteMsg(d, r);
   $body.innerHTML = `<div class="ib-fade">
     <div class="ib-kicker">${state.done ? 'Process simulated ✓' : 'Drawing analysis'}</div>
     <h2 class="ib-title">${esc(d.name)}</h2>
@@ -1312,6 +1336,7 @@ function renderDrawing() {
       ${fieldHTML('H', 'Height mm', n('H'))}${fieldHTML('wall', 'Wall mm', n('wall', 0.05))}
       ${fieldHTML('weight', 'Weight g', n('weight'))}
       <label class="ib-field"><span>Cavities</span><select data-f="cav">${cavOpts}</select></label>
+      ${fieldHTML('moq', 'MOQ pcs / lot', n('moq', 100))}${fieldHTML('eau', 'EAU pcs / year', n('eau', 1000))}
     </div>
     <div id="procSheet">${sheetHTML()}</div>
     <p class="ib-note">Engineering estimate from the drawing text, using the same rules our engineers use for first-pass estimates. It is not a quotation. Send us the drawing (and a STEP file if you have one) for a confirmed process and price.</p>
@@ -1324,6 +1349,7 @@ function renderDrawing() {
   $body.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
     const k = el.dataset.f, val = el.tagName === 'SELECT' ? el.value : (el.value === '' ? null : num(el.value));
     if (k === 'weight') d.weight = val > 0 ? val : null;
+    else if (k === 'moq' || k === 'eau') d[k] = val > 0 ? Math.round(val) : null;
     else if (k === 'cav' || k === 'material' || k === 'colour') d[k] = val;
     else if (val > 0) d[k] = val; else return;
     if (k === 'weight') d.volume = null;
@@ -1332,7 +1358,7 @@ function renderDrawing() {
     document.getElementById('procSheet').innerHTML = sheetHTML();
     { const ok = !!computeProcess(d).mc, b = document.getElementById('bRun'); b.disabled = !ok; b.title = ok ? '' : 'No machine in our fleet fits. Change cavities or size.'; }
     if (k === 'colour' || k === 'material') { fillMat.color.setHex((COLOURS.find(c => c.id === d.colour).hex) ?? MATERIALS.find(m => m.id === VIS_TO_MAT[PROC[d.material].vis]).natural); }
-    const r2 = computeProcess(d), msg2 = msg.replace(/• Resin:.*\n• Size:.*\n• Builder estimate:.*\n/, `• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r2.weight.toFixed(1)} g, ${r2.cav}-cav, ${r2.mc ? r2.mc.name + ' (' + r2.machine + 'T)' : 'no fit'}, cycle ≈ ${r2.cycle.toFixed(0)} s\n`);
+    const msg2 = quoteMsg(d, computeProcess(d));
     document.getElementById('waLink').href = `https://wa.me/60167602667?text=${encodeURIComponent(msg2)}`;
     document.getElementById('mailLink').href = `mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg2)}`;
   }));
