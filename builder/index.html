@@ -102,6 +102,24 @@
         .ib-logo-box strong { display: block; color: #fff; font-size: .88rem; }
         .ib-logo-box small { display: block; color: #8a99ae; font-size: .74rem; line-height: 1.45; }
         .ib-logo-box .ib-x { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.15); color: #cbd5e3; width: 30px; height: 30px; cursor: pointer; flex: 0 0 30px; font-size: 1rem; }
+        .ib-result-spec small { display: block; font-size: .66rem; color: #6c7c93; margin-top: 2px; }
+        .ib-doc { display: flex; gap: 14px; align-items: center; background: #101d33; border: 1px solid rgba(255,255,255,.08); padding: 10px; margin: 4px 0 16px; }
+        .ib-doc img { width: 84px; height: 60px; object-fit: cover; object-position: top left; background: #fff; flex: 0 0 84px; }
+        .ib-doc strong { display: block; color: #fff; font-size: .84rem; word-break: break-all; }
+        .ib-doc small { display: block; color: #8a99ae; font-size: .72rem; }
+        .ib-chip { display: inline-block; margin-top: 5px; font: 700 .58rem 'JetBrains Mono', monospace; letter-spacing: .1em; padding: 3px 6px; font-style: normal; }
+        .ib-chip.red { color: #ff6b7d; border: 1px solid rgba(255,107,125,.5); }
+        .ib-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 16px; }
+        .ib-field { display: grid; gap: 4px; }
+        .ib-field > span { font: 600 .6rem 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: #8a99ae; }
+        .ib-field em { font-style: normal; letter-spacing: .04em; text-transform: none; font-family: 'Inter', sans-serif; font-size: .62rem; }
+        .ib-field em.ok { color: #3ecf8e; } .ib-field em.warn { color: #f4b400; }
+        .ib-field input, .ib-field select { background: #101d33; border: 1px solid rgba(255,255,255,.12); color: #fff; font: 500 .9rem 'Inter', sans-serif; padding: 9px 10px; width: 100%; min-width: 0; border-radius: 0; }
+        .ib-field input:focus, .ib-field select:focus { outline: none; border-color: var(--primary); }
+        .ib-flags { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; }
+        .ib-flags li { font-size: .78rem; line-height: 1.45; padding: 8px 10px 8px 12px; border-left: 3px solid; background: rgba(255,255,255,.03); color: #cbd5e3; }
+        .ib-flags li.red { border-color: #ff6b7d; } .ib-flags li.amber { border-color: #f4b400; } .ib-flags li.green { border-color: #3ecf8e; }
+        .ib-links { display: flex; gap: 10px; margin-top: 14px; }
         .ib-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6c7c93; font: 600 .75rem 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
 
         @media (max-width: 900px) {
@@ -113,7 +131,8 @@
             .ib-title { font-size: 1.7rem; }
             .ib-swatches { grid-template-columns: repeat(4, 1fr); }
             .ib-hint { display: none; }
-            .ib-phase { font-size: .56rem; padding: 5px 6px; }
+            .ib-phases { width: calc(100% - 24px); flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; }
+            .ib-phase { font-size: .56rem; padding: 4px 5px; }
             .whatsapp-float { display: none !important; }
         }
     </style>
@@ -153,9 +172,10 @@
         <div class="ib-phases" id="phases">
             <span class="ib-phase">Clamp</span><span class="ib-phase">Inject</span><span class="ib-phase">Hold</span><span class="ib-phase">Cool</span><span class="ib-phase">Eject</span>
         </div>
-        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom · Drop your logo anywhere</div>
-        <div class="ib-drop" id="dropZone"><div><b>Drop your logo</b><span>We'll print it on your part. PNG, JPG, SVG or WebP. It stays on your device.</span></div></div>
+        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom · Drop a PDF drawing or logo anywhere</div>
+        <div class="ib-drop" id="dropZone"><div><b>Drop a drawing or your logo</b><span>PDF drawing → we estimate the process and run it in 3D<br>Image → we print it on your part<br>Files stay on your device.</span></div></div>
         <div class="ib-toast" id="toast" role="status" aria-live="polite"></div>
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
         <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden>
     </div>
 
@@ -514,6 +534,21 @@ const PART_BUILDERS = {
     const pointer = mesh(new THREE.BoxGeometry(0.05, 0.03, 0.26), mat); pointer.position.set(0, 0.585, -0.17); g.add(pointer);
     return { group: g, logo: { w: 0.4, y: 0.575, z: 0.1 } };
   },
+  custom(mat) {
+    // open shell from the drawing's overall size and wall, scaled to fit the mould
+    const d = state.drawing, k = 1.3 / Math.max(d.L, d.W), g = new THREE.Group();
+    const W = d.L * k, D = d.W * k, H = Math.max(d.H * k, 0.05), t = Math.min(Math.max(d.wall * k, 0.025), Math.min(W, D) / 4, H);
+    const rad = d.round && Math.abs(d.L - d.W) < 0.01 ? Math.min(W, D) / 2 : Math.min(W, D) * 0.08;
+    if (H <= t * 1.6) { // flat plate
+      const geo = new THREE.ExtrudeGeometry(roundedRect(W, D, rad), { depth: H, bevelEnabled: false, curveSegments: 16 }); geo.rotateX(-Math.PI / 2); g.add(mesh(geo, mat));
+      return { group: g, logo: { w: W * 0.5, y: H + 0.004, z: 0 } };
+    }
+    const outer = roundedRect(W, D, rad); outer.holes.push(roundedRect(W - 2 * t, D - 2 * t, Math.max(rad - t, 0.005)));
+    const wall = new THREE.ExtrudeGeometry(outer, { depth: H, bevelEnabled: false, curveSegments: 16 }); wall.rotateX(-Math.PI / 2); g.add(mesh(wall, mat));
+    const base = new THREE.ExtrudeGeometry(roundedRect(W, D, rad), { depth: t, bevelEnabled: false, curveSegments: 16 }); base.rotateX(-Math.PI / 2); g.add(mesh(base, mat));
+    if (H > t * 3) { const rib = mesh(new THREE.BoxGeometry(W - 2 * t, H * 0.6, t * 0.7), mat); rib.position.y = H * 0.3; g.add(rib); }
+    return { group: g, logo: { w: W * 0.5, y: t + 0.004, z: 0 } };
+  },
   housing(mat) {
     const g = new THREE.Group(), W = 1.3, D = 0.9, H = 0.42, t = 0.06;
     const outer = roundedRect(W, D, 0.14), inner = roundedRect(W - t * 2, D - t * 2, 0.09);
@@ -548,7 +583,7 @@ function resinColourHex() {
   return (col && col.hex != null) ? col.hex : (mat ? mat.natural : 0xe8dfc6);
 }
 function buildPart(withFinish) {
-  const p = byId(PARTS, state.part) || PARTS[0];
+  const p = state.part === 'custom' ? { id: 'custom' } : (byId(PARTS, state.part) || PARTS[0]);
   const mat = partMaterial();
   const built = PART_BUILDERS[p.id](mat);
   if (withFinish && (state.finish === 'pad' || state.finish === 'foil')) {
@@ -634,7 +669,9 @@ async function flyCamera(pos, target, ms = 1400) {
 }
 
 async function runMoulding() {
-  state.busy = true; render();
+  state.busy = true;
+  if (state.drawing) await prepDrawingRun();
+  render();
   if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
   const phases = document.getElementById('phases'); phases.classList.add('on');
   const scale = machine.scale.x;
@@ -755,6 +792,8 @@ function optionHTML(o, sel, extra = '') {
 }
 
 function render() {
+  if (state.drawing) return renderDrawing();
+  $steps.style.display = '';
   // steps bar
   const reach = maxReach();
   $steps.innerHTML = STEPS.map((s, i) => `<button class="ib-step${i === state.step && !state.done ? ' active' : ''}${complete(i) ? ' done' : ''}" data-i="${i}" ${i > reach || state.busy ? 'disabled' : ''}><span>0${i + 1}</span>${s.label}</button>`).join('');
@@ -771,7 +810,7 @@ function render() {
   let html = '', sub = '';
   if (s.key === 'tonnage') {
     sub = 'Clamping force decides how big a part we can hold shut while molten plastic is injected. We run 26 machines across three tiers.';
-    html = `<div class="ib-opts">${TONNAGE.map(t => optionHTML({ ...t, icon: 'machine', tag: `${t.tag} · ${t.units} units` }, state.tonnage === t.id)).join('')}</div>`;
+    html = `<div class="ib-opts">${TONNAGE.map(t => optionHTML({ ...t, icon: 'machine', tag: `${t.tag} · ${t.units} units` }, state.tonnage === t.id)).join('')}</div>${drawingBoxHTML()}`;
   } else if (s.key === 'material') {
     sub = 'Choose the resin. Watch the pellets fill the hopper.';
     html = `<div class="ib-opts">${MATERIALS.map(m => optionHTML({ ...m, icon: 'pellet', tag: `${m.tag} · melt ${m.melt} °C` }, state.material === m.id)).join('')}</div>`;
@@ -800,7 +839,7 @@ function render() {
   $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Step 0${state.step + 1} / 05</div><h2 class="ib-title">${titleFor(s.key)}</h2><p class="ib-sub">${sub}</p>${html}${summaryHTML()}</div>`;
 
   $body.querySelectorAll('[data-id]').forEach(b => b.onclick = () => choose(s.key, b.dataset.id));
-  wireLogoBox();
+  wireLogoBox(); wirePdfBox();
 
   const allDone = STEPS.every((_, i) => complete(i));
   const back = state.step > 0 ? `<button class="ib-btn ghost" id="bBack" aria-label="Back">←</button>` : '';
@@ -890,7 +929,7 @@ function refreshReveal(sparkle = true) {
   if (sparkle) burst(state.finish === 'foil' ? 0xffd166 : 0x5aa2ff);
 }
 async function loadLogo(file) {
-  if (!file || !/^image\//.test(file.type)) return toast('That file isn’t an image. Try a PNG, JPG, SVG or WebP.');
+  if (!file || !/^image\//.test(file.type)) return toast('Drop a PDF drawing, or an image (PNG, JPG, SVG, WebP) for your logo.');
   if (file.size > MAX_BYTES) return toast('That image is over 15 MB. Try a smaller file.');
   const url = URL.createObjectURL(file);
   const img = new Image();
@@ -913,8 +952,297 @@ const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
 addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; dropZone.classList.add('on'); });
 addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
 addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0) { dragDepth = 0; dropZone.classList.remove('on'); } });
-addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; dropZone.classList.remove('on'); loadLogo(e.dataTransfer.files[0]); });
+addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; dropZone.classList.remove('on'); const f = e.dataTransfer.files[0]; isPdf(f) ? loadDrawing(f) : loadLogo(f); });
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadLogo(f); });
+
+/* ------------------------------------------------ PDF drawing → process */
+// Formulas follow Nikkoplas' internal preliminary-estimate method:
+// weight = volume × density; clamp (t) = projected area of cavities + runner (cm²) × factor × 1.2, next machine up;
+// cooling ≈ k × wall² (k: PC 2.5–3, ABS ≈ 2); cycle ≈ cooling + 40–60 %.
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const FLEET = [50, 100, 120, 150, 180, 200, 220, 280, 290, 320, 350, 380, 450];
+const PROC = {
+  'PC':        { density: 1.20, factor: 0.6,  k: 2.75, melt: '280–320 °C', mould: '80–100 °C', dry: '120 °C × 3–4 h', vis: 'pc',  src: 'k' },
+  'PC-FR':     { density: 1.20, factor: 0.6,  k: 2.75, melt: '260–300 °C (stay inside FR grade limit)', mould: '80–100 °C', dry: '120 °C × 3–4 h', vis: 'abs', src: 'k' },
+  'PC/ABS':    { density: 1.15, factor: 0.45, k: 2.3,  melt: '250–280 °C', mould: '60–80 °C', dry: '100 °C × 3 h', vis: 'abs' },
+  'ABS':       { density: 1.05, factor: 0.4,  k: 2.0,  melt: '220–250 °C', mould: '50–70 °C', dry: '80 °C × 2–3 h', vis: 'abs', src: 'k' },
+  'PP':        { density: 0.90, factor: 0.3,  k: 2.2,  melt: '200–240 °C', mould: '30–50 °C', dry: 'Not required', vis: 'pp' },
+  'PE':        { density: 0.95, factor: 0.3,  k: 2.3,  melt: '200–240 °C', mould: '20–40 °C', dry: 'Not required', vis: 'pp' },
+  'PS':        { density: 1.05, factor: 0.35, k: 1.8,  melt: '180–230 °C', mould: '30–50 °C', dry: 'Not required', vis: 'abs' },
+  'PA66':      { density: 1.14, factor: 0.5,  k: 2.0,  melt: '270–295 °C', mould: '70–90 °C', dry: '80 °C × 4 h (dehumidifying)', vis: 'pa' },
+  'PA66-GF30': { density: 1.36, factor: 0.5,  k: 1.8,  melt: '280–300 °C', mould: '80–100 °C', dry: '80 °C × 4 h (dehumidifying)', vis: 'pa' },
+  'PA6':       { density: 1.13, factor: 0.5,  k: 2.0,  melt: '240–270 °C', mould: '60–90 °C', dry: '80 °C × 4 h (dehumidifying)', vis: 'pa' },
+  'POM':       { density: 1.41, factor: 0.5,  k: 2.2,  melt: '190–210 °C', mould: '80–100 °C', dry: 'Optional, 80 °C × 2 h', vis: 'pom' },
+  'PBT':       { density: 1.31, factor: 0.5,  k: 2.0,  melt: '240–260 °C', mould: '60–80 °C', dry: '120 °C × 4 h', vis: 'pom' },
+  'PMMA':      { density: 1.18, factor: 0.5,  k: 2.3,  melt: '220–250 °C', mould: '60–80 °C', dry: '80 °C × 3 h', vis: 'pc' }
+};
+const RESIN_ALIASES = [ // longest / most specific first
+  [/PC\s*[\/+]\s*ABS/i, 'PC/ABS'], [/PC[\s-]*FR|PC\b[^\n]{0,20}\b(V-?0|UL\s*94|FLAME)/i, 'PC-FR'],
+  [/PA\s*66[\s\-+]*GF\s*\d*|PA66[^\n]{0,8}GLASS|NYLON\s*66[^\n]{0,10}GF/i, 'PA66-GF30'], [/PA\s*66|NYLON\s*66/i, 'PA66'], [/PA\s*6\b|NYLON\s*6\b/i, 'PA6'],
+  [/\bPOM\b|ACETAL|DELRIN/i, 'POM'], [/\bPBT\b/i, 'PBT'], [/\bPMMA\b|ACRYLIC/i, 'PMMA'],
+  [/\bABS\b/i, 'ABS'], [/\bPC\b|POLYCARBONATE|LEXAN|MAKROLON/i, 'PC'], [/\bPP\b|POLYPROPYLENE/i, 'PP'],
+  [/\b(HDPE|LDPE|PE)\b|POLYETHYLENE/i, 'PE'], [/\bHIPS\b|\bGPPS\b|\bPS\b/i, 'PS']
+];
+const COLOUR_WORDS = [
+  [/BLACK|RAL\s*900[45]|RAL\s*9011|RAL\s*9017/i, 'black'], [/WHITE|RAL\s*90(0[13]|1[06])/i, 'white'], [/GR[AE]Y|RAL\s*70\d\d|SILVER/i, 'grey'],
+  [/\bRED\b|RAL\s*30\d\d/i, 'red'], [/BLUE|RAL\s*50\d\d/i, 'blue'], [/YELLOW|RAL\s*10\d\d/i, 'yellow'], [/GREEN|RAL\s*60\d\d/i, 'green'],
+  [/NATURAL|CLEAR|TRANSPARENT|UNCOLOU?RED/i, 'natural']
+];
+
+let pdfjsLib = null;
+async function getPdfjs() {
+  if (!pdfjsLib) { pdfjsLib = await import(PDFJS + 'pdf.min.mjs'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+  return pdfjsLib;
+}
+const num = s => parseFloat(String(s).replace(/(\d),(\d{1,3})$/, '$1.$2'));
+
+function parseDrawing(items) {
+  const text = items.map(i => i.str).join('\n'), flat = items.map(i => i.str).join(' ').replace(/\s+/g, ' ');
+  const f = {}, set = (k, v, src) => { if (v != null && v !== '' && !Number.isNaN(v)) f[k] = { v, src }; };
+  // material: prefer the MATERIAL label, then anywhere
+  const matLine = (flat.match(/(?:MATERIAL|MAT'?L|RESIN)\s*[:：.]?\s*([^:：]{2,40})/i) || [])[1] || '';
+  for (const [re, key] of RESIN_ALIASES) { if (re.test(matLine)) { set('material', key, 'drawing'); break; } }
+  if (!f.material) for (const [re, key] of RESIN_ALIASES) { if (re.test(flat)) { set('material', key, 'guess'); break; } }
+  const colLine = (flat.match(/(?:COLOU?R|FINISH)\s*[:：.]?\s*([^:：]{2,30})/i) || [])[1] || '';
+  for (const [re, id] of COLOUR_WORDS) { if (re.test(colLine)) { set('colour', id, 'drawing'); break; } }
+  let m;
+  if ((m = flat.match(/(?:NOMINAL\s+)?WALL(?:\s+THICKNESS)?\s*[:=]?\s*(?:T\s*=\s*)?(\d+(?:[.,]\d+)?)/i)) || (m = flat.match(/\bT\s*=\s*(\d+(?:[.,]\d+)?)\s*(?:MM)?/i)) || (m = flat.match(/(\d+(?:[.,]\d+)?)\s*(?:MM\s*)?(?:THK|THICK)\b/i)))
+    { const v = num(m[1]); if (v >= 0.3 && v <= 12) set('wall', v, 'drawing'); }
+  if ((m = flat.match(/(?:WEIGHT|MASS|\bWT)\.?\s*[:=]?\s*(?:APPROX\.?\s*)?(\d+(?:[.,]\d+)?)\s*(KG|G|GR|GRAMS?)\b/i))) set('weight', num(m[1]) * (/^KG$/i.test(m[2]) ? 1000 : 1), 'drawing');
+  if ((m = flat.match(/VOLUME\s*[:=]?\s*(\d[\d,]*(?:\.\d+)?)\s*(MM3|MM³|CM3|CM³|CC)/i))) set('volume', num(m[1].replace(/,(?=\d{3})/g, '')) / (/MM/i.test(m[2]) ? 1000 : 1), 'drawing');
+  if ((m = flat.match(/(?:PART\s*NAME|DESCRIPTION|TITLE)\s*[:：.]?\s*([A-Za-z0-9][^:：]{1,40}?)(?=\s{2,}|\s+(?:PART|DWG|DRAWING|MATERIAL|SCALE|REV|DATE|QTY|COLOU?R)\b|$)/i))) set('name', m[1].trim(), 'drawing');
+  if ((m = flat.match(/(?:PART|DWG|DRAWING)\s*(?:NO|NUMBER|#)\.?\s*[:：.]?\s*([A-Z0-9][A-Z0-9\-_./]{2,30})/i))) set('partNo', m[1], 'drawing');
+  if ((m = flat.match(/\b(PRELIMINARY|NOT\s+APPROVED|NOT\s+FOR\s+PRODUCTION|FOR\s+REVIEW|UNRELEASED|DRAFT(?!\s*(?:\d|ANGLE)))\b/i))) set('status', m[1].toUpperCase(), 'drawing');
+  if (/\bINCH(ES)?\b|\bUNITS?\s*[:=]?\s*IN\b/i.test(flat)) set('inch', true, 'drawing');
+  // overall size label, e.g. "OVERALL SIZE 120 x 80 x 25"
+  if ((m = flat.match(/(?:OVERALL|SIZE|DIMENSIONS?|ENVELOPE)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[X×*]\s*(\d+(?:[.,]\d+)?)(?:\s*[X×*]\s*(\d+(?:[.,]\d+)?))?/i))) {
+    const d = [m[1], m[2], m[3]].filter(Boolean).map(num).sort((a, b) => b - a);
+    set('L', d[0], 'drawing'); set('W', d[1], 'drawing'); if (d[2]) set('H', d[2], 'drawing');
+  }
+  // otherwise: biggest stand-alone dimension values on the sheet
+  const cands = [];
+  items.forEach(i => {
+    const s = i.str.trim(), mm = s.match(/^(?:[Ø⌀]\s*)?(\d{1,4}(?:[.,]\d{1,3})?)(?:\s*(?:±|\+|-)\s*\d*(?:[.,]\d+)?)?$/);
+    if (!mm) return; const v = num(mm[1]);
+    if (v < 0.5 || v > 1500 || (Number.isInteger(v) && v >= 1900 && v <= 2100)) return;
+    cands.push({ v, dia: /^[Ø⌀]/.test(s) });
+  });
+  const uniq = [...new Set(cands.map(c => c.v))].sort((a, b) => b - a);
+  const round = !f.L && cands.some(c => c.dia && c.v === uniq[0]);
+  if (round) { set('round', true, 'guess'); set('L', uniq[0], 'guess'); set('W', uniq[0], 'guess'); const nd = [...new Set(cands.filter(c => !c.dia).map(c => c.v))].sort((a, b) => b - a).find(v => v >= 2 && v <= uniq[0] * 0.8); if (nd) set('H', nd, 'guess'); }
+  if (!f.L && uniq[0]) set('L', uniq[0], 'guess');
+  if (!f.W && uniq[1]) set('W', uniq[1], 'guess');
+  if (!f.H && uniq[2] != null) { const H = uniq.find(v => v < (f.W?.v ?? Infinity) && v >= 2 && v <= (f.W?.v ?? 0) * 0.8); if (H) set('H', H, 'guess'); }
+  f.textFound = text.replace(/\s/g, '').length > 20;
+  return f;
+}
+
+function computeProcess(d) {
+  const P = PROC[d.material], t = d.wall, L = d.L, W = d.W, H = d.H;
+  // volume: open-shell envelope (base + 4 walls) × wall, +15 % for ribs and bosses — engineering estimate
+  const shellArea = d.round && L === W ? Math.PI * L * L / 4 + Math.PI * L * H : L * W + 2 * H * (L + W); // mm²
+  const volEst = Math.min(shellArea * t * 1.15, L * W * H) / 1000; // cm³
+  const vol = d.volume ?? volEst;
+  const weight = d.weight ?? vol * P.density;
+  const weightSrc = d.weight != null ? 'drawing' : d.volume != null ? 'calc' : 'estimate';
+  const projCav = (d.round && L === W ? Math.PI * L * L / 4 : L * W) / 100; // cm²
+  const clampFor = cav => projCav * cav * 1.15 * P.factor * 1.2;
+  let cav = d.cav === 'auto' ? (weight < 20 ? 4 : weight < 80 ? 2 : 1) : +d.cav;
+  if (d.cav === 'auto') while (cav > 1 && clampFor(cav) > 450) cav /= 2;
+  const clamp = clampFor(cav);
+  const machine = FLEET.find(x => x >= clamp) || null;
+  const cooling = Math.max(1, P.k * t * t);
+  const dry = !machine ? 6 : machine < 120 ? 3 : machine <= 220 ? 4 : machine <= 350 ? 5 : 6; // open/close/eject minimum
+  const cycle = Math.max(cooling * 1.5, cooling + dry), cycleLo = Math.max(cooling * 1.4, cooling + dry), cycleHi = Math.max(cooling * 1.6, cooling + dry + 1);
+  const runner = Math.max(1.5, weight * cav * 0.15);
+  const shot = weight * cav + runner;
+  const perHour = 3600 / cycle * cav;
+  const rest = cycle - cooling;
+  const phases = [rest * 0.2, rest * 0.3, rest * 0.3, cooling, rest * 0.2];
+  const flags = [];
+  if (d.status) flags.push(['red', `Drawing marked “${d.status}”: everything here is preliminary.`]);
+  if (d.inch) flags.push(['red', 'The drawing mentions inches. These figures assume millimetres. Please check.']);
+  if (!machine) flags.push(['red', `Clamp force ≈ ${Math.round(clamp)} t is above our 450T maximum. Fewer cavities or a design change is needed.`]);
+  if (t > 4) flags.push(['amber', `${t} mm wall is thick: sink marks and long cooling. Consider coring out.`]);
+  if (t < 0.8) flags.push(['amber', `${t} mm wall is thin: short-shot risk. Moldflow recommended.`]);
+  const flowRatio = Math.max(L, W) / t;
+  if (flowRatio > 150) flags.push(['amber', `Flow length/wall ≈ ${Math.round(flowRatio)}:1, so it may need more than one gate.`]);
+  if (H > Math.min(L, W) * 0.8) flags.push(['amber', 'Deep part: check draft angles and ejection.']);
+  if (!flags.length) flags.push(['green', 'No major moulding risks spotted from the drawing text.']);
+  return { vol, weight, weightSrc, projCav, cav, clamp, machine, cooling, cycle, cycleLo, cycleHi, runner, shot, perHour, kgh: shot * 3600 / cycle / 1000, phases, flags, P };
+}
+
+// 3D sheet showing the drawing
+let sheet = null;
+function showSheet(canvas) {
+  hideSheet();
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const h = 2.6, w = h * canvas.width / canvas.height;
+  sheet = new THREE.Group();
+  const page = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
+  const frame = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.12, h + 0.12), new THREE.MeshBasicMaterial({ color: 0x1f6bff, side: THREE.DoubleSide }));
+  frame.position.z = -0.01; sheet.add(frame, page);
+  sheet.position.set(-1.6, 5.4, -2.8); sheet.rotation.y = 0.15; sheet.scale.setScalar(0.001);
+  scene.add(sheet);
+  tween(900, k => sheet && sheet.scale.setScalar(Math.max(k, 0.001)), ease.back);
+}
+function hideSheet() { if (sheet) { scene.remove(sheet); sheet.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); sheet = null; } }
+
+const PHASE_NAMES = ['Clamp', 'Inject', 'Hold', 'Cool', 'Eject'];
+function setPhaseLabels(times) { document.querySelectorAll('.ib-phase').forEach((el, i) => el.textContent = times ? `${PHASE_NAMES[i]} ${times[i].toFixed(1)}s` : PHASE_NAMES[i]); }
+
+const VIS_TO_MAT = { pc: 'pc', abs: 'abs', pp: 'pp', pa: 'pa', pom: 'pom' };
+let builderSnapshot = null;
+async function loadDrawing(file) {
+  if (state.busy) return toast('Wait for the current cycle to finish, then drop the drawing again.');
+  if (file.size > 25 * 1024 * 1024) return toast('That PDF is over 25 MB. Try exporting just the drawing sheet.');
+  toast('Reading your drawing…');
+  let pdf, items = [], canvas;
+  try {
+    const lib = await getPdfjs();
+    pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    for (let n = 1; n <= Math.min(pdf.numPages, 5); n++) {
+      const pg = await pdf.getPage(n), tc = await pg.getTextContent();
+      tc.items.forEach(i => i.str && items.push({ str: i.str }));
+      if (n === 1) {
+        const vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(1600 / Math.max(vp0.width, vp0.height), 3), vp = pg.getViewport({ scale: sc });
+        canvas = document.createElement('canvas'); canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+        const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      }
+    }
+  } catch (err) {
+    pdf?.destroy();
+    return toast(/password/i.test(err?.name + err?.message) ? 'That PDF is password-protected. Please remove the password and try again.' : 'Couldn’t open that PDF. Is it a valid drawing file?');
+  }
+  const pages = pdf.numPages; pdf.destroy();
+  const f = parseDrawing(items);
+  if (!state.drawing) builderSnapshot = { tonnage: state.tonnage, material: state.material, colour: state.colour, part: state.part, finish: state.finish, step: state.step, done: state.done };
+  const v = (k, dflt) => f[k] ? f[k].v : dflt, s = (k, dflt = 'default') => f[k] ? f[k].src : dflt;
+  state.drawing = {
+    file: file.name, pages, thumb: canvas.toDataURL('image/jpeg', 0.8), textFound: f.textFound,
+    name: v('name', file.name.replace(/\.pdf$/i, '')), partNo: v('partNo', ''), status: v('status', null), inch: v('inch', false),
+    round: v('round', false), material: v('material', 'ABS'), colour: v('colour', 'natural'), L: v('L', 100), W: v('W', 60), H: v('H', 20), wall: v('wall', 2),
+    weight: v('weight', null), volume: v('volume', null), cav: 'auto',
+    src: { material: s('material'), colour: s('colour'), L: s('L'), W: s('W'), H: s('H'), wall: s('wall'), weight: f.weight ? 'drawing' : 'none' }
+  };
+  if (state.drawing.W > state.drawing.L) [state.drawing.L, state.drawing.W] = [state.drawing.W, state.drawing.L];
+  if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
+  state.done = false;
+  showSheet(canvas);
+  flyCamera(homePos().add(new THREE.Vector3(-1, 1.2, 1)), new THREE.Vector3(-0.8, 3.2, -0.5), 1200);
+  toast(f.textFound ? 'Drawing read ✓ Check the values we picked up.' : 'No text found (scanned drawing?). Type the main dimensions in.');
+  render();
+}
+function exitDrawing() {
+  state.drawing = null; hideSheet(); setPhaseLabels(null);
+  if (revealPart) { scene.remove(revealPart); revealPart = null; ringMat.opacity = 0; beam.material.opacity = 0; }
+  Object.assign(state, builderSnapshot || {}, { done: false });
+  const t = byId(TONNAGE, state.tonnage), sc = t ? t.scale : 1;
+  drawPlate(t ? t.label : '— T'); document.querySelector('#hudMachine b').textContent = t ? t.name : '—';
+  const from = machine.scale.x; tween(600, k => machine.scale.setScalar(lerp(from, sc, k)));
+  flyCamera(homePos(), HOME.target, 1200);
+  render();
+}
+async function prepDrawingRun() {
+  const d = state.drawing, r = computeProcess(d);
+  state.material = VIS_TO_MAT[r.P.vis]; state.colour = d.colour; state.part = 'custom'; state.finish = 'none';
+  const tons = r.machine || 450, sc = 0.8 + (tons - 50) / 400 * 0.42;
+  drawPlate(tons + 'T'); document.querySelector('#hudMachine b').textContent = tons + 'T';
+  const from = machine.scale.x; tween(600, k => machine.scale.setScalar(lerp(from, sc, k)), ease.back);
+  fillMat.color.setHex(resinColourHex());
+  if (hopperLevel < 0.35) pourPellets(80, resinColourHex(), 0.6 - hopperLevel);
+  setPhaseLabels(r.phases);
+  await wait(hopperLevel < 0.35 ? 1600 : 500);
+}
+
+const SRC_LABEL = { drawing: ['From drawing', 'ok'], guess: ['Guessed, please check', 'warn'], default: ['Default, please check', 'warn'], you: ['Edited', 'ok'], none: ['Optional', ''] };
+function fieldHTML(key, label, inner) {
+  const [txt, cls] = SRC_LABEL[state.drawing.src[key]] || ['', ''];
+  return `<label class="ib-field"><span>${label}${txt ? ` <em class="${cls}">${txt}</em>` : ''}</span>${inner}</label>`;
+}
+function sheetHTML() {
+  const d = state.drawing, r = computeProcess(d), fx = (n, p = 1) => (+n).toFixed(p);
+  const wSrc = { drawing: 'from drawing', calc: 'volume × density', estimate: 'shell estimate' }[r.weightSrc];
+  return `<div class="ib-result-spec">
+      <div><span>Part weight</span><b>${fx(r.weight)} g</b><small>${wSrc}</small></div>
+      <div><span>Cycle time</span><b>${fx(r.cycle)} s</b><small>range ${fx(r.cycleLo)}–${fx(r.cycleHi)} s</small></div>
+      <div><span>Clamp force</span><b>${Math.round(r.clamp)} t</b><small>${fx(r.projCav, 0)} cm² × ${r.cav} cav + runner</small></div>
+      <div><span>Machine</span><b>${r.machine ? r.machine + 'T' : '> 450T'}</b><small>${r.machine ? 'from our fleet' : 'above our range'}</small></div>
+      <div><span>Cooling time</span><b>${fx(r.cooling)} s</b><small>${r.P.k} × ${d.wall}² mm</small></div>
+      <div><span>Cavities</span><b>${r.cav}</b><small>${d.cav === 'auto' ? 'suggested' : 'your choice'}</small></div>
+      <div><span>Shot weight</span><b>${fx(r.shot)} g</b><small>incl. ≈${fx(r.runner)} g runner</small></div>
+      <div><span>Output</span><b>${Math.round(r.perHour).toLocaleString()}/h</b><small>${fx(r.kgh, 2)} kg resin/h</small></div>
+    </div>
+    <div class="ib-summary" style="margin-top:0">
+      <div class="ib-row"><span>Melt temperature</span><b>${r.P.melt}</b></div>
+      <div class="ib-row"><span>Mould temperature</span><b>${r.P.mould}</b></div>
+      <div class="ib-row"><span>Resin drying</span><b>${r.P.dry}</b></div>
+      <div class="ib-row"><span>Density used</span><b>${r.P.density} g/cm³</b></div>
+    </div>
+    <ul class="ib-flags">${r.flags.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+}
+function renderDrawing() {
+  const d = state.drawing;
+  $steps.style.display = 'none';
+  if (state.busy) {
+    $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Production run · ${esc(d.material)}</div><h2 class="ib-title">Moulding ${esc(d.name)}…</h2>
+      <p class="ib-sub">Running your part at the estimated process settings. The timer under the machine shows each phase in real seconds.</p>${sheetHTML()}</div>`;
+    $foot.innerHTML = `<button class="ib-btn" disabled>Running cycle…</button>`; return;
+  }
+  const r = computeProcess(d);
+  const resinOpts = Object.keys(PROC).map(k => `<option${k === d.material ? ' selected' : ''}>${k}</option>`).join('');
+  const colOpts = COLOURS.map(c => `<option value="${c.id}"${c.id === d.colour ? ' selected' : ''}>${c.name}</option>`).join('');
+  const cavOpts = ['auto', '1', '2', '4', '8'].map(c => `<option value="${c}"${c === String(d.cav) ? ' selected' : ''}>${c === 'auto' ? 'Suggest for me' : c}</option>`).join('');
+  const n = (k, step = 0.1) => `<input type="number" inputmode="decimal" min="0" step="${step}" data-f="${k}" value="${d[k] ?? ''}"${k === 'weight' ? ' placeholder="estimate"' : ''}>`;
+  const msg = `Hi Nikkoplas, please quote this part (I'll attach the PDF drawing):\n• Drawing: ${d.file}${d.partNo ? ` (${d.partNo})` : ''}\n• Part: ${d.name}\n• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r.weight.toFixed(1)} g, ${r.cav}-cav, ${r.machine ? r.machine + 'T' : '>450T'}, cycle ≈ ${r.cycle.toFixed(0)} s\nAnnual volume: `;
+  $body.innerHTML = `<div class="ib-fade">
+    <div class="ib-kicker">${state.done ? 'Process simulated ✓' : 'Drawing analysis'}</div>
+    <h2 class="ib-title">${esc(d.name)}</h2>
+    <div class="ib-doc"><img src="${d.thumb}" alt="First page of your drawing"><span><strong>${esc(d.file)}</strong><small>${d.pages} page${d.pages > 1 ? 's' : ''}${d.partNo ? ' · ' + esc(d.partNo) : ''} · read in your browser, never uploaded</small>${d.status ? `<em class="ib-chip red">${esc(d.status)}</em>` : ''}</span></div>
+    ${d.textFound ? '' : '<p class="ib-sub" style="color:#f4b400">We couldn’t find any text in this PDF (it may be a scan). Type the main dimensions below.</p>'}
+    <div class="ib-form">
+      ${fieldHTML('material', 'Resin', `<select data-f="material">${resinOpts}</select>`)}
+      ${fieldHTML('colour', 'Colour', `<select data-f="colour">${colOpts}</select>`)}
+      ${fieldHTML('L', 'Length mm', n('L'))}${fieldHTML('W', 'Width mm', n('W'))}
+      ${fieldHTML('H', 'Height mm', n('H'))}${fieldHTML('wall', 'Wall mm', n('wall', 0.05))}
+      ${fieldHTML('weight', 'Weight g', n('weight'))}
+      <label class="ib-field"><span>Cavities</span><select data-f="cav">${cavOpts}</select></label>
+    </div>
+    <div id="procSheet">${sheetHTML()}</div>
+    <p class="ib-note">Engineering estimate from the drawing text, using the same rules our engineers use for first-pass estimates. It is not a quotation. Send us the drawing (and a STEP file if you have one) for a confirmed process and price.</p>
+    <div class="ib-links"><a class="ib-btn wa" id="waLink" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp for a quote</a>
+    <a class="ib-btn ghost" id="mailLink" href="mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg)}">Email</a></div>
+  </div>`;
+  $foot.innerHTML = `<button class="ib-btn ghost" id="bExit" title="Back to the builder">×</button><button class="ib-btn go" id="bRun">▶ ${state.done ? 'Run again' : 'Simulate this process'}</button>`;
+  document.getElementById('bExit').onclick = exitDrawing;
+  document.getElementById('bRun').onclick = runMoulding;
+  $body.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const k = el.dataset.f, val = el.tagName === 'SELECT' ? el.value : (el.value === '' ? null : num(el.value));
+    if (k === 'weight') d.weight = val > 0 ? val : null;
+    else if (k === 'cav' || k === 'material' || k === 'colour') d[k] = val;
+    else if (val > 0) d[k] = val; else return;
+    if (k === 'weight') d.volume = null;
+    if (d.src[k] !== undefined) d.src[k] = 'you';
+    const lab = el.closest('.ib-field').querySelector('em'); if (lab) { lab.textContent = 'Edited'; lab.className = 'ok'; }
+    document.getElementById('procSheet').innerHTML = sheetHTML();
+    if (k === 'colour' || k === 'material') { fillMat.color.setHex((COLOURS.find(c => c.id === d.colour).hex) ?? MATERIALS.find(m => m.id === VIS_TO_MAT[PROC[d.material].vis]).natural); }
+    const r2 = computeProcess(d), msg2 = msg.replace(/• Resin:.*\n• Size:.*\n• Builder estimate:.*\n/, `• Resin: ${d.material}, colour ${byId(COLOURS, d.colour).name}\n• Size: ${d.L} × ${d.W} × ${d.H} mm, wall ${d.wall} mm\n• Builder estimate: ${r2.weight.toFixed(1)} g, ${r2.cav}-cav, ${r2.machine ? r2.machine + 'T' : '>450T'}, cycle ≈ ${r2.cycle.toFixed(0)} s\n`);
+    document.getElementById('waLink').href = `https://wa.me/60167602667?text=${encodeURIComponent(msg2)}`;
+    document.getElementById('mailLink').href = `mailto:jeffwong@nikkoplas.com?subject=${encodeURIComponent('RFQ: ' + d.name)}&body=${encodeURIComponent(msg2)}`;
+  }));
+}
+const pdfInput = document.getElementById('pdfInput');
+pdfInput.onchange = () => { if (pdfInput.files[0]) loadDrawing(pdfInput.files[0]); pdfInput.value = ''; };
+const isPdf = f => f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+function drawingBoxHTML() {
+  return `<div class="ib-logo-box" id="pdfBox" role="button" tabindex="0"><span class="ib-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span><strong>Have a drawing? Drop the PDF</strong><small>We'll read it and estimate part weight, clamp force, machine and cycle time, then run it in 3D. It never leaves your device.</small></span></div>`;
+}
+function wirePdfBox() {
+  const b = document.getElementById('pdfBox'); if (!b) return;
+  b.onclick = () => pdfInput.click();
+  b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pdfInput.click(); } };
+}
 
 let choosing = false;
 async function choose(key, id) {
