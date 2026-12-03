@@ -89,6 +89,19 @@
         .ib-note { font-size: .7rem; color: #5f6f86; line-height: 1.5; }
         .ib-fade { animation: ib-in .35s ease both; }
         @keyframes ib-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .ib-drop { position: absolute; inset: 14px; border: 2px dashed #5aa2ff; background: rgba(10,20,36,.72); backdrop-filter: blur(4px); display: grid; place-items: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+        .ib-drop.on { opacity: 1; }
+        .ib-drop b { display: block; font: 600 2rem 'Barlow Condensed', sans-serif; text-transform: uppercase; color: #fff; letter-spacing: .03em; }
+        .ib-drop span { color: #8fb4ff; font-size: .85rem; }
+        .ib-toast { position: absolute; left: 50%; top: 70px; transform: translate(-50%, -10px); background: #101d33; border: 1px solid rgba(90,162,255,.4); color: #e6edf7; font-size: .82rem; padding: 10px 16px; opacity: 0; transition: .3s; pointer-events: none; z-index: 21; max-width: 90%; text-align: center; }
+        .ib-toast.on { opacity: 1; transform: translate(-50%, 0); }
+        .ib-logo-box { margin-top: 14px; border: 1px dashed rgba(90,162,255,.45); padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: background .2s, border-color .2s; }
+        .ib-logo-box:hover, .ib-logo-box.over { background: rgba(31,107,255,.1); border-color: #5aa2ff; }
+        .ib-logo-box img { width: 56px; height: 56px; object-fit: contain; background: repeating-conic-gradient(#1a2a44 0 25%, #101d33 0 50%) 0 0 / 12px 12px; flex: 0 0 56px; }
+        .ib-logo-box .ib-ico { width: 56px; height: 56px; flex: 0 0 56px; display: grid; place-items: center; color: #5aa2ff; border: 1px solid rgba(255,255,255,.06); }
+        .ib-logo-box strong { display: block; color: #fff; font-size: .88rem; }
+        .ib-logo-box small { display: block; color: #8a99ae; font-size: .74rem; line-height: 1.45; }
+        .ib-logo-box .ib-x { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.15); color: #cbd5e3; width: 30px; height: 30px; cursor: pointer; flex: 0 0 30px; font-size: 1rem; }
         .ib-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6c7c93; font: 600 .75rem 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
 
         @media (max-width: 900px) {
@@ -140,7 +153,10 @@
         <div class="ib-phases" id="phases">
             <span class="ib-phase">Clamp</span><span class="ib-phase">Inject</span><span class="ib-phase">Hold</span><span class="ib-phase">Cool</span><span class="ib-phase">Eject</span>
         </div>
-        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom</div>
+        <div class="ib-hint" id="hint">Drag to orbit · Scroll / pinch to zoom · Drop your logo anywhere</div>
+        <div class="ib-drop" id="dropZone"><div><b>Drop your logo</b><span>We'll print it on your part. PNG, JPG, SVG or WebP. It stays on your device.</span></div></div>
+        <div class="ib-toast" id="toast" role="status" aria-live="polite"></div>
+        <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden>
     </div>
 
     <aside class="ib-panel" aria-label="Part builder">
@@ -213,7 +229,7 @@ const STEPS = [
   { key: 'finish', label: 'Finish' }
 ];
 
-const state = { step: 0, tonnage: null, material: null, colour: null, part: null, finish: null, busy: false, done: false };
+const state = { logo: null, step: 0, tonnage: null, material: null, colour: null, part: null, finish: null, busy: false, done: false };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = (arr, id) => arr.find(x => x.id === id);
 
@@ -433,9 +449,17 @@ function updatePellets(dt, ms) {
 }
 
 /* -------------------------------------------------------------- parts */
-function logoTexture(color, sub) {
+function logoTexture(color, sub, asMask) {
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
   const c = cv.getContext('2d');
+  if (state.logo) {
+    // custom artwork: the mask canvas (background removed) fitted into the 2:1 decal
+    const src = state.logo.mask, k = Math.min(940 / src.width, 470 / src.height);
+    const w = src.width * k, h = src.height * k;
+    if (asMask) { c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 512); }
+    c.drawImage(asMask ? state.logo.alpha : src, (1024 - w) / 2, (512 - h) / 2, w, h);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = asMask ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
   c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
   let fs = 200; do { c.font = `700 ${fs}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`; fs -= 8; } while (c.measureText('NIKKOPLAS').width > 900);
   c.fillText('NIKKOPLAS', 512, 220);
@@ -531,7 +555,7 @@ function buildPart(withFinish) {
     const isFoil = state.finish === 'foil';
     const base = new THREE.Color(resinColourHex());
     const light = base.getHSL({}).l > 0.55 && !(byId(MATERIALS, state.material)?.transparent && byId(COLOURS, state.colour)?.hex == null);
-    const tex = logoTexture(isFoil ? '#ffffff' : (light ? '#0a1424' : '#ffffff'), isFoil ? 'GOLD FOIL' : 'JOHOR BAHRU');
+    const tex = logoTexture(isFoil ? '#ffffff' : (light ? '#0a1424' : '#ffffff'), isFoil ? 'GOLD FOIL' : 'JOHOR BAHRU', isFoil);
     const dm = isFoil
       ? new THREE.MeshStandardMaterial({ color: 0xe3b341, metalness: 1, roughness: 0.18, alphaMap: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })
       : new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -4 });
@@ -770,12 +794,13 @@ function render() {
     }).join('')}</div>`;
   } else if (s.key === 'finish') {
     sub = 'Secondary processing happens on the same site, right after moulding.';
-    html = `<div class="ib-opts">${FINISHES.map(f => optionHTML(f, state.finish === f.id)).join('')}</div>`;
+    html = `<div class="ib-opts">${FINISHES.map(f => optionHTML(f, state.finish === f.id)).join('')}</div>${logoBoxHTML()}`;
   }
   if (matchMedia('(max-width: 900px)').matches && scrollY > 0) scrollTo({ top: 0, behavior: 'smooth' });
   $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Step 0${state.step + 1} / 05</div><h2 class="ib-title">${titleFor(s.key)}</h2><p class="ib-sub">${sub}</p>${html}${summaryHTML()}</div>`;
 
   $body.querySelectorAll('[data-id]').forEach(b => b.onclick = () => choose(s.key, b.dataset.id));
+  wireLogoBox();
 
   const allDone = STEPS.every((_, i) => complete(i));
   const back = state.step > 0 ? `<button class="ib-btn ghost" id="bBack" aria-label="Back">←</button>` : '';
@@ -789,13 +814,13 @@ function titleFor(k) { return { tonnage: 'Pick your machine', material: 'Load th
 function summaryHTML() {
   const rows = [
     ['Machine', byId(TONNAGE, state.tonnage)?.name], ['Resin', byId(MATERIALS, state.material)?.name],
-    ['Colour', byId(COLOURS, state.colour)?.name], ['Mould', byId(PARTS, state.part)?.name], ['Finish', byId(FINISHES, state.finish)?.name]
+    ['Colour', byId(COLOURS, state.colour)?.name], ['Mould', byId(PARTS, state.part)?.name], ['Finish', byId(FINISHES, state.finish)?.name], ['Artwork', state.logo ? 'Your logo' : 'Nikkoplas logo']
   ];
   return `<div class="ib-summary">${rows.map(([k, v]) => `<div class="ib-row"><span>${k}</span><b>${v || '—'}</b></div>`).join('')}</div>`;
 }
 function renderResult() {
   const e = estimate(), p = byId(PARTS, state.part), f = byId(FINISHES, state.finish);
-  const msg = `Hi Nikkoplas, I built a part in your 3D builder:\n• Part: ${p.name}\n• Resin: ${byId(MATERIALS, state.material).name}\n• Colour: ${byId(COLOURS, state.colour).name}\n• Machine: ${byId(TONNAGE, state.tonnage).name}\n• Finish: ${f.name}\nCan you quote this for my project?`;
+  const msg = `Hi Nikkoplas, I built a part in your 3D builder:\n• Part: ${p.name}\n• Resin: ${byId(MATERIALS, state.material).name}\n• Colour: ${byId(COLOURS, state.colour).name}\n• Machine: ${byId(TONNAGE, state.tonnage).name}\n• Finish: ${f.name}\n${state.logo ? `• Artwork: my own logo (${state.logo.name}) — I'll send the file\n` : ''}Can you quote this for my project?`;
   $body.innerHTML = `<div class="ib-fade"><div class="ib-kicker">Part complete ✓</div><h2 class="ib-title">Your ${byId(COLOURS, state.colour).name} ${p.name}</h2>
     <p class="ib-sub">${byId(MATERIALS, state.material).name} · ${f.name}${f.url ? ` — <a href="${f.url}" style="color:#5aa2ff">see how we do it</a>` : ''}. Drag to inspect it from every angle.</p>
     <div class="ib-result-spec">
@@ -803,7 +828,8 @@ function renderResult() {
       <div><span>Tooling</span><b>${e.cav}</b></div><div><span>Output</span><b>${e.perHour}</b></div>
     </div>
     <p class="ib-note">Figures are illustrative for this demo only. Real cycle time, cavitation and pricing depend on your drawing — send us a STEP/IGS file for an RFQ within 5 working days.</p>
-    ${summaryHTML()}</div>`;
+    ${logoBoxHTML()}${summaryHTML()}</div>`;
+  wireLogoBox();
   $foot.innerHTML = `<button class="ib-btn ghost" id="bAgain" title="Build another">↺</button>
     <a class="ib-btn wa" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Get a real quote</a>`;
   document.getElementById('bAgain').onclick = async () => {
@@ -814,6 +840,81 @@ function renderResult() {
     render();
   };
 }
+
+/* ---------------------------------------------------- custom logo drop */
+const MAX_BYTES = 15 * 1024 * 1024;
+function esc(t) { return String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+function logoBoxHTML() {
+  if (state.logo) return `<div class="ib-logo-box" id="logoBox" title="Replace logo"><img src="${state.logo.url}" alt="Your logo"><span><strong>Your logo is loaded</strong><small>${esc(state.logo.name)} · ${state.finish === 'foil' ? 'hot stamped in gold foil' : state.finish === 'pad' ? 'pad printed' : 'pick Pad Printing or Hot Stamping to apply it'}. Click or drop to replace.</small></span><button class="ib-x" id="logoRemove" aria-label="Remove logo" title="Use Nikkoplas logo">×</button></div>`;
+  return `<div class="ib-logo-box" id="logoBox" role="button" tabindex="0"><span class="ib-ico">${ICON.print}</span><span><strong>Print your own logo</strong><small>Drop an image here (or anywhere on the page), or click to choose one. It stays on your device.</small></span></div>`;
+}
+function wireLogoBox() {
+  const box = document.getElementById('logoBox'); if (!box) return;
+  box.onclick = e => { if (e.target.id !== 'logoRemove') logoInput.click(); };
+  box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); logoInput.click(); } };
+  const rm = document.getElementById('logoRemove');
+  if (rm) rm.onclick = e => { e.stopPropagation(); URL.revokeObjectURL(state.logo.url); state.logo = null; refreshReveal(false); render(); toast('Back to the Nikkoplas logo'); };
+}
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+
+// Remove a flat background (taken from the image corners) so a logo on a white JPG prints cleanly.
+function prepareLogo(img) {
+  const k = Math.min(1, 1024 / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, w, h);
+  const d = c.getImageData(0, 0, w, h), px = d.data;
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1].map(i => px.slice(i * 4, i * 4 + 4));
+  const opaqueBg = corners.every(p => p[3] > 250);
+  const bg = [0, 1, 2].map(j => corners.reduce((a, p) => a + p[j], 0) / 4);
+  const am = document.createElement('canvas'); am.width = w; am.height = h;
+  const ac = am.getContext('2d'), ad = ac.createImageData(w, h), apx = ad.data;
+  for (let i = 0; i < px.length; i += 4) {
+    let a = px[i + 3];
+    if (opaqueBg) {
+      const dist = Math.hypot(px[i] - bg[0], px[i + 1] - bg[1], px[i + 2] - bg[2]);
+      a = Math.min(a, Math.max(0, Math.min(255, (dist - 28) * 4)));
+      px[i + 3] = a;
+    }
+    apx[i] = apx[i + 1] = apx[i + 2] = a; apx[i + 3] = 255;
+  }
+  c.putImageData(d, 0, 0); ac.putImageData(ad, 0, 0);
+  return { mask: cv, alpha: am };
+}
+function refreshReveal(sparkle = true) {
+  if (!revealPart || state.busy) return;
+  const np = buildPart(true);
+  np.position.copy(revealPart.position); np.rotation.copy(revealPart.rotation); np.scale.copy(revealPart.scale);
+  scene.remove(revealPart); revealPart = np; scene.add(np);
+  if (sparkle) burst(state.finish === 'foil' ? 0xffd166 : 0x5aa2ff);
+}
+async function loadLogo(file) {
+  if (!file || !/^image\//.test(file.type)) return toast('That file isn’t an image. Try a PNG, JPG, SVG or WebP.');
+  if (file.size > MAX_BYTES) return toast('That image is over 15 MB. Try a smaller file.');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try { img.src = url; await img.decode(); } catch { URL.revokeObjectURL(url); return toast('Couldn’t read that image. Try a PNG or JPG.'); }
+  if (!img.width || !img.height) { URL.revokeObjectURL(url); return toast('Couldn’t read that image. Try a PNG or JPG.'); }
+  if (state.logo) URL.revokeObjectURL(state.logo.url);
+  state.logo = { url, name: file.name || 'logo', ...prepareLogo(img) };
+  if (state.finish !== 'pad' && state.finish !== 'foil') state.finish = 'pad';
+  if (state.done) { refreshReveal(); toast('Your logo is printed on the part ✓'); }
+  else if (state.busy) toast('Logo loaded. It’ll be printed when the part comes out.');
+  else if (complete(4) || STEPS[state.step].key === 'finish') toast('Logo loaded ✓ Press Start moulding to see it on your part.');
+  else toast('Logo loaded ✓ It’ll be pad-printed on your part at the end.');
+  render();
+}
+const logoInput = document.getElementById('logoInput');
+logoInput.onchange = () => { loadLogo(logoInput.files[0]); logoInput.value = ''; };
+const dropZone = document.getElementById('dropZone');
+let dragDepth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; dropZone.classList.add('on'); });
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0) { dragDepth = 0; dropZone.classList.remove('on'); } });
+addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; dropZone.classList.remove('on'); loadLogo(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadLogo(f); });
 
 let choosing = false;
 async function choose(key, id) {
