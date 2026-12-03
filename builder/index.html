@@ -291,7 +291,7 @@ camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 controls.enableDamping = true;
-controls.minDistance = 3; controls.maxDistance = 24;
+controls.minDistance = 0.5; controls.maxDistance = 24;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.enablePan = false;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.35;
@@ -443,6 +443,85 @@ function layoutRam() {
   ram.scale.y = (b - a); ram.position.set((a + b) / 2, AX, 0);
 }
 layoutRam();
+
+/* ------------------------------- take-out robot, conveyor, finishing, packing */
+const MM = 0.002; // scene units per mm: the 180T reference machine is ≈5.2 m long = 10.4 units
+const PICK_X = -1.7, BELT_Z = 3.0, BELT_Y = 1.5, BELT_X0 = -0.6, BELT_X1 = -5.6, STATION_X = -3.4, OP_X = -6.15, BOX_Z = 3.95, ROB_Y = 4.95, ARM_REST = 0.55;
+// traverse take-out robot on the fixed platen: beam runs out over the guard to the conveyor
+const robot = new THREE.Group(); machine.add(robot);
+robot.add(box(0.5, 0.35, 0.5, M.dark, 0.25, 3.65, 0));
+robot.add(box(0.16, 1.1, 0.16, M.stripe, 0.25, 4.3, 0));
+robot.add(box(0.28, 0.22, 4.1, M.stripe, 0.25, ROB_Y, 1.35));
+const carriage = new THREE.Group(); carriage.position.set(0.25, ROB_Y, 0); robot.add(carriage);
+carriage.add(box(0.36, 0.3, 0.36, M.dark, 0, 0, 0));
+const KICK = PICK_X - 0.25;
+carriage.add(box(Math.abs(KICK), 0.12, 0.14, M.steel, KICK / 2, -0.12, 0));
+carriage.add(box(0.24, 0.28, 0.24, M.dark, KICK, -0.12, 0));
+const rod = cyl(0.045, 0.045, 1, M.steel, 12); rod.position.x = KICK; carriage.add(rod);
+const grip = new THREE.Group(); grip.position.x = KICK; carriage.add(grip);
+grip.add(box(0.34, 0.05, 0.26, M.dark, 0, 0, 0));
+[[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const c = cyl(0.03, 0.04, 0.06, M.stripe, 10); c.position.set(a * 0.12, -0.05, b * 0.08); grip.add(c); });
+function setArm(len) { rod.scale.y = len; rod.position.y = -0.26 - len / 2; grip.position.y = -0.26 - len; }
+setArm(ARM_REST);
+// conveyor
+const line = new THREE.Group(); machine.add(line);
+const BELT_LEN = BELT_X0 - BELT_X1, BELT_CX = (BELT_X0 + BELT_X1) / 2;
+const beltCv = document.createElement('canvas'); beltCv.width = 64; beltCv.height = 8;
+{ const c = beltCv.getContext('2d'); c.fillStyle = '#1b2433'; c.fillRect(0, 0, 64, 8); c.fillStyle = '#2c3a50'; c.fillRect(0, 0, 10, 8); }
+const beltTex = new THREE.CanvasTexture(beltCv); beltTex.wrapS = THREE.RepeatWrapping; beltTex.repeat.set(BELT_LEN * 3, 1);
+line.add(box(BELT_LEN, 0.05, 0.7, new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.85 }), BELT_CX, BELT_Y - 0.025, BELT_Z));
+line.add(box(BELT_LEN + 0.2, 0.2, 0.74, M.platen, BELT_CX, BELT_Y - 0.16, BELT_Z));
+[-1, 1].forEach(s => line.add(box(BELT_LEN + 0.2, 0.1, 0.04, M.steel, BELT_CX, BELT_Y + 0.03, BELT_Z + s * 0.39)));
+[BELT_X0 - 0.1, BELT_CX, BELT_X1 + 0.1].forEach(x => [-1, 1].forEach(s => line.add(box(0.08, BELT_Y - 0.26, 0.08, M.dark, x, (BELT_Y - 0.26) / 2, BELT_Z + s * 0.3))));
+// finishing station over the belt
+const station = new THREE.Group(); station.position.set(STATION_X, BELT_Y, BELT_Z); line.add(station);
+[-1, 1].forEach(s => station.add(box(0.1, 1.05, 0.1, M.dark, 0, 0.5, s * 0.46)));
+station.add(box(0.7, 0.34, 1.06, M.body, 0, 1.15, 0));
+station.add(box(0.72, 0.05, 1.08, M.stripe, 0, 0.97, 0));
+const stamp = box(0.32, 0.12, 0.32, M.steel, 0, 0.88, 0); station.add(stamp);
+const stCv = document.createElement('canvas'); stCv.width = 512; stCv.height = 128;
+const stTex = new THREE.CanvasTexture(stCv); stTex.colorSpace = THREE.SRGBColorSpace;
+const stLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.165), new THREE.MeshStandardMaterial({ map: stTex, roughness: 0.5 }));
+stLabel.position.set(0, 1.15, 0.535); station.add(stLabel);
+function drawStation(text) {
+  const c = stCv.getContext('2d'); c.fillStyle = '#0a1424'; c.fillRect(0, 0, 512, 128);
+  c.fillStyle = '#fff'; c.font = '600 76px "Barlow Condensed", Arial Narrow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 256, 68);
+  stTex.needsUpdate = true;
+}
+drawStation('QC CHECK');
+// operator (≈1.6 m) and a carton on a stand
+const op = new THREE.Group(); op.position.set(OP_X, 0, BELT_Z); op.rotation.y = Math.PI / 2; line.add(op);
+const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a77f, roughness: 0.7 }), suitMat = new THREE.MeshStandardMaterial({ color: 0x2b4f8f, roughness: 0.75 });
+[-1, 1].forEach(s => op.add(box(0.22, 1.6, 0.26, M.dark, s * 0.15, 0.8, 0)));
+op.add(box(0.62, 1.0, 0.36, suitMat, 0, 2.1, 0));
+op.add(box(0.64, 0.09, 0.38, M.stripe, 0, 2.25, 0));
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 24, 16), skinMat); head.position.y = 2.88; head.castShadow = true; op.add(head);
+const capM = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf3f4f6, roughness: 0.8 })); capM.position.y = 2.92; op.add(capM);
+const arms = [-1, 1].map(s => {
+  const a = new THREE.Group(); a.position.set(s * 0.4, 2.52, 0); op.add(a);
+  a.add(box(0.16, 0.95, 0.18, suitMat, 0, -0.45, 0));
+  const hnd = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 10), skinMat); hnd.position.y = -0.98; a.add(hnd);
+  return a;
+});
+const STAND_H = 0.8;
+line.add(box(0.9, STAND_H, 0.7, M.platen, OP_X, STAND_H / 2, BOX_Z));
+const carton = new THREE.Group(); carton.position.set(OP_X, STAND_H, BOX_Z); line.add(carton);
+const cardMat = new THREE.MeshStandardMaterial({ color: 0xc49a6c, roughness: 0.9, side: THREE.DoubleSide });
+const CB = { w: 0.8, d: 0.6, h: 0.5 };
+carton.add(box(CB.w, 0.02, CB.d, cardMat, 0, 0.01, 0));
+[-1, 1].forEach(s => { carton.add(box(0.02, CB.h, CB.d, cardMat, s * CB.w / 2, CB.h / 2, 0)); carton.add(box(CB.w, CB.h, 0.02, cardMat, 0, CB.h / 2, s * CB.d / 2)); });
+const flaps = [];
+[[1, 'x'], [-1, 'x'], [1, 'z'], [-1, 'z']].forEach(([s, ax]) => {
+  const pv = new THREE.Group(), len = ax === 'x' ? CB.w / 2 : CB.d / 2;
+  pv.position.set(ax === 'x' ? s * CB.w / 2 : 0, CB.h, ax === 'z' ? s * CB.d / 2 : 0); carton.add(pv);
+  const f = ax === 'x' ? box(len, 0.012, CB.d, cardMat, -s * len / 2, 0, 0) : box(CB.w, 0.012, len, cardMat, 0, 0, -s * len / 2);
+  pv.add(f);
+  const open = (ax === 'x' ? -s : s) * 2.2;
+  flaps.push({ pv, ax, open });
+});
+const tape = box(0.12, 0.006, CB.d + 0.02, new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.4 }), 0, CB.h + 0.012, 0); tape.visible = false; carton.add(tape);
+function setFlaps(k) { flaps.forEach((f, i) => { const kk = Math.min(1, Math.max(0, i < 2 ? k * 2 : k * 2 - 1)); f.pv.rotation[f.ax === 'x' ? 'z' : 'x'] = f.open * (1 - kk); }); }
+setFlaps(0);
 
 /* ------------------------------------------------------------ pellets */
 const MAXP = 260;
@@ -635,11 +714,11 @@ spkGeo.setAttribute('position', new THREE.BufferAttribute(spkPos, 3));
 const spkMat = new THREE.PointsMaterial({ color: 0xffe08a, size: 0.07, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 const sparks = new THREE.Points(spkGeo, spkMat); sparks.frustumCulled = false; scene.add(sparks);
 let spkLife = 0;
-function burst(colour) {
-  spkMat.color.setHex(colour);
+function burst(colour, at = REVEAL, k = 1) {
+  spkMat.color.setHex(colour); spkMat.size = 0.07 * Math.min(1, k * 0.45);
   for (let i = 0; i < SPK; i++) {
-    spkPos.set([REVEAL.x, REVEAL.y, REVEAL.z], i * 3);
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(1.5 + Math.random() * 2.5); spkVel[i] = v;
+    spkPos.set([at.x, at.y, at.z], i * 3);
+    const v = new THREE.Vector3().randomDirection().multiplyScalar((1.5 + Math.random() * 2.5) * k); spkVel[i] = v;
   }
   spkGeo.attributes.position.needsUpdate = true; spkLife = 1;
 }
@@ -665,15 +744,6 @@ function applyColour() {
   else pourPellets(20, byId(MATERIALS, state.material).natural, 0.12);
   const from = fillMat.color.clone(), to = new THREE.Color(hex);
   setTimeout(() => tween(900, k => fillMat.color.copy(from).lerp(to, k)), reduceMotion ? 0 : 700);
-}
-async function applyPart() {
-  const p = byId(PARTS, state.part);
-  const tint = { gear: 0x9aa6b6, cap: 0xa8b4a6, knob: 0xb2a69a, housing: 0x8fa0b8 }[p.id];
-  // drop new mould halves in from above
-  const y0 = mouldFixed.position.y;
-  await tween(250, k => { mouldFixed.position.y = y0 + k * 3; mouldMoving.position.y = k * 3; mouldFixed.scale.setScalar(1 - k * .3); mouldMoving.scale.setScalar(1 - k * .3); }, ease.lin);
-  mouldMat = buildMould(tint);
-  await tween(600, k => { mouldFixed.position.y = y0 + (1 - k) * 3; mouldMoving.position.y = (1 - k) * 3; mouldFixed.scale.setScalar(.7 + k * .3); mouldMoving.scale.setScalar(.7 + k * .3); }, ease.back);
 }
 function setPhase(i) {
   document.querySelectorAll('.ib-phase').forEach((el, j) => { el.classList.toggle('active', j === i); el.classList.toggle('done', j < i); });
@@ -722,36 +792,93 @@ async function runMoulding() {
   mouldMat.emissiveIntensity = 0;
   // EJECT
   setPhase(4);
-  partInMould = buildPart(false);
-  partInMould.scale.setScalar(0.85 * scale);
-  partInMould.rotation.z = Math.PI / 2; // face the parting line
-  const pv = new THREE.Vector3(-0.5, AX, 0).multiplyScalar(scale);
-  partInMould.position.copy(pv);
-  scene.add(partInMould);
-  await tween(1000, k => { movingGroup.position.x = lerp(closed, open, k); layoutRam(); partInMould.position.x = lerp(pv.x, (-0.5 - 0.9) * scale, k); });
+  resetLine();
+  const L = v => machine.localToWorld(v.clone()), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  drawStation({ none: 'QC CHECK', spray: 'SPRAY PAINT', pad: 'PAD PRINT', foil: 'HOT STAMP' }[state.finish] || 'QC CHECK');
+  shot = makeShot(shotCount(), false); scene.add(shot);
+  const { h: sh, ext } = shot.userData;
+  shot.rotation.z = Math.PI / 2; // parts face the parting line
+  const pick = L(V(PICK_X, AX, 0));
+  await tween(1000, k => { movingGroup.position.x = lerp(closed, open, k); layoutRam(); shot.position.copy(L(V(lerp(-0.9, PICK_X, k), AX, 0))); });
   heaters.forEach(h => h.material.emissiveIntensity = 0.5);
-  // pop part up to the reveal spot
-  const p0 = partInMould.position.clone(), r0 = partInMould.rotation.z;
-  flyCamera(REVEAL.clone().add(new THREE.Vector3(2.2, 1.6, 5.6).multiplyScalar(fit())), REVEAL.clone(), 1500);
-  await tween(1300, k => {
-    partInMould.position.lerpVectors(p0, REVEAL, k); partInMould.position.y += Math.sin(k * Math.PI) * 1.2;
-    partInMould.rotation.z = lerp(r0, 0.0, k); partInMould.rotation.x = lerp(0, 0.45, k);
-    partInMould.scale.setScalar(lerp(0.85 * scale, 1.6, k));
-    ringMat.opacity = k * 0.8; beam.material.opacity = k * 0.08;
-  }, ease.inOut);
+  // ROBOT — arm drops into the open mould, picks the shot, flips it flat, carries it to the belt
+  const gw = new THREE.Vector3();
+  let offY = ext + 0.02 * scale, carry = false;
+  const follow = () => { if (!carry) return; grip.getWorldPosition(gw); shot.position.set(gw.x, gw.y - 0.03 * scale - offY, gw.z); };
+  const armTo = (worldY, ms) => { const l0 = rod.scale.y, l1 = ROB_Y - 0.26 - worldY / scale; return tween(ms, k => { setArm(lerp(l0, l1, k)); follow(); }); };
+  await armTo(pick.y + offY + 0.03 * scale, 700);
+  carry = true;
+  const off0 = offY;
+  await tween(800, k => { setArm(lerp(rod.scale.y, ARM_REST, k)); shot.rotation.z = lerp(Math.PI / 2, 0, k); offY = lerp(off0, sh, k); follow(); });
+  flyCamera(L(V(-2.6, 2.4, 2.4)).add(V(3.2, 3.0, 8.5).multiplyScalar(fit())), L(V(-2.6, 2.0, 2.4)), 1400);
+  await tween(1200, k => { carriage.position.z = lerp(0, BELT_Z, k); follow(); });
+  await armTo(BELT_Y * scale + sh + 0.03 * scale + 0.004, 700);
+  carry = false;
+  armTo(ROB_Y * scale - (0.26 + ARM_REST) * scale, 600).then(() => tween(1000, k => { carriage.position.z = lerp(BELT_Z, 0, k); }));
   phases.classList.remove('on');
-
-  // FINISH — swap in finished part
-  revealPart = buildPart(true);
-  revealPart.position.copy(REVEAL); revealPart.rotation.copy(partInMould.rotation); revealPart.scale.copy(partInMould.scale);
-  scene.remove(partInMould); partInMould = null; scene.add(revealPart);
+  // CONVEYOR — through the finishing station to the packing end
+  const belt = async (x0, x1, ms) => { const o0 = beltTex.offset.x; await tween(ms, k => { shot.position.x = L(V(lerp(x0, x1, k), 0, 0)).x; beltTex.offset.x = o0 + (x0 - x1) * 3 * k; }, ease.lin); };
+  await belt(PICK_X, STATION_X, 1500);
+  const sy = Math.min(0.88, sh / scale + 0.07);
+  await tween(250, k => { stamp.position.y = lerp(0.88, sy, k); });
+  const done = makeShot(shot.userData.n, true); done.position.copy(shot.position); scene.remove(shot); shot = done; scene.add(shot);
   const fin = state.finish;
-  burst(fin === 'foil' ? 0xffd166 : fin === 'spray' ? 0xbfe0ff : fin === 'pad' ? 0x5aa2ff : 0xffffff);
-  await tween(500, k => revealPart.scale.setScalar(1.6 + Math.sin(k * Math.PI) * 0.18), ease.out);
+  burst(fin === 'foil' ? 0xffd166 : fin === 'spray' ? 0xbfe0ff : fin === 'pad' ? 0x5aa2ff : 0x7dffa8, shot.position.clone().add(V(0, sh, 0)), 0.35 * scale);
+  await tween(250, k => { stamp.position.y = lerp(sy, 0.88, k); });
+  flyCamera(L(V(OP_X + 0.9, 1.9, BELT_Z + 0.4)).add(V(3.4, 2.4, 5.6).multiplyScalar(fit() * scale)), L(V(OP_X + 0.9, 1.6, BELT_Z + 0.4)), 1800);
+  await belt(STATION_X, BELT_X1 + 0.25, 1800);
+  // PACKING — operator lifts the shot off the belt, turns and packs it in the carton
+  await tween(550, k => arms.forEach(a => { a.rotation.x = -0.75 * k; }));
+  op.attach(shot);
+  const ly = shot.position.y;
+  await tween(500, k => { arms.forEach(a => { a.rotation.x = -0.75 - 0.35 * k; }); shot.position.y = ly + 0.25 * k; });
+  await tween(750, k => { op.rotation.y = lerp(Math.PI / 2, 0, k); });
+  scene.attach(shot);
+  const cb = carton.localToWorld(V(0, 0.03, 0)), s0 = shot.position.clone();
+  await tween(550, k => { shot.position.set(lerp(s0.x, cb.x, k), lerp(s0.y, cb.y, k * k), lerp(s0.z, cb.z, k)); arms.forEach(a => { a.rotation.x = -1.1 + 0.5 * k; }); });
+  await tween(400, k => arms.forEach(a => { a.rotation.x = -0.6 * (1 - k); }));
+  await tween(900, k => setFlaps(k));
+  tape.visible = true;
+  tween(700, k => { op.rotation.y = lerp(0, Math.PI / 2, k); });
+
+  // FINISH — a real-size sample on the inspection spot
+  const pw = shot.userData.size;
+  const ps = Math.max(0.28, pw * 1.3);
+  REVEAL.copy(L(V(-2.4, 0, 6.2))); REVEAL.y = 0.02 + 2.2 * ps * 0.55;
+  pedestal.position.set(REVEAL.x, 0.02, REVEAL.z); pedestal.scale.setScalar(ps);
+  revealPart = buildPart(true); revealPart.scale.setScalar(partScale());
+  revealPart.position.copy(REVEAL).add(V(0, -shot.userData.h1 / 2, 0)); revealPart.rotation.x = 0.35;
+  scene.add(revealPart);
+  const dist = Math.max(0.75, pw * 3.4);
+  flyCamera(REVEAL.clone().add(V(0.55, 0.38, 1).multiplyScalar(dist * fit())), REVEAL.clone(), 1500);
+  burst(fin === 'foil' ? 0xffd166 : fin === 'spray' ? 0xbfe0ff : fin === 'pad' ? 0x5aa2ff : 0xffffff, REVEAL.clone(), ps);
+  const rs = revealPart.scale.x;
+  await tween(900, k => { revealPart.scale.setScalar(rs * (0.2 + 0.8 * ease.back(k))); ringMat.opacity = k * 0.8; beam.material.opacity = k * 0.08; }, ease.lin);
   setHopperLevel(hopperLevel);
   state.busy = false; state.done = true;
   controls.autoRotate = false;
   render();
+}
+let shot = null;
+function partScale() { const mm = state.part === 'custom' && state.drawing ? Math.max(state.drawing.L, state.drawing.W) : 120; return mm * MM / 1.3; } // builders model the part 1.3 units across
+function shotCount() {
+  const n = state.drawing ? computeProcess(state.drawing).cav : parseInt(estimate().cav, 10);
+  return Math.max(1, Math.min(n || 1, 4));
+}
+function makeShot(n, finished) {
+  const g = new THREE.Group(), ps = partScale();
+  const probe = buildPart(finished); probe.scale.setScalar(ps); probe.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(probe), sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z, h = bb.max.y, gap = Math.max(0.015, sx * 0.12);
+  const cells = n === 1 ? [[0, 0]] : n === 2 ? [[0, -0.5], [0, 0.5]] : [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]];
+  cells.forEach(([cx, cz], i) => { const p = i ? buildPart(finished) : probe; p.scale.setScalar(ps); p.position.set(cx * (sx + gap), 0, cz * (sz + gap)); g.add(p); });
+  const w = n === 4 ? 2 * sx + gap : sx;
+  g.userData = { n, h, h1: h, ext: w / 2, size: Math.max(sx, sz) };
+  return g;
+}
+function resetLine() {
+  if (shot) { shot.removeFromParent(); shot = null; }
+  setFlaps(0); tape.visible = false; op.rotation.y = Math.PI / 2; arms.forEach(a => a.rotation.x = 0);
+  carriage.position.z = 0; setArm(ARM_REST); stamp.position.y = 0.88;
 }
 
 /* ---------------------------------------------------------------- loop */
@@ -880,7 +1007,8 @@ function renderResult() {
     <a class="ib-btn wa" href="https://wa.me/60167602667?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Get a real quote</a>`;
   document.getElementById('bAgain').onclick = async () => {
     state.done = false; state.step = STEPS.length - 1; state.finish = null;
-    if (revealPart) { const rp = revealPart; await tween(400, k => rp.scale.setScalar(1.6 * (1 - k)), ease.inOut); scene.remove(rp); revealPart = null; }
+    if (revealPart) { const rp = revealPart, s0 = rp.scale.x; await tween(400, k => rp.scale.setScalar(s0 * (1 - k)), ease.inOut); scene.remove(rp); revealPart = null; }
+    tween(400, k => { ringMat.opacity = 0.8 * (1 - k); });
     ringMat.opacity = 0; beam.material.opacity = 0;
     flyCamera(homePos(), HOME.target, 1200);
     render();
