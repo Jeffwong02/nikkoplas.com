@@ -59,7 +59,7 @@
       q: 'How can I contact you?',
       label: 'Contact',
       keywords: ['contact', 'phone', 'call', 'whatsapp', 'email', 'reach', 'talk to someone', 'sales'],
-      a: 'You can reach us at Tel: +607-237 0021, WhatsApp: 016-760 2667, or email bntee@nikkoplas.com. Office hours are Monday–Friday, 8:00am–5:30pm.',
+      a: 'You can reach us at Tel: +607-237 0021, WhatsApp: 016-760 2667, or email bntee@nikkoplas.com or jeffwong@nikkoplas.com. Office hours are Monday–Friday, 8:00am–5:30pm.',
       link: { href: '/#contact', text: 'Go to the contact section' }
     },
     {
@@ -150,7 +150,7 @@
       q: '如何聯絡你們?',
       label: '聯絡我們',
       keywords: ['聯絡', '電話', '致電', 'whatsapp', '電郵', 'email', '找人', '業務'],
-      a: '您可以透過電話 +607-237 0021、WhatsApp 016-760 2667,或電郵 bntee@nikkoplas.com 與我們聯繫。辦公時間為週一至週五 8:00am–5:30pm。',
+      a: '您可以透過電話 +607-237 0021、WhatsApp 016-760 2667,或電郵 bntee@nikkoplas.com 或 jeffwong@nikkoplas.com 與我們聯繫。辦公時間為週一至週五 8:00am–5:30pm。',
       link: { href: '/zh/#contact', text: '前往聯絡我們頁面' }
     },
     {
@@ -204,8 +204,8 @@
     ? "您好!👋 我是 Nikkoplas 的網站助理。歡迎詢問我們的材料、最低訂購量(MOQ)、服務項目、認證,或聯絡方式。"
     : "Hi! 👋 I'm the Nikkoplas assistant. Ask me about our materials, MOQ, services, certifications, or how to reach us.";
   var FALLBACK = IS_ZH
-    ? "這個問題我暫時沒有明確的答案。如需詳細回覆,請透過電話 +607-237 0021、WhatsApp 016-760 2667,或電郵 bntee@nikkoplas.com 與我們聯繫。"
-    : "I don't have a specific answer for that yet. For a detailed reply, please contact us at +607-237 0021, WhatsApp 016-760 2667, or bntee@nikkoplas.com.";
+    ? "這個問題我暫時沒有明確的答案。如需詳細回覆,請透過電話 +607-237 0021、WhatsApp 016-760 2667,或電郵 bntee@nikkoplas.com 或 jeffwong@nikkoplas.com 與我們聯繫。"
+    : "I don't have a specific answer for that yet. For a detailed reply, please contact us at +607-237 0021, WhatsApp 016-760 2667, or email bntee@nikkoplas.com or jeffwong@nikkoplas.com.";
   var FALLBACK_LINK = IS_ZH ? { href: '/zh/#contact', text: '前往聯絡我們頁面' } : { href: '/#contact', text: 'Go to contact section' };
   var QUICK_REPLIES = ['materials', 'moq', 'services', 'iso', 'location', 'contact'];
 

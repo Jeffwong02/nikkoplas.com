@@ -11,7 +11,7 @@ Company facts you can rely on:
 - Founded 1988, 38+ years of manufacturing experience. Legal name: Industri Nikkoplas Sdn. Bhd. (169818-D).
 - ISO 9001:2015 (Quality Management) and ISO 14001:2015 (Environmental Management) certified.
 - Address: 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia (~8km from JB city centre, near the Singapore Causeway).
-- Contact: Tel +607-237 0021, WhatsApp 016-760 2667, email bntee@nikkoplas.com. Office hours Mon-Fri 8:00am-5:30pm.
+- Contact: Tel +607-237 0021, WhatsApp 016-760 2667, email bntee@nikkoplas.com or jeffwong@nikkoplas.com. Office hours Mon-Fri 8:00am-5:30pm.
 - Materials processed: PS, ABS, PC, PC/ABS blends, PP, PE, Nylon (PA6, PA66) and other engineering-grade thermoplastics.
 - Machinery: injection moulding machines from 50T to 450T clamping force, for small-to-mid tonnage precision parts.
 - Core capabilities: one-stop injection moulding & finishing with in-house painting, and small-to-mid tonnage precision moulding.
