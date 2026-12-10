@@ -62,13 +62,17 @@ a{color:inherit}
 /* 2 MANIFESTO */
 #manifesto{height:220vh}
 #manifesto .pin{display:grid;place-items:center;padding:0 clamp(20px,8vw,140px)}
-.words{font-size:clamp(26px,4.2vw,64px);font-weight:600;line-height:1.18;letter-spacing:-.02em;max-width:1200px}
-.words span{color:rgba(232,238,248,.12);transition:color .25s}
+.words{font-size:clamp(20px,2.6vw,38px);font-weight:500;line-height:1.45;letter-spacing:-.01em;max-width:880px}
+.words span{color:rgba(232,238,248,.22);transition:color .25s}
 .words span.on{color:var(--text)}
 .words span.hl.on{color:var(--blue-hi)}
 
 /* 3 MACHINE */
-#machine{height:640vh}
+#machine{height:auto}
+#machine .pin{position:relative}
+.mplay{display:inline-flex;align-items:center;gap:8px;margin-left:auto;align-self:flex-end;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(16,29,51,.7);color:var(--text);font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.mplay:hover{background:rgba(31,107,255,.25)}
+.mplay:focus-visible{outline:2px solid var(--blue-hi);outline-offset:3px}
 #machine .pin{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(16px,3vw,48px);align-items:center;padding:80px clamp(18px,4vw,56px) 40px}
 .steps{list-style:none;display:flex;flex-direction:column;gap:6px}
 .steps li{padding:14px 16px;border-left:2px solid var(--line);opacity:.35;transition:opacity .35s,border-color .35s,background .35s}
@@ -386,6 +390,7 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
         <div><small>Inj. pressure</small><b id="hudP">0 bar</b></div>
         <div><small>Cycle</small><b id="hudC">0.0 s</b></div>
         <span class="note">Illustrative values</span>
+        <button type="button" class="mplay" id="mplay" aria-pressed="false">&#10073;&#10073; Pause</button>
       </div>
     </div>
   </div>
@@ -783,7 +788,14 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
   if(RM)document.querySelectorAll('.card .demo svg').forEach(function(v){v.pauseAnimations&&v.pauseAnimations()});
 
   /* ---------- LOOP ---------- */
-  var scenes={hero:$('hero'),manifesto:$('manifesto'),machine:$('machine'),reveal:$('reveal'),fleet:$('fleet'),gallery:$('gallery')};
+  var scenes={hero:$('hero'),manifesto:$('manifesto'),reveal:$('reveal'),fleet:$('fleet'),gallery:$('gallery')};
+  /* moulding cycle plays on its own while in view (one loop ~16 s), with a pause button */
+  var mT=0,mInView=false,mPaused=false,mLast=performance.now(),MDUR=16000,mBtn=$('mplay');
+  var mio=new IntersectionObserver(function(es){mInView=es[0].isIntersecting},{threshold:.3});
+  mio.observe($('machine'));
+  function mLabel(){mBtn.innerHTML=mPaused?'&#9654; Play':'&#10073;&#10073; Pause';mBtn.setAttribute('aria-pressed',mPaused?'true':'false')}
+  mBtn.addEventListener('click',function(){mPaused=!mPaused;mLabel()});
+  if(RM){mPaused=true;mBtn.hidden=true}
   var bar0=document.querySelector('.progress');
   function frame(){
     var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
@@ -793,7 +805,10 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
     drawParticles();
     var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
     for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
-    machine(RM?1:prog(scenes.machine));
+    var now=performance.now();
+    if(mInView&&!mPaused){mT+=(now-mLast)/MDUR;if(mT>1.1)mT=0}
+    mLast=now;
+    machine(RM?.93:Math.min(mT,1));
     reveal(RM?1:prog(scenes.reveal));
     fleet(prog(scenes.fleet));
     if(!RM){stack();gallery(prog(scenes.gallery))}
