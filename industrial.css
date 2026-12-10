@@ -471,3 +471,13 @@ footer > strong { font-family: var(--head) !important; font-size: 1.6rem !import
 .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 26px; margin: 22px 0; }
 .footer-links a { text-decoration: none; transition: color .2s; padding: 4px 0; }
 :is(:lang(ja), :lang(zh), :lang(ko)) :is(h1, h2, h3) { text-wrap: wrap; word-break: auto-phrase; }
+
+/* Laptop widths: tighten the primary nav so every item, the Contact button and the language menu fit on one line. */
+@media (min-width: 1101px) and (max-width: 1500px) {
+  nav a { padding: 10px 7px !important; letter-spacing: .06em !important; }
+  nav a.cta-btn { margin-left: 4px; padding: 10px 14px !important; }
+}
+@media (min-width: 1101px) and (max-width: 1300px) {
+  nav a { padding: 10px 4px !important; font-size: .64rem !important; letter-spacing: .02em !important; }
+  nav a.cta-btn { padding: 9px 10px !important; }
+}
