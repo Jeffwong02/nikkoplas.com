@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Pellet to Precision | The Nikkoplas Story</title>
+<meta name="description" content="Scroll through how Nikkoplas turns plastic pellets into precision parts: 26 injection moulding machines (50–450T), in-house finishing and assembly in Johor Bahru since 1988.">
+<link rel="canonical" href="https://www.industrinikkoplas.com/experience/">
+<link rel="icon" type="image/png" href="/factory-logo.png">
+<meta name="theme-color" content="#05090f">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.industrinikkoplas.com/experience/">
+<meta property="og:title" content="From Pellet to Precision | The Nikkoplas Story">
+<meta property="og:description" content="An interactive scroll through 38+ years of precision plastic injection moulding in Johor Bahru.">
+<meta property="og:image" content="https://www.industrinikkoplas.com/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05090f; --ink:#0a1424; --steel:#101d33; --line:rgba(140,170,220,.14);
+  --blue:#1f6bff; --blue-hi:#5aa2ff; --ice:#cfe2ff; --melt:#ff7a1a; --melt-hi:#ffc25a;
+  --text:#e8eef8; --muted:#8a99b2;
+  --head:'Barlow Condensed',Inter,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+::selection{background:var(--blue);color:#fff}
+
+/* chrome */
+.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:60;background:linear-gradient(90deg,var(--blue),var(--blue-hi),var(--melt-hi));transform-origin:0 50%;transform:scaleX(0)}
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,48px);mix-blend-mode:difference}
+.top a{text-decoration:none}
+.brand{font-family:var(--head);font-weight:700;letter-spacing:.18em;font-size:18px;text-transform:uppercase}
+.top nav{display:flex;gap:22px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.top nav a{opacity:.8}.top nav a:hover{opacity:1}
+@media (max-width:640px){.top nav .hide-sm{display:none}}
+
+.scene{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue-hi)}
+.display{font-family:var(--head);font-weight:700;text-transform:uppercase;line-height:.9;letter-spacing:-.005em}
+
+/* 1 HERO */
+#hero{height:260vh}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-glow{position:absolute;inset:-20%;background:radial-gradient(40% 35% at 50% 55%,rgba(31,107,255,.22),transparent 70%),radial-gradient(30% 25% at 70% 30%,rgba(255,122,26,.08),transparent 70%);pointer-events:none}
+.hero-copy{position:absolute;left:0;right:0;bottom:12vh;text-align:center;padding:0 20px;pointer-events:none}
+.hero-copy h1{font-size:clamp(44px,9vw,150px)}
+.hero-copy h1 span{display:block;background:linear-gradient(180deg,#fff 30%,#8fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy p{margin-top:18px;color:var(--muted);font-size:clamp(14px,1.4vw,18px)}
+.hero-after{position:absolute;left:0;right:0;bottom:14vh;text-align:center;opacity:0;pointer-events:none;padding:0 20px}
+.hero-after p{font-family:var(--mono);font-size:clamp(11px,1.1vw,14px);letter-spacing:.3em;text-transform:uppercase;color:var(--ice)}
+.scroll-cue{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--muted)}
+.scroll-cue i{width:1px;height:44px;background:linear-gradient(var(--blue-hi),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* 2 MANIFESTO */
+#manifesto{height:220vh}
+#manifesto .pin{display:grid;place-items:center;padding:0 clamp(20px,8vw,140px)}
+.words{font-size:clamp(26px,4.2vw,64px);font-weight:600;line-height:1.18;letter-spacing:-.02em;max-width:1200px}
+.words span{color:rgba(232,238,248,.12);transition:color .25s}
+.words span.on{color:var(--text)}
+.words span.hl.on{color:var(--blue-hi)}
+
+/* 3 MACHINE */
+#machine{height:520vh}
+#machine .pin{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(16px,3vw,48px);align-items:center;padding:80px clamp(18px,4vw,56px) 40px}
+.steps{list-style:none;display:flex;flex-direction:column;gap:6px}
+.steps li{padding:14px 16px;border-left:2px solid var(--line);opacity:.35;transition:opacity .35s,border-color .35s,background .35s}
+.steps li.on{opacity:1;border-color:var(--blue-hi);background:linear-gradient(90deg,rgba(31,107,255,.12),transparent)}
+.steps b{display:block;font-family:var(--head);font-size:24px;letter-spacing:.04em;text-transform:uppercase}
+.steps small{font-family:var(--mono);font-size:11px;color:var(--blue-hi);letter-spacing:.2em}
+.steps p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.stage{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center}
+.stage svg{width:100%;height:auto;max-height:72vh;overflow:visible}
+.hud{display:flex;gap:clamp(12px,3vw,40px);flex-wrap:wrap;margin-top:8px;font-family:var(--mono)}
+.hud div{min-width:120px}
+.hud small{display:block;font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.hud b{font-size:clamp(20px,2.4vw,32px);font-weight:700}
+.hud .note{font-size:10px;color:var(--muted);align-self:flex-end;letter-spacing:.08em}
+.machine-title{position:absolute;top:0;left:0}
+@media (max-width:860px){
+  #machine .pin{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding-top:70px;gap:6px}
+  .steps{flex-direction:row;overflow:hidden;gap:4px}
+  .steps li{flex:1;padding:8px 6px;border-left:0;border-top:2px solid var(--line)}
+  .steps li p{display:none}.steps b{font-size:15px}
+  .hud div{min-width:90px}
+}
+
+/* 4 REVEAL */
+#reveal{height:260vh}
+.reveal-img{position:absolute;inset:0;clip-path:inset(30% 32% round 28px);will-change:clip-path}
+.reveal-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.35);will-change:transform}
+.reveal-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,15,.15),rgba(5,9,15,.75))}
+.reveal-copy{position:absolute;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:12vh;opacity:0}
+.reveal-copy h2{font-size:clamp(46px,8vw,130px)}
+.reveal-copy p{max-width:560px;margin-top:16px;color:#c7d3e6;font-size:clamp(15px,1.4vw,19px);line-height:1.55}
+.reveal-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.reveal-label .display{font-size:clamp(28px,4vw,56px)}
+
+/* 5 STATS */
+#stats{padding:18vh clamp(20px,6vw,90px);display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+#stats > div{background:var(--bg);padding:40px 24px 34px}
+#stats .num{font-family:var(--head);font-weight:700;font-size:clamp(56px,7vw,110px);line-height:1;background:linear-gradient(180deg,#fff,#6f9fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#stats .lab{margin-top:10px;color:var(--muted);font-size:14px;line-height:1.5}
+#stats .stat{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+#stats .stat.in{opacity:1;transform:none}
+@media (max-width:860px){#stats{grid-template-columns:1fr 1fr}}
+
+/* 6 FLEET (horizontal) */
+#fleet{height:420vh}
+.track{position:absolute;top:0;left:0;height:100%;display:flex;will-change:transform}
+.panel{flex:0 0 auto;width:min(86vw,1100px);height:100%;padding:12vh clamp(20px,4vw,60px) 8vh;display:flex;flex-direction:column;justify-content:center;position:relative}
+.panel.intro{width:min(70vw,780px)}
+.panel.intro h2{font-size:clamp(54px,9vw,140px)}
+.panel.intro p{color:var(--muted);max-width:460px;margin-top:20px;line-height:1.6}
+.tier{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;height:100%}
+.tier .ton{font-family:var(--head);font-weight:700;font-size:clamp(70px,12vw,200px);line-height:.85;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.5px rgba(150,190,255,.55)}
+.tier .ton em{font-style:normal;color:var(--blue-hi);-webkit-text-stroke:0}
+.tier h3{font-family:var(--head);font-size:clamp(26px,2.6vw,38px);text-transform:uppercase;letter-spacing:.04em;margin-top:22px}
+.tier p{color:var(--muted);margin-top:10px;line-height:1.6;max-width:420px}
+.units{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;max-width:420px}
+.units i{width:22px;height:22px;border-radius:4px;background:var(--steel);border:1px solid var(--line);transition:background .4s,box-shadow .4s}
+.units i.lit{background:var(--blue);box-shadow:0 0 14px rgba(31,107,255,.7)}
+.units-label{font-family:var(--mono);font-size:12px;color:var(--blue-hi);margin-top:10px;letter-spacing:.15em}
+.tier figure{position:relative;height:min(62vh,560px);border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.tier figure img{width:120%;height:100%;object-fit:cover;max-width:none;will-change:transform}
+.panel.resins h2{font-size:clamp(40px,6vw,90px)}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;max-width:720px}
+.chips span{font-family:var(--mono);font-weight:700;font-size:clamp(16px,1.8vw,24px);padding:14px 22px;border-radius:999px;border:1px solid var(--line);background:rgba(16,29,51,.6)}
+.chips span:nth-child(3n+1){border-color:rgba(90,162,255,.5)}
+.fleet-bar{position:absolute;left:clamp(20px,4vw,60px);right:clamp(20px,4vw,60px);bottom:5vh;height:2px;background:var(--line)}
+.fleet-bar i{position:absolute;inset:0;background:var(--blue-hi);transform-origin:0 50%;transform:scaleX(0)}
+@media (max-width:860px){.panel,.panel.intro{width:100vw}.tier .ton{font-size:15vw}.tier p{font-size:14px}.tier{grid-template-columns:1fr;align-content:center;gap:16px}.tier figure{height:30vh}.units i{width:16px;height:16px}}
+
+/* 7 STACK */
+#finish{padding:16vh clamp(16px,5vw,80px) 10vh}
+.finish-head{max-width:900px;margin:0 auto 8vh;text-align:center}
+.finish-head h2{font-size:clamp(46px,7vw,110px);margin-top:14px}
+.finish-head p{color:var(--muted);margin-top:16px;line-height:1.6}
+.cards{max-width:1100px;margin:0 auto}
+.card{position:sticky;height:min(70vh,560px);margin-bottom:8vh;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;border:1px solid rgba(255,255,255,.08);transform-origin:50% 0;will-change:transform;text-decoration:none;box-shadow:0 -20px 60px rgba(0,0,0,.45)}
+.card .txt{padding:clamp(26px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between}
+.card .n{font-family:var(--mono);font-size:13px;letter-spacing:.2em;opacity:.7}
+.card h3{font-family:var(--head);font-size:clamp(38px,5vw,76px);text-transform:uppercase;line-height:.92}
+.card p{margin-top:16px;font-size:clamp(14px,1.3vw,17px);line-height:1.55;opacity:.85;max-width:440px}
+.card .go{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.card .art{position:relative;overflow:hidden}
+.card .art img{width:100%;height:100%;object-fit:cover}
+.card .art svg{position:absolute;inset:0;width:100%;height:100%}
+.c1{background:linear-gradient(135deg,#0d2a66,#1f6bff)}
+.c2{background:linear-gradient(135deg,#14213a,#2b4f8f)}
+.c3{background:linear-gradient(135deg,#3a1a06,#c2560f)}
+.c4{background:linear-gradient(135deg,#0c2a2a,#14806e)}
+.c5{background:linear-gradient(135deg,#3b2c06,#b8862a)}
+.c6{background:linear-gradient(135deg,#1c1238,#5b3fc4)}
+.c7{background:linear-gradient(135deg,#2a0b14,#b3243f)}
+@media (max-width:760px){.card{grid-template-columns:1fr;grid-template-rows:1fr 34%}.card p{margin-top:10px}}
+
+/* 8 PARALLAX GALLERY */
+#gallery{position:relative;height:220vh}
+#gallery .pin{display:grid;place-items:center}
+.cols{position:absolute;inset:-30vh 4vw;display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.col{display:flex;flex-direction:column;gap:2vw;will-change:transform}
+.col img{border-radius:18px;width:100%;aspect-ratio:3/4;object-fit:cover;filter:saturate(.9) brightness(.8)}
+.gallery-title{position:relative;z-index:2;text-align:center;padding:0 20px;mix-blend-mode:normal}
+.gallery-title h2{font-size:clamp(48px,9vw,150px);text-shadow:0 10px 60px rgba(0,0,0,.8)}
+.gallery-title a{display:inline-block;margin-top:20px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:14px 22px;border-radius:999px;background:rgba(5,9,15,.75);border:1px solid rgba(255,255,255,.2);text-decoration:none;backdrop-filter:blur(8px)}
+#gallery .pin::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(5,9,15,.55),rgba(5,9,15,.92));pointer-events:none;z-index:1}
+
+/* 9 CLIENTS */
+#clients{padding:14vh 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+#clients .eyebrow{text-align:center;display:block;margin-bottom:40px}
+.marquee{display:flex;gap:90px;width:max-content;animation:mq 28s linear infinite;align-items:center}
+.marquee img{height:64px;width:auto;object-fit:contain;filter:grayscale(1) brightness(1.8) contrast(.9);opacity:.75;background:#fff;border-radius:10px;padding:8px 14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* 10 CTA */
+#cta{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;padding:16vh 20px;overflow:hidden}
+#cta .orb{position:absolute;width:80vmax;height:80vmax;left:50%;top:50%;border-radius:50%;background:conic-gradient(from 0deg,#1f6bff,#5aa2ff,#ff7a1a,#1f6bff);filter:blur(120px);opacity:.28;transform:translate(-50%,-50%);animation:spin 22s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#cta h2{position:relative;font-size:clamp(54px,10vw,170px)}
+#cta p{position:relative;color:#c7d3e6;max-width:600px;margin:22px auto 0;line-height:1.6}
+.btns{position:relative;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:18px 30px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px;transition:transform .25s,box-shadow .25s}
+.btn.primary{background:#fff;color:var(--ink)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(90,162,255,.5)}
+.btn.ghost{border:1px solid rgba(255,255,255,.3)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.contact{position:relative;margin-top:48px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:2;letter-spacing:.06em}
+footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+
+/* reduced motion: show final states */
+@media (prefers-reduced-motion:reduce){
+  .marquee,#cta .orb,.scroll-cue i{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/">Nikkoplas</a>
+  <nav aria-label="Experience navigation">
+    <a class="hide-sm" href="#machine">Process</a>
+    <a class="hide-sm" href="#fleet">Fleet</a>
+    <a class="hide-sm" href="#finish">Finishing</a>
+    <a href="/#contact">Get a quote</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- 1 HERO: pellets assemble into the wordmark -->
+<section id="hero" class="scene" data-scene="hero" aria-label="Introduction">
+  <div class="pin">
+    <div class="hero-glow"></div>
+    <canvas id="pellets" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <h1 class="display"><span>From pellet</span><span>to precision.</span></h1>
+      <p>38+ years of plastic injection moulding in Johor Bahru. Scroll to see how a part is made.</p>
+    </div>
+    <div class="hero-after"><p>Industri Nikkoplas &middot; Johor Bahru &middot; Since 1988</p></div>
+    <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
+  </div>
+</section>
+
+<!-- 2 MANIFESTO: words light up -->
+<section id="manifesto" class="scene" data-scene="manifesto" aria-label="About Nikkoplas">
+  <div class="pin">
+    <p class="words" id="words">Since 1988 we have turned [raw resin] into parts people trust: housings, enclosures, connectors and covers for [electronics], [telecom] and [engineering] brands. One factory in Tampoi does the moulding, the finishing and the assembly, under [ISO 9001] and [ISO 14001].</p>
+  </div>
+</section>
+
+<!-- 3 MACHINE: scroll-driven injection moulding cycle -->
+<section id="machine" class="scene" data-scene="machine" aria-label="The injection moulding cycle">
+  <div class="pin">
+    <ol class="steps" id="steps">
+      <li><small>01</small><b>Feed</b><p>Dried resin pellets drop from the hopper into the barrel.</p></li>
+      <li><small>02</small><b>Melt</b><p>The rotating screw and heater bands melt the resin to a uniform shot.</p></li>
+      <li><small>03</small><b>Inject</b><p>The screw drives forward and fills the mould cavity under high pressure.</p></li>
+      <li><small>04</small><b>Cool</b><p>The part solidifies in the closed mould and holds its shape.</p></li>
+      <li><small>05</small><b>Eject</b><p>The mould opens and ejector pins push the finished part free.</p></li>
+    </ol>
+    <div class="stage">
+      <svg viewBox="0 0 1200 560" id="rig" role="img" aria-label="Diagram of an injection moulding machine moving through its cycle">
+        <defs>
+          <linearGradient id="gMelt" x1="0" x2="1"><stop offset="0" stop-color="#ff5a0a"/><stop offset="1" stop-color="#ffc25a"/></linearGradient>
+          <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a57"/><stop offset=".5" stop-color="#18253d"/><stop offset="1" stop-color="#0d1628"/></linearGradient>
+          <linearGradient id="gMold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4c6b"/><stop offset="1" stop-color="#1a2640"/></linearGradient>
+          <pattern id="flights" width="36" height="40" patternUnits="userSpaceOnUse">
+            <path d="M0 40 L18 0 L26 0 L8 40Z" fill="#7f93b8"/>
+          </pattern>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <clipPath id="barrelClip"><rect x="130" y="262" width="640" height="56" rx="6"/></clipPath>
+          <clipPath id="cavClip"><rect id="cavFill" x="846" y="190" width="0" height="200"/></clipPath>
+          <path id="partShape" d="M846 200 h56 v20 h-36 v140 h36 v20 h-56 z"/>
+        </defs>
+
+        <!-- floor grid -->
+        <g stroke="rgba(140,170,220,.08)">
+          <path d="M0 480 H1200"/><path d="M0 520 H1200"/>
+        </g>
+
+        <!-- hopper -->
+        <path d="M150 70 H290 L245 200 H195 Z" fill="url(#gSteel)" stroke="#3c5379"/>
+        <rect x="205" y="200" width="30" height="62" fill="#18253d" stroke="#3c5379"/>
+        <clipPath id="hopClip"><path d="M150 70 H290 L245 200 H195 Z"/></clipPath>
+        <g clip-path="url(#hopClip)"><g id="hopperPellets"></g></g>
+        <g id="fallingPellets"></g>
+
+        <!-- barrel -->
+        <rect x="120" y="250" width="660" height="80" rx="10" fill="url(#gSteel)" stroke="#3c5379"/>
+        <g clip-path="url(#barrelClip)">
+          <rect x="130" y="262" width="640" height="56" fill="#0b1322"/>
+          <rect id="melt" x="770" y="262" width="0" height="56" fill="url(#gMelt)" filter="url(#glow)"/>
+          <g id="screw"><rect x="60" y="270" width="660" height="40" fill="url(#flights)"/><rect x="60" y="286" width="660" height="8" fill="#5c6f93"/></g>
+        </g>
+        <!-- heater bands -->
+        <g id="heaters">
+          <rect x="320" y="240" width="56" height="100" rx="6"/>
+          <rect x="440" y="240" width="56" height="100" rx="6"/>
+          <rect x="560" y="240" width="56" height="100" rx="6"/>
+          <rect x="680" y="240" width="56" height="100" rx="6"/>
+        </g>
+        <!-- drive -->
+        <rect x="40" y="235" width="80" height="110" rx="8" fill="#141f35" stroke="#3c5379"/>
+        <circle id="motor" cx="80" cy="290" r="26" fill="none" stroke="#5aa2ff" stroke-width="3" stroke-dasharray="20 12"/>
+        <!-- nozzle -->
+        <path d="M780 266 L830 280 V300 L780 314 Z" fill="#2a3a57" stroke="#3c5379"/>
+        <rect id="nozzleMelt" x="780" y="284" width="0" height="12" fill="#ff8a2a" filter="url(#glow)"/>
+
+        <!-- fixed platen + mould half -->
+        <rect x="830" y="120" width="16" height="340" fill="#22314e" stroke="#3c5379"/>
+        <rect x="846" y="150" width="56" height="280" fill="url(#gMold)" stroke="#4a6188"/>
+        <!-- moving half -->
+        <g id="moving">
+          <rect x="902" y="150" width="70" height="280" fill="url(#gMold)" stroke="#4a6188"/>
+          <rect x="972" y="120" width="16" height="340" fill="#22314e" stroke="#3c5379"/>
+          <rect x="988" y="270" width="160" height="40" fill="#1a2640" stroke="#3c5379"/>
+          <g id="pins" fill="#9fb3d6"><rect x="902" y="225" width="0" height="8"/><rect x="902" y="345" width="0" height="8"/></g>
+        </g>
+        <!-- cavity outline + fill -->
+        <use href="#partShape" fill="#0b1322" id="cavity"/>
+        <g clip-path="url(#cavClip)"><use href="#partShape" id="partFill" fill="#ff8a2a"/></g>
+        <!-- ejected part -->
+        <g id="ejected" opacity="0">
+          <use href="#partShape" fill="#5aa2ff" stroke="#cfe2ff" stroke-width="1.5"/>
+        </g>
+        <text id="doneTag" x="1010" y="96" fill="#cfe2ff" font-family="JetBrains Mono, monospace" font-size="15" letter-spacing="3" opacity="0">FINISHED PART ✓</text>
+
+        <!-- tie bars -->
+        <g stroke="#56709c" stroke-width="5" opacity=".7"><path d="M846 138 H1160"/><path d="M846 442 H1160"/></g>
+      </svg>
+      <div class="hud" aria-live="off">
+        <div><small>Barrel temp</small><b id="hudT">25 °C</b></div>
+        <div><small>Inj. pressure</small><b id="hudP">0 bar</b></div>
+        <div><small>Cycle</small><b id="hudC">0.0 s</b></div>
+        <span class="note">Illustrative values</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 REVEAL: factory opens up -->
+<section id="reveal" class="scene" data-scene="reveal" aria-label="Our factory">
+  <div class="pin">
+    <div class="reveal-img"><img src="/Factory-outerview.webp" alt="Industri Nikkoplas factory in Tampoi, Johor Bahru" width="1510" height="656"></div>
+    <div class="reveal-label"><span class="eyebrow">Tampoi Industrial Estate</span></div>
+    <div class="reveal-copy">
+      <span class="eyebrow">Johor Bahru, Malaysia</span>
+      <h2 class="display">One roof.<br>Every step.</h2>
+      <p>Moulding, spray painting, printing, hot stamping, welding and sub-assembly all happen in one Johor Bahru facility, 30 minutes from Singapore. That means no outsourcing, no hand-offs and full traceability.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 STATS -->
+<section id="stats" aria-label="Key figures">
+  <div class="stat"><div class="num" data-to="1988">1988</div><div class="lab">Founded in Johor Bahru</div></div>
+  <div class="stat"><div class="num" data-to="26">26</div><div class="lab">Injection moulding machines</div></div>
+  <div class="stat"><div class="num"><span data-to="450">450</span>T</div><div class="lab">Top clamping force, from 50T</div></div>
+  <div class="stat"><div class="num" data-to="7">7</div><div class="lab">In-house finishing processes</div></div>
+</section>
+
+<!-- 6 FLEET: horizontal track -->
+<section id="fleet" class="scene" data-scene="fleet" aria-label="Machine fleet">
+  <div class="pin">
+    <div class="track" id="track">
+      <div class="panel intro">
+        <span class="eyebrow">The fleet</span>
+        <h2 class="display">26 machines.<br>Three tiers.</h2>
+        <p>Every part runs on the most efficient machine for its size and geometry, from small precision parts to large enclosures.</p>
+      </div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">50<em>–</em>100<em>T</em></div>
+          <h3>Precision micro moulding</h3>
+          <p>For small, tight-tolerance parts such as connector housings, clips and fine detail components.</p>
+          <div class="units" data-units="5"></div><div class="units-label">5 UNITS</div>
+        </div>
+        <figure><img src="/precision-plastic-molded-parts2.webp" alt="Precision plastic moulded parts" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">120<em>–</em>250<em>T</em></div>
+          <h3>Mid-range industrial</h3>
+          <p>The core of the floor, used for housings, covers and assemblies for electronics and appliance brands.</p>
+          <div class="units" data-units="11"></div><div class="units-label">11 UNITS</div>
+        </div>
+        <figure><img src="/precision-base-housing-cover.jpg" alt="Precision base housing cover" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">260<em>–</em>450<em>T</em></div>
+          <h3>Large format capacity</h3>
+          <p>For large enclosures and structural parts that need high clamping force and big shot volumes.</p>
+          <div class="units" data-units="10"></div><div class="units-label">10 UNITS</div>
+        </div>
+        <figure><img src="/factory-floor.webp" alt="Injection moulding factory floor" loading="lazy"></figure>
+      </div></div>
+      <div class="panel resins">
+        <span class="eyebrow">Resins we process</span>
+        <h2 class="display">Commodity to engineering grade.</h2>
+        <div class="chips"><span>PS</span><span>ABS</span><span>PC</span><span>PC/ABS</span><span>PP</span><span>PE</span><span>PA6</span><span>PA66</span><span>+ on request</span></div>
+        <p style="margin-top:26px"><a href="/machinery/" style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;color:var(--blue-hi)">SEE THE FULL MACHINE LIST &rarr;</a></p>
+      </div>
+    </div>
+    <div class="fleet-bar"><i id="fleetBar"></i></div>
+  </div>
+</section>
+
+<!-- 7 FINISHING: stacking cards -->
+<section id="finish" aria-label="In-house finishing">
+  <div class="finish-head">
+    <span class="eyebrow">After the mould opens</span>
+    <h2 class="display">Seven finishes.<br>Zero hand-offs.</h2>
+    <p>All secondary processes run inside our Johor Bahru facility.</p>
+  </div>
+  <div class="cards" id="cards">
+    <a class="card c1" href="/services/auto-spray-rotary/"><div class="txt"><div><span class="n">01 / 07</span><h3>Auto Spray<br>(Rotary)</h3><p>A fully automated rotary spray line for gloss, matte and texture coatings, colour-matched to Pantone or OEM colour chips.</p></div><span class="go">Explore &rarr;</span></div><div class="art"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><g fill="rgba(255,255,255,.18)"><circle cx="60" cy="70" r="40"/><circle cx="130" cy="120" r="55"/><circle cx="150" cy="50" r="18"/></g></svg></div></a>
+    <a class="card c2" href="/services/semi-auto-spray-rotary/"><div class="txt"><div><span class="n">02 / 07</span><h3>Semi Auto<br>Spray</h3><p>An operator-assisted rotary spray line for flexible, lower-volume and mixed-finish runs.</p></div><span class="go">Explore &rarr;</span></div><div class="art"><img src="/mini-steamer-product-line.jpeg" alt="Mini steamer product line" loading="lazy"></div></a>
+    <a class="card c3" href="/services/tempo-printing/"><div class="txt"><div><span class="n">03 / 07</span><h3>Tempo<br>Printing</h3><p>Transfers ink onto irregular, concave and convex surfaces that screen printing cannot reach. Also available in 2 colours.</p></div><span class="go">Explore &rarr;</span></div><div class="art"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"><circle cx="100" cy="100" r="20"/><circle cx="100" cy="100" r="45"/><circle cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="95"/></g></svg></div></a>
+    <a class="card c4" href="/services/silk-screen-printing/"><div class="txt"><div><span class="n">04 / 07</span><h3>Silk Screen<br>Printing</h3><p>Multi-colour printing on flat and mildly curved surfaces at &plusmn;0.1 mm registration.</p></div><span class="go">Explore &rarr;</span></div><div class="art"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><g stroke="rgba(255,255,255,.2)"><path d="M0 40H200M0 80H200M0 120H200M0 160H200M40 0V200M80 0V200M120 0V200M160 0V200"/></g></svg></div></a>
+    <a class="card c5" href="/services/hot-stamping/"><div class="txt"><div><span class="n">05 / 07</span><h3>Hot<br>Stamping</h3><p>Metallic, holographic and matte foil applied with heat and pressure on a vertical press, with no inks and no VOCs.</p></div><span class="go">Explore &rarr;</span></div><div class="art"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs><polygon points="100 30 121 79 174 84 134 118 146 170 100 143 54 170 66 118 26 84 79 79" fill="url(#foil)" opacity=".8"/></svg></div></a>
+    <a class="card c6" href="/services/ultrasonic-welding/"><div class="txt"><div><span class="n">06 / 07</span><h3>Ultrasonic<br>Welding</h3><p>Permanent hermetic joints between thermoplastic parts, with no adhesives, no fasteners and sub-second cycle times.</p></div><span class="go">Explore &rarr;</span></div><div class="art"><img src="/air-filtration-cartridge-assembly1.jpg" alt="Air filtration cartridge assembly" loading="lazy"></div></a>
+    <a class="card c7" href="/secondary-processes/"><div class="txt"><div><span class="n">07 / 07</span><h3>Laser<br>Engraving</h3><p>Permanent, high-resolution markings, including serial numbers, QR codes and fine-detail graphics.</p></div><span class="go">All processes &rarr;</span></div><div class="art"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><g fill="rgba(255,255,255,.75)"><rect x="50" y="50" width="30" height="30"/><rect x="120" y="50" width="30" height="30"/><rect x="50" y="120" width="30" height="30"/><rect x="95" y="95" width="10" height="10"/><rect x="120" y="120" width="10" height="10"/><rect x="140" y="130" width="10" height="20"/><rect x="95" y="60" width="10" height="20"/></g></svg></div></a>
+  </div>
+</section>
+
+<!-- 8 GALLERY parallax -->
+<section id="gallery" class="scene" data-scene="gallery" aria-label="Our work">
+  <div class="pin">
+    <div class="cols">
+      <div class="col" data-speed="-0.35">
+        <img src="/precision-plastic-molded-parts.jpeg" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly2.jpg" alt="" loading="lazy">
+        <img src="/factory-floor.webp" alt="" loading="lazy">
+      </div>
+      <div class="col" data-speed="0.25">
+        <img src="/precision-base-housing-cover.jpg" alt="" loading="lazy">
+        <img src="/mini-steamer-product-line.jpeg" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly3.jpg" alt="" loading="lazy">
+      </div>
+      <div class="col" data-speed="-0.5">
+        <img src="/precision-plastic-molded-parts2.webp" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly1.jpg" alt="" loading="lazy">
+        <img src="/certification-badges.jpg" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="gallery-title">
+      <span class="eyebrow">Portfolio</span>
+      <h2 class="display">Made in<br>Johor Bahru.</h2>
+      <a href="/portfolio/">View the portfolio &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- 9 CLIENTS -->
+<section id="clients" aria-label="Clients">
+  <span class="eyebrow">Trusted by</span>
+  <div class="marquee" aria-hidden="false">
+    <img src="/panasonic-logo.webp" alt="Panasonic"><img src="/intretech-logo.webp" alt="Intretech"><img src="/BMnagano-logo.png" alt="BM Nagano">
+    <img src="/panasonic-logo.webp" alt="" aria-hidden="true"><img src="/intretech-logo.webp" alt="" aria-hidden="true"><img src="/BMnagano-logo.png" alt="" aria-hidden="true">
+    <img src="/panasonic-logo.webp" alt="" aria-hidden="true"><img src="/intretech-logo.webp" alt="" aria-hidden="true"><img src="/BMnagano-logo.png" alt="" aria-hidden="true">
+    <img src="/panasonic-logo.webp" alt="" aria-hidden="true"><img src="/intretech-logo.webp" alt="" aria-hidden="true"><img src="/BMnagano-logo.png" alt="" aria-hidden="true">
+  </div>
+</section>
+
+<!-- 10 CTA -->
+<section id="cta" aria-label="Start a project">
+  <div class="orb" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow" style="position:relative">Your part is next</span>
+    <h2 class="display">Send us<br>your drawing.</h2>
+    <p>Share your 3D files (STEP or IGS), material, finish and annual volume. We match your part to the right machine and reply with a quote within 5 working days.</p>
+    <div class="btns">
+      <a class="btn primary" href="mailto:bntee@nikkoplas.com,jeffwong@nikkoplas.com?subject=RFQ%20-%20Plastic%20Injection%20Moulding">Request a quote &rarr;</a>
+      <a class="btn ghost" href="/builder/">Try the Part Builder</a>
+    </div>
+    <div class="contact">
+      Industri Nikkoplas Sdn. Bhd. &middot; 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru<br>
+      <a href="tel:+6072370021">+607-237 0021</a> &middot; <a href="mailto:bntee@nikkoplas.com">bntee@nikkoplas.com</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>&copy; Industri Nikkoplas Sdn. Bhd. &middot; ISO 9001:2015 &amp; ISO 14001:2015 &middot; <a href="/">Back to main site</a></footer>
+
+<script>
+(function(){
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+  var lerp=function(a,b,t){return a+(b-a)*t};
+  var seg=function(p,a,b){return clamp((p-a)/(b-a),0,1)};
+  var ease=function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+  var vh=innerHeight;
+
+  /* scene progress: 0 when section top hits viewport top, 1 when its bottom hits viewport bottom */
+  function prog(el){var r=el.getBoundingClientRect();var d=r.height-vh;return d<=0?0:clamp(-r.top/d,0,1)}
+
+  /* ---------- HERO PARTICLES ---------- */
+  var cv=document.getElementById('pellets'),cx=cv.getContext('2d'),P=[],W,H,DPR,mouse={x:-1e4,y:-1e4};
+  var heroP=0,heroCopy=document.querySelector('.hero-copy'),heroAfter=document.querySelector('.hero-after'),cue=document.querySelector('.scroll-cue');
+  function buildTargets(){
+    var off=document.createElement('canvas'),o=off.getContext('2d');
+    var word=W<700?'NIKKO\nPLAS':'NIKKOPLAS';
+    var lines=word.split('\n');
+    var fs=Math.min(W/(lines[0].length*0.56),H*(lines.length>1?0.22:0.3));
+    off.width=W;off.height=H;
+    o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';
+    o.font='700 '+fs+'px "Barlow Condensed", Inter, sans-serif';
+    lines.forEach(function(l,i){o.fillText(l,W/2,H*0.42+(i-(lines.length-1)/2)*fs*0.92)});
+    var d=o.getImageData(0,0,W,H).data,pts=[],gap=W<700?5:6;
+    for(var y=0;y<H;y+=gap)for(var x=0;x<W;x+=gap)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
+    return pts;
+  }
+  var palette=['#1f6bff','#5aa2ff','#cfe2ff','#ffffff','#3d82ff','#ff9a3d'];
+  function initParticles(){
+    DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+    var t=buildTargets();P=[];
+    for(var i=0;i<t.length;i++){
+      var ang=Math.random()*Math.PI*2,rad=Math.max(W,H)*(0.25+Math.random()*0.75);
+      P.push({tx:t[i][0],ty:t[i][1],sx:W/2+Math.cos(ang)*rad,sy:H/2+Math.sin(ang)*rad*0.7,
+        ph:Math.random()*6.28,sp:.3+Math.random()*.7,r:1+Math.random()*1.8,
+        c:palette[(Math.random()*palette.length*(Math.random()<.93?.83:1))|0],dx:0,dy:0,
+        delay:Math.random()*0.35});
+    }
+  }
+  var tick=0;
+  function drawParticles(){
+    tick+=0.01;cx.clearRect(0,0,W,H);
+    for(var i=0;i<P.length;i++){
+      var p=P[i];
+      var k=RM?1:ease(clamp((heroP*1.6-p.delay)/(1-0.35),0,1));
+      var wob=(1-k)*40;
+      var x=lerp(p.sx+Math.cos(tick*p.sp+p.ph)*wob*2,p.tx,k)+Math.sin(tick*2+p.ph)*(1-k)*6;
+      var y=lerp(p.sy+Math.sin(tick*p.sp*1.3+p.ph)*wob,p.ty,k);
+      /* mouse repulsion */
+      var mx=x-mouse.x,my=y-mouse.y,md=mx*mx+my*my;
+      if(md<9000){var f=(9000-md)/9000*18;p.dx+=mx/Math.sqrt(md+1)*f*.15;p.dy+=my/Math.sqrt(md+1)*f*.15}
+      p.dx*=.9;p.dy*=.9;
+      cx.globalAlpha=.35+.65*k;cx.fillStyle=p.c;
+      cx.beginPath();cx.arc(x+p.dx,y+p.dy,p.r*(1-.35*k),0,6.283);cx.fill();
+    }
+    cx.globalAlpha=1;
+  }
+  cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+  cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-1e4});
+
+  /* ---------- MANIFESTO ---------- */
+  var wordsEl=document.getElementById('words');
+  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|(\S+)/g,function(m,hl,w){
+    if(hl)return hl.split(' ').map(function(x){return '<span class="hl">'+x+'</span>'}).join(' ');
+    return '<span>'+w+'</span>';
+  });
+  var wordSpans=wordsEl.querySelectorAll('span');
+
+  /* ---------- MACHINE ---------- */
+  var $=function(id){return document.getElementById(id)};
+  var svgNS='http://www.w3.org/2000/svg';
+  var hop=$('hopperPellets'),fall=$('fallingPellets'),fallers=[];
+  for(var i=0;i<34;i++){var c=document.createElementNS(svgNS,'circle');c.setAttribute('cx',165+((i*37)%110));c.setAttribute('cy',95+((i*53)%60)+(i%3)*8);c.setAttribute('r',5);c.setAttribute('fill',i%4?'#cfe2ff':'#5aa2ff');hop.appendChild(c)}
+  for(var j=0;j<8;j++){var f=document.createElementNS(svgNS,'circle');f.setAttribute('r',4.5);f.setAttribute('fill','#cfe2ff');f.setAttribute('cx',214+(j%3)*6);fall.appendChild(f);fallers.push(f)}
+  var steps=document.querySelectorAll('#steps li'),heaters=document.querySelectorAll('#heaters rect');
+  function mixColor(a,b,t){var pa=a.match(/\w\w/g).map(function(h){return parseInt(h,16)}),pb=b.match(/\w\w/g).map(function(h){return parseInt(h,16)});return 'rgb('+pa.map(function(v,i){return Math.round(lerp(v,pb[i],t))}).join(',')+')'}
+  function machine(p){
+    var feed=seg(p,0,.18),melt=seg(p,.14,.42),inj=seg(p,.42,.62),cool=seg(p,.62,.78),ej=seg(p,.78,.98);
+    var phase=p<.16?0:p<.42?1:p<.62?2:p<.78?3:4;
+    steps.forEach(function(s,i){s.classList.toggle('on',i===phase)});
+    /* falling pellets */
+    fallers.forEach(function(f,i){var t=(feed*3+i/8)%1;f.setAttribute('cy',200+t*70);f.setAttribute('opacity',feed>0&&feed<1&&melt<.95?1:0)});
+    hop.setAttribute('transform','translate(0,'+(feed*30+melt*10)+')');hop.setAttribute('opacity',1-melt*.6);
+    /* screw rotation (flight offset) + forward stroke */
+    var rot=(p*900)%36;var fwd=inj*60-ej*0;
+    $('screw').setAttribute('transform','translate('+(rot+fwd)+',0)');
+    $('motor').setAttribute('transform','rotate('+(p*1440)+' 80 290)');
+    /* heaters glow */
+    var heat=Math.max(melt,0)*(1-cool*.6);
+    heaters.forEach(function(h,i){var t=clamp(heat*1.3-i*.08,0,1);h.setAttribute('fill',mixColor('1c2944','ff5a0a',t));h.setAttribute('stroke',mixColor('3c5379','ffc25a',t));h.style.filter=t>.4?'drop-shadow(0 0 '+(t*14)+'px rgba(255,110,20,.8))':'none'});
+    /* melt in barrel: grows from front (770) backwards, then pushed out */
+    var mw=ease(melt)*420*(1-inj*.85);
+    $('melt').setAttribute('x',770-mw);$('melt').setAttribute('width',mw);
+    $('melt').setAttribute('opacity',1-cool*.0);
+    $('nozzleMelt').setAttribute('width',inj>0&&cool<1?50*(inj>0?1:0)*(1-cool):0);
+    /* cavity fill + cooling colour */
+    $('cavFill').setAttribute('width',ease(inj)*60);
+    $('partFill').setAttribute('fill',mixColor('ff8a2a','5aa2ff',cool));
+    /* open mould */
+    var open=ease(seg(ej,0,.45))*150;
+    $('moving').setAttribute('transform','translate('+open+',0)');
+    var push=ease(seg(ej,.45,.7));
+    var pins=$('pins').children;for(var k=0;k<pins.length;k++)pins[k].setAttribute('width',push*30),pins[k].setAttribute('x',902-push*30+0);
+    /* part: moves with moving half, then pops out */
+    var pop=ease(seg(ej,.55,1));
+    var vis=ej>0;
+    $('cavity').setAttribute('opacity',1);
+    $('partFill').parentNode.setAttribute('opacity',vis?0:1);
+    var ejd=$('ejected');ejd.setAttribute('opacity',vis?1:0);
+    var ex=pop*40+(vis?60:0)*seg(ej,0,.45), ey=-pop*150;
+    ejd.setAttribute('transform','translate('+(ex)+','+ey+') rotate('+(pop*-12)+' 874 290)');
+    ejd.style.filter=pop>.2?'drop-shadow(0 0 '+(pop*24)+'px rgba(90,162,255,.9))':'none';
+    $('doneTag').setAttribute('opacity',seg(ej,.85,1));
+    /* HUD */
+    var T=Math.round(lerp(25,230,ease(melt))-cool*40);
+    var Pr=Math.round(inj<1?ease(inj)*1200:lerp(1200,450,cool)*(1-seg(ej,0,.2)));
+    $('hudT').textContent=T+' °C';$('hudP').textContent=Pr+' bar';$('hudC').textContent=(p*24).toFixed(1)+' s';
+  }
+
+  /* ---------- REVEAL ---------- */
+  var rImg=document.querySelector('.reveal-img'),rIn=rImg.querySelector('img'),rCopy=document.querySelector('.reveal-copy'),rLabel=document.querySelector('.reveal-label');
+  function reveal(p){
+    var t=ease(seg(p,0,.6));
+    var iy=lerp(30,0,t),ix=lerp(32,0,t),rad=lerp(28,0,t);
+    rImg.style.clipPath='inset('+iy+'% '+ix+'% round '+rad+'px)';
+    rIn.style.transform='scale('+lerp(1.35,1.05,t)+') translateY('+(p*-3)+'%)';
+    rLabel.style.opacity=1-seg(p,.1,.35);
+    var c=seg(p,.55,.8);rCopy.style.opacity=c;rCopy.style.transform='translateY('+(1-c)*60+'px)';
+  }
+
+  /* ---------- FLEET ---------- */
+  var track=$('track'),bar=$('fleetBar');
+  document.querySelectorAll('.units').forEach(function(u){for(var i=0;i<+u.dataset.units;i++)u.appendChild(document.createElement('i'))});
+  var unitPanels=[].slice.call(document.querySelectorAll('.panel .units'));
+  var figImgs=document.querySelectorAll('.tier figure img');
+  function fleet(p){
+    var max=track.scrollWidth-innerWidth;
+    track.style.transform='translate3d('+(-p*max)+'px,0,0)';
+    bar.style.transform='scaleX('+p+')';
+    unitPanels.forEach(function(u){
+      var r=u.getBoundingClientRect(),t=clamp((innerWidth*0.9-r.left)/(innerWidth*0.5),0,1),n=u.children.length;
+      for(var i=0;i<n;i++)u.children[i].classList.toggle('lit',i<Math.round(t*n));
+    });
+    figImgs.forEach(function(im){var r=im.parentNode.getBoundingClientRect();var c=(r.left+r.width/2-innerWidth/2)/innerWidth;im.style.transform='translateX('+(-8-c*8)+'%)'});
+  }
+
+  /* ---------- STACK CARDS ---------- */
+  var cards=[].slice.call(document.querySelectorAll('.card'));
+  cards.forEach(function(c,i){c.style.top=(12+i*1.6)+'vh'});
+  function stack(){
+    cards.forEach(function(c,i){
+      var next=cards[i+1];if(!next){c.style.transform='';return}
+      var r=next.getBoundingClientRect(),top=parseFloat(c.style.top)/100*vh;
+      var t=clamp(1-(r.top-top)/(vh*0.7),0,1);
+      var behind=cards.length-1-i;
+      c.style.transform='scale('+(1-t*0.04*Math.min(behind,3))+')';
+      c.style.filter='brightness('+(1-t*.35)+')';
+    });
+  }
+
+  /* ---------- GALLERY ---------- */
+  var cols=document.querySelectorAll('.col');
+  function gallery(p){cols.forEach(function(c){c.style.transform='translateY('+((p-.5)*+c.dataset.speed*100)+'vh)'})}
+
+  /* ---------- STATS count-up ---------- */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add('in');
+    e.target.querySelectorAll('[data-to]').forEach(function(n){var end=+n.dataset.to,start=end>1000?1950:0,t0=null;
+      if(RM){n.textContent=end;return}
+      (function step(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/1600,1);n.textContent=Math.round(lerp(start,end,1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)})(performance.now());
+    })})},{threshold:.4});
+  document.querySelectorAll('.stat').forEach(function(s,i){s.style.transitionDelay=(i*.12)+'s';io.observe(s)});
+
+  /* ---------- LOOP ---------- */
+  var scenes={hero:$('hero'),manifesto:$('manifesto'),machine:$('machine'),reveal:$('reveal'),fleet:$('fleet'),gallery:$('gallery')};
+  var bar0=document.querySelector('.progress');
+  function frame(){
+    var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
+    heroP=RM?1:prog(scenes.hero);
+    heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
+    heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
+    drawParticles();
+    var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
+    for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
+    machine(RM?1:prog(scenes.machine));
+    reveal(RM?1:prog(scenes.reveal));
+    fleet(prog(scenes.fleet));
+    if(!RM){stack();gallery(prog(scenes.gallery))}
+    requestAnimationFrame(frame);
+  }
+  function resize(){vh=innerHeight;initParticles()}
+  addEventListener('resize',function(){clearTimeout(resize.t);resize.t=setTimeout(resize,150)});
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){resize();requestAnimationFrame(frame)});
+})();
+</script>
+</body>
+</html>
