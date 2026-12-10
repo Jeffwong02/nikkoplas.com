@@ -32,9 +32,10 @@ a{color:inherit}
 
 /* chrome */
 .progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:60;background:linear-gradient(90deg,var(--blue),var(--blue-hi),var(--melt-hi));transform-origin:0 50%;transform:scaleX(0)}
-.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,48px);mix-blend-mode:difference}
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(18px,4vw,48px) 22px;background:linear-gradient(rgba(5,9,15,.85),rgba(5,9,15,0))}
 .top a{text-decoration:none}
-.brand{font-family:var(--head);font-weight:700;letter-spacing:.18em;font-size:18px;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--head);font-weight:700;letter-spacing:.18em;font-size:18px;text-transform:uppercase}
+.brand img{height:38px;width:auto;background:#fff;border-radius:6px;padding:4px 6px}
 .top nav{display:flex;gap:22px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .top nav a{opacity:.8}.top nav a:hover{opacity:1}
 @media (max-width:640px){.top nav .hide-sm{display:none}}
@@ -67,7 +68,7 @@ a{color:inherit}
 .words span.hl.on{color:var(--blue-hi)}
 
 /* 3 MACHINE */
-#machine{height:520vh}
+#machine{height:640vh}
 #machine .pin{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(16px,3vw,48px);align-items:center;padding:80px clamp(18px,4vw,56px) 40px}
 .steps{list-style:none;display:flex;flex-direction:column;gap:6px}
 .steps li{padding:14px 16px;border-left:2px solid var(--line);opacity:.35;transition:opacity .35s,border-color .35s,background .35s}
@@ -206,7 +207,7 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
 <body>
 <div class="progress" aria-hidden="true"></div>
 <header class="top">
-  <a class="brand" href="/">Nikkoplas</a>
+  <a class="brand" href="/"><img src="/nikkoplas-mark.png" alt="" width="50" height="34"><span>Nikkoplas</span></a>
   <nav aria-label="Experience navigation">
     <a class="hide-sm" href="#machine">Process</a>
     <a class="hide-sm" href="#fleet">Fleet</a>
@@ -247,9 +248,10 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
       <li><small>03</small><b>Inject</b><p>The screw drives forward and fills the mould cavity under high pressure.</p></li>
       <li><small>04</small><b>Cool</b><p>The part solidifies in the closed mould and holds its shape.</p></li>
       <li><small>05</small><b>Eject</b><p>The mould opens and ejector pins push the finished part free.</p></li>
+      <li><small>06</small><b>Pick &amp; place</b><p>A robot arm lifts the part out and sets it on the conveyor to finishing.</p></li>
     </ol>
     <div class="stage">
-      <svg viewBox="0 0 1200 560" id="rig" role="img" aria-label="Diagram of an injection moulding machine moving through its cycle">
+      <svg viewBox="0 0 1500 560" id="rig" role="img" aria-label="Diagram of an injection moulding machine moving through its cycle, with a robot arm placing the finished part on a conveyor">
         <defs>
           <linearGradient id="gMelt" x1="0" x2="1"><stop offset="0" stop-color="#ff5a0a"/><stop offset="1" stop-color="#ffc25a"/></linearGradient>
           <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a57"/><stop offset=".5" stop-color="#18253d"/><stop offset="1" stop-color="#0d1628"/></linearGradient>
@@ -265,7 +267,32 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
 
         <!-- floor grid -->
         <g stroke="rgba(140,170,220,.08)">
-          <path d="M0 480 H1200"/><path d="M0 520 H1200"/>
+          <path d="M0 480 H1500"/><path d="M0 520 H1500"/>
+        </g>
+
+        <!-- machine body: bed, guard, clamp cylinder, controls -->
+        <g id="machineBody">
+          <linearGradient id="gBed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22324f"/><stop offset="1" stop-color="#0e1729"/></linearGradient>
+          <rect x="810" y="96" width="390" height="268" rx="10" fill="rgba(90,162,255,.05)" stroke="rgba(140,180,240,.28)"/>
+          <path d="M810 120 H1200" stroke="rgba(140,180,240,.15)"/>
+          <rect x="30" y="348" width="1170" height="112" rx="10" fill="url(#gBed)" stroke="#3c5379"/>
+          <path d="M30 372 H1200" stroke="rgba(140,180,240,.18)"/>
+          <g stroke="rgba(140,180,240,.14)"><path d="M300 372 V460"/><path d="M640 372 V460"/><path d="M810 372 V460"/></g>
+          <g fill="rgba(140,180,240,.18)"><rect x="70" y="392" width="180" height="4" rx="2"/><rect x="70" y="404" width="180" height="4" rx="2"/><rect x="70" y="416" width="180" height="4" rx="2"/><rect x="70" y="428" width="180" height="4" rx="2"/></g>
+          <rect x="130" y="330" width="640" height="18" fill="#18243d" stroke="#3c5379"/>
+          <rect x="340" y="384" width="150" height="62" rx="6" fill="#071022" stroke="#4a6188"/>
+          <path d="M352 430 L372 412 L392 420 L412 398 L432 406 L452 394 L476 400" stroke="#5aa2ff" stroke-width="2" fill="none"/>
+          <rect x="352" y="394" width="36" height="5" rx="2" fill="#ffc25a" opacity=".8"/>
+          <circle cx="520" cy="414" r="12" fill="#c2243f" stroke="#ffd34d" stroke-width="3"/>
+          <text x="560" y="420" fill="rgba(207,226,255,.7)" font-family="JetBrains Mono, monospace" font-size="13" letter-spacing="4">NIKKOPLAS</text>
+          <g fill="#0a1220" stroke="#3c5379"><rect x="60" y="460" width="60" height="16" rx="3"/><rect x="560" y="460" width="60" height="16" rx="3"/><rect x="1110" y="460" width="60" height="16" rx="3"/></g>
+          <rect x="1150" y="120" width="16" height="228" fill="#22314e" stroke="#3c5379"/>
+          <!-- conveyor to finishing -->
+          <g fill="#0a1220" stroke="#3c5379"><rect x="1250" y="438" width="14" height="40"/><rect x="1440" y="438" width="14" height="40"/></g>
+          <rect x="1215" y="420" width="300" height="18" rx="9" fill="#18253d" stroke="#4a6188"/>
+          <path id="beltDash" d="M1224 420 H1510" stroke="#5aa2ff" stroke-width="2" stroke-dasharray="10 12" opacity=".7"/>
+          <g id="rollers" fill="#22314e" stroke="#8fa3c6" stroke-dasharray="4 4"><circle cx="1226" cy="429" r="7"/><circle cx="1290" cy="429" r="7"/><circle cx="1354" cy="429" r="7"/><circle cx="1418" cy="429" r="7"/><circle cx="1482" cy="429" r="7"/></g>
+          <text x="1290" y="506" fill="rgba(207,226,255,.65)" font-family="JetBrains Mono, monospace" font-size="13" letter-spacing="3">TO FINISHING &#8594;</text>
         </g>
 
         <!-- hopper -->
@@ -303,7 +330,7 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
         <g id="moving">
           <rect x="902" y="150" width="70" height="280" fill="url(#gMold)" stroke="#4a6188"/>
           <rect x="972" y="120" width="16" height="340" fill="#22314e" stroke="#3c5379"/>
-          <rect x="988" y="270" width="160" height="40" fill="#1a2640" stroke="#3c5379"/>
+          <rect x="988" y="270" width="80" height="40" fill="#8fa3c6" stroke="#3c5379"/>
           <g id="pins" fill="#9fb3d6"><rect x="902" y="225" width="0" height="8"/><rect x="902" y="345" width="0" height="8"/></g>
         </g>
         <!-- cavity outline + fill -->
@@ -311,12 +338,44 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
         <g clip-path="url(#cavClip)"><use href="#partShape" id="partFill" fill="#ff8a2a"/></g>
         <!-- ejected part -->
         <g id="ejected" opacity="0">
-          <use href="#partShape" fill="#5aa2ff" stroke="#cfe2ff" stroke-width="1.5"/>
+          <use id="ejProfile" href="#partShape" fill="#5aa2ff" stroke="#cfe2ff" stroke-width="1.5"/>
+          <!-- the U profile is the cross-section of this phone back cover -->
+          <g id="ejCover" opacity="0">
+            <linearGradient id="gCover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cc0ff"/><stop offset=".45" stop-color="#3d82ff"/><stop offset="1" stop-color="#173f9e"/></linearGradient>
+            <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <clipPath id="coverClip"><rect x="822" y="192" width="104" height="196" rx="22"/></clipPath>
+            <rect x="830" y="200" width="104" height="196" rx="22" fill="#0f2a6b"/>
+            <rect x="822" y="192" width="104" height="196" rx="22" fill="url(#gCover)" stroke="#cfe2ff" stroke-width="1.5"/>
+            <rect x="827" y="197" width="94" height="186" rx="18" fill="none" stroke="rgba(255,255,255,.25)"/>
+            <rect x="834" y="204" width="38" height="50" rx="10" fill="#0b1a3d" stroke="rgba(255,255,255,.35)"/>
+            <circle cx="853" cy="218" r="8" fill="#1d2f57" stroke="#8cc0ff" stroke-width="2"/>
+            <circle cx="853" cy="240" r="8" fill="#1d2f57" stroke="#8cc0ff" stroke-width="2"/>
+            <circle cx="866" cy="229" r="2.5" fill="#ffe7a8"/>
+            <rect x="926" y="240" width="4" height="26" rx="2" fill="#173f9e"/><rect x="926" y="274" width="4" height="16" rx="2" fill="#173f9e"/>
+            <circle cx="874" cy="320" r="11" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+            <g clip-path="url(#coverClip)"><rect id="coverSheen" x="780" y="180" width="40" height="230" fill="url(#gSheen)" transform="skewX(-20)"/></g>
+          </g>
         </g>
-        <text id="doneTag" x="1010" y="96" fill="#cfe2ff" font-family="JetBrains Mono, monospace" font-size="15" letter-spacing="3" opacity="0">FINISHED PART ✓</text>
+        <text id="doneTag" x="1218" y="250" fill="#cfe2ff" font-family="JetBrains Mono, monospace" font-size="15" letter-spacing="3" opacity="0">FINISHED PART ✓</text>
+        <text id="doneSub" x="1218" y="272" fill="#8a99b2" font-family="Inter, sans-serif" font-size="14" opacity="0">Phone back cover</text>
 
         <!-- tie bars -->
         <g stroke="#56709c" stroke-width="5" opacity=".7"><path d="M846 138 H1160"/><path d="M846 442 H1160"/></g>
+        <!-- clamp cylinder (in front of the ram so it retracts into it) -->
+        <rect x="1100" y="250" width="66" height="80" rx="6" fill="url(#gSteel)" stroke="#4a6188"/>
+        <rect x="1166" y="262" width="26" height="56" rx="4" fill="#18253d" stroke="#3c5379"/>
+        <!-- take-out robot on a gantry -->
+        <rect x="832" y="24" width="14" height="96" fill="#22314e" stroke="#3c5379"/>
+        <rect x="832" y="18" width="560" height="16" rx="4" fill="url(#gSteel)" stroke="#4a6188"/>
+        <path d="M846 26 H1384" stroke="#ffc25a" stroke-width="2" stroke-dasharray="14 10" opacity=".55"/>
+        <g id="robot">
+          <rect id="robotArm" x="-7" y="40" width="14" height="30" fill="#8fa3c6" stroke="#3c5379"/>
+          <rect x="-28" y="8" width="56" height="34" rx="6" fill="#ffb02e" stroke="#ffe0a3"/>
+          <circle cx="0" cy="25" r="7" fill="#3b2c06"/>
+          <rect id="wrist" x="-22" y="66" width="44" height="10" rx="3" fill="#cfd8ea"/>
+          <rect id="jawL" x="-24" y="72" width="7" height="22" rx="2" fill="#cfd8ea"/>
+          <rect id="jawR" x="17" y="72" width="7" height="22" rx="2" fill="#cfd8ea"/>
+        </g>
       </svg>
       <div class="hud" aria-live="off">
         <div><small>Barrel temp</small><b id="hudT">25 °C</b></div>
@@ -596,8 +655,8 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
   var steps=document.querySelectorAll('#steps li'),heaters=document.querySelectorAll('#heaters rect');
   function mixColor(a,b,t){var pa=a.match(/\w\w/g).map(function(h){return parseInt(h,16)}),pb=b.match(/\w\w/g).map(function(h){return parseInt(h,16)});return 'rgb('+pa.map(function(v,i){return Math.round(lerp(v,pb[i],t))}).join(',')+')'}
   function machine(p){
-    var feed=seg(p,0,.18),melt=seg(p,.14,.42),inj=seg(p,.42,.62),cool=seg(p,.62,.78),ej=seg(p,.78,.98);
-    var phase=p<.16?0:p<.42?1:p<.62?2:p<.78?3:4;
+    var feed=seg(p,0,.14),melt=seg(p,.11,.34),inj=seg(p,.34,.5),cool=seg(p,.5,.62),ej=seg(p,.62,.74),pick=seg(p,.74,.93),conv=seg(p,.93,1);
+    var phase=p<.12?0:p<.34?1:p<.5?2:p<.62?3:p<.74?4:5;
     steps.forEach(function(s,i){s.classList.toggle('on',i===phase)});
     /* falling pellets */
     fallers.forEach(function(f,i){var t=(feed*3+i/8)%1;f.setAttribute('cy',200+t*70);f.setAttribute('opacity',feed>0&&feed<1&&melt<.95?1:0)});
@@ -622,16 +681,42 @@ footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-t
     $('moving').setAttribute('transform','translate('+open+',0)');
     var push=ease(seg(ej,.45,.7));
     var pins=$('pins').children;for(var k=0;k<pins.length;k++)pins[k].setAttribute('width',push*30),pins[k].setAttribute('x',902-push*30+0);
-    /* part: moves with moving half, then pops out */
-    var pop=ease(seg(ej,.55,1));
+    /* part leaves the cavity, robot picks it, places it on the conveyor */
     var vis=ej>0;
     $('cavity').setAttribute('opacity',1);
     $('partFill').parentNode.setAttribute('opacity',vis?0:1);
     var ejd=$('ejected');ejd.setAttribute('opacity',vis?1:0);
-    var ex=pop*40+(vis?60:0)*seg(ej,0,.45), ey=-pop*150;
-    ejd.setAttribute('transform','translate('+(ex)+','+ey+') rotate('+(pop*-12)+' 874 290)');
-    ejd.style.filter=pop>.2?'drop-shadow(0 0 '+(pop*24)+'px rgba(90,162,255,.9))':'none';
-    $('doneTag').setAttribute('opacity',seg(ej,.85,1));
+    var S=.55,HX=1060,HY=40,TY=98,PX=934,CX=1330,BELT=420;
+    var morph=seg(pick,.3,.5),half=lerp(90,98*S,morph);
+    var px=874+60*ease(seg(ej,0,.45)),py=290,cx=HX,gy=HY,grip=0;
+    var reach=ease(seg(pick,0,.2));cx=lerp(HX,PX,reach);gy=lerp(HY,200,reach);
+    grip=seg(pick,.2,.27)*(1-seg(pick,.88,.93));
+    if(pick>=.27){
+      var up=ease(seg(pick,.27,.5)),tr=ease(seg(pick,.5,.72)),dn=ease(seg(pick,.72,.88));
+      cx=lerp(PX,CX,tr);gy=lerp(lerp(200,TY,up),BELT-2*half,dn);
+      px=cx;py=gy+half;
+    }
+    if(pick>=.88){
+      px=CX+ease(conv)*240;py=BELT-half;
+      gy=lerp(BELT-2*half,HY,ease(seg(pick,.9,1)));cx=lerp(CX,HX,ease(conv));
+    }
+    if(pick<=0&&ej<1){cx=HX;gy=HY}
+    $('robot').setAttribute('transform','translate('+cx+',0)');
+    $('robotArm').setAttribute('height',Math.max(gy-40,0));
+    $('wrist').setAttribute('y',gy-10);
+    var jaw=lerp(40,34,grip);
+    $('jawL').setAttribute('y',gy-4);$('jawR').setAttribute('y',gy-4);
+    $('jawL').setAttribute('x',-jaw+5);$('jawR').setAttribute('x',jaw-12);
+    ejd.setAttribute('transform','translate('+(px-874)+','+(py-290)+')');
+    ejd.style.filter=morph>.2?'drop-shadow(0 0 '+(morph*18)+'px rgba(90,162,255,.85))':'none';
+    $('ejProfile').setAttribute('opacity',1-morph);
+    var cov=$('ejCover');cov.setAttribute('opacity',morph);
+    cov.setAttribute('transform','translate(874 290) scale('+S+') translate(-874 -290)');
+    $('coverSheen').setAttribute('x',760+seg(pick,.5,.9)*200);
+    var tag=seg(pick,.85,.95);
+    $('doneTag').setAttribute('opacity',tag);$('doneSub').setAttribute('opacity',tag);
+    $('beltDash').setAttribute('stroke-dashoffset',-conv*240-p*120);
+    $('rollers').setAttribute('stroke-dashoffset',-conv*60);
     /* HUD */
     var T=Math.round(lerp(25,230,ease(melt))-cool*40);
     var Pr=Math.round(inj<1?ease(inj)*1200:lerp(1200,450,cool)*(1-seg(ej,0,.2)));
