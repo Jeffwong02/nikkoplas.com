@@ -1002,15 +1002,19 @@
 }
 /* 7 STACK */
 #story #finish{padding:16vh clamp(16px,5vw,80px) 10vh}
-#story .finish-head{max-width:900px;margin:0 auto 8vh;text-align:center}
+#story .finish-head{max-width:900px;margin:0 auto 6vh;text-align:center}
 #story .finish-head h2{font-size:clamp(46px,7vw,110px);margin-top:14px}
 #story .finish-head p{color:var(--muted);margin-top:16px;line-height:1.6}
-#story .cards{max-width:1100px;margin:0 auto}
-#story .card{position:sticky;height:min(60vh,480px);margin-bottom:4vh;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;border:1px solid rgba(255,255,255,.08);transform-origin:50% 0;will-change:transform;text-decoration:none;box-shadow:0 -20px 60px rgba(0,0,0,.45)}
-#story .card .txt{padding:clamp(26px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between}
+#story .cards{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#story .card{position:relative;border-radius:22px;overflow:hidden;display:grid;grid-template-rows:200px 1fr;border:1px solid rgba(255,255,255,.08);text-decoration:none;box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .3s,box-shadow .3s}
+#story .card:hover{transform:translateY(-4px);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+#story .card .art{order:-1}
+#story .card.wide{grid-column:span 2;grid-template-rows:none;grid-template-columns:1.1fr 1fr}
+#story .card.wide .art{order:0}
+#story .card .txt{padding:clamp(20px,2.4vw,34px);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
 #story .card .n{font-family:var(--mono);font-size:13px;letter-spacing:.2em;opacity:.7}
-#story .card h3{font-family:var(--head);font-size:clamp(38px,5vw,76px);text-transform:uppercase;line-height:.92}
-#story .card p{margin-top:16px;font-size:clamp(14px,1.3vw,17px);line-height:1.55;opacity:.85;max-width:440px}
+#story .card h3{font-family:var(--head);font-size:clamp(28px,2.8vw,44px);text-transform:uppercase;line-height:.95;margin-top:10px}
+#story .card p{margin-top:12px;font-size:15px;line-height:1.55;opacity:.85;max-width:440px}
 #story .card .go{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
 #story .card .art{position:relative;overflow:hidden}
 #story .card .art img{width:100%;height:100%;object-fit:cover}
@@ -1028,9 +1032,8 @@
 #story .c5{background:linear-gradient(135deg,#3b2c06,#b8862a)}
 #story .c6{background:linear-gradient(135deg,#1c1238,#5b3fc4)}
 #story .c7{background:linear-gradient(135deg,#2a0b14,#b3243f)}
-@media (max-width:760px){#story .card{grid-template-columns:1fr;grid-template-rows:1fr 34%}
-#story .card p{margin-top:10px}
-}
+@media (max-width:1000px){#story .cards{grid-template-columns:repeat(2,1fr)}#story .card.c7{grid-column:auto;grid-template-columns:none;grid-template-rows:200px 1fr}#story .card.c7 .art{order:-1}}
+@media (max-width:640px){#story .cards{grid-template-columns:1fr;gap:12px}#story .card,#story .card.wide,#story .card.c7{grid-column:auto;grid-template-rows:none;grid-template-columns:1fr 38%}#story .card .art,#story .card.c7 .art{order:0}#story .card .txt{padding:18px;gap:10px}#story .card h3{font-size:26px}#story .card p{font-size:14px;margin-top:8px}#story .soon{margin:6px 0 0;display:table}}
 /* 8 PARALLAX GALLERY */
 #story #gallery{position:relative;height:160vh}
 #story #gallery .pin{display:grid;place-items:center}
@@ -1127,7 +1130,7 @@
     <canvas id="pellets" aria-hidden="true"></canvas>
     <div class="hero-copy">
       <p class="display" role="presentation"><span>Your plastic parts,</span><span>moulded to precision.</span></p>
-      <p>38+ years of contract plastic injection moulding and finishing in Johor Bahru. We make custom parts according to your drawing. Scroll to see how a part is made, or <a href="#quote" style="pointer-events:auto;color:#cfe2ff">skip to a quote</a>.</p>
+      <p>38+ years of contract plastic injection moulding and finishing in Johor Bahru. We make custom parts according to your drawing. Scroll to see our machines and finishes, or <a href="#quote" style="pointer-events:auto;color:#cfe2ff">skip to a quote</a>.</p>
     </div>
     <div class="hero-after"><p>Industri Nikkoplas &middot; Johor Bahru &middot; Since 1988</p></div>
     <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
@@ -1196,7 +1199,7 @@
     <p>All secondary processes run inside our Johor Bahru facility.</p>
   </div>
   <div class="cards" id="cards">
-    <a class="card c1" href="/services/auto-spray-rotary/"><div class="txt"><div><span class="n">01 / 07</span><h3>Auto Spray<br>(Rotary)</h3><p>A fully automated rotary spray line for gloss, matte and texture coatings, colour-matched to Pantone or OEM colour chips.</p></div><span class="go">Explore &rarr;</span></div><div class="art demo"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="200" cy="300" rx="160" ry="56" fill="rgba(0,0,0,.3)"/>
+    <a class="card wide c1" href="/services/auto-spray-rotary/"><div class="txt"><div><span class="n">01 / 07</span><h3>Auto Spray<br>(Rotary)</h3><p>A fully automated rotary spray line for gloss, matte and texture coatings, colour-matched to Pantone or OEM colour chips.</p></div><span class="go">Explore &rarr;</span></div><div class="art demo"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="200" cy="300" rx="160" ry="56" fill="rgba(0,0,0,.3)"/>
 <ellipse cx="200" cy="290" rx="150" ry="50" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="8 10"><animate attributeName="stroke-dashoffset" values="0;-180" dur="3s" repeatCount="indefinite"/></ellipse>
 <g><g><polygon points="-34,-26 0,-9.0 0,13.100000000000001 -34,-3.8999999999999986" fill="#9fb6dc"/><polygon points="0,-9.0 34,-26 34,-3.8999999999999986 0,13.100000000000001" fill="#c6d6f2"/><polygon points="0,-43.0 34,-26 0,-9.0 -34,-26" fill="#e8f0ff" /></g><animateMotion dur="7.5s" begin="-0.0s" repeatCount="indefinite" path="M340 290 A140 46 0 1 1 60 290 A140 46 0 1 1 340 290"/></g><g><g><polygon points="-34,-26 0,-9.0 0,13.100000000000001 -34,-3.8999999999999986" fill="#9fb6dc"/><polygon points="0,-9.0 34,-26 34,-3.8999999999999986 0,13.100000000000001" fill="#c6d6f2"/><polygon points="0,-43.0 34,-26 0,-9.0 -34,-26" fill="#e8f0ff" /></g><animateMotion dur="7.5s" begin="-2.5s" repeatCount="indefinite" path="M340 290 A140 46 0 1 1 60 290 A140 46 0 1 1 340 290"/></g><g><g><polygon points="-34,-26 0,-9.0 0,13.100000000000001 -34,-3.8999999999999986" fill="#9fb6dc"/><polygon points="0,-9.0 34,-26 34,-3.8999999999999986 0,13.100000000000001" fill="#c6d6f2"/><polygon points="0,-43.0 34,-26 0,-9.0 -34,-26" fill="#e8f0ff" /></g><animateMotion dur="7.5s" begin="-5.0s" repeatCount="indefinite" path="M340 290 A140 46 0 1 1 60 290 A140 46 0 1 1 340 290"/></g>
 <rect x="186" y="40" width="28" height="70" rx="6" fill="#0a1a3a" stroke="rgba(255,255,255,.4)"/><path d="M190 110 h20 l-4 16 h-12z" fill="#cfe2ff"/>
@@ -1241,7 +1244,7 @@
 <g><rect x="170" y="-60" width="60" height="120" fill="#2a2150" stroke="rgba(255,255,255,.4)"/><path d="M160 60 h80 l-14 120 h-52z" fill="#a8a0c8" stroke="#fff" stroke-opacity=".5"/>
 <animateTransform attributeName="transform" type="translate" values="0 -40;0 18;0 18;0 -40;0 -40" keyTimes="0;.3;.65;.8;1" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines=".6 0 .4 1;0 0 1 1;.6 0 .4 1;0 0 1 1"/>
 <animateTransform attributeName="transform" type="translate" values="0 0;1.5 0;-1.5 0;0 0" dur="0.06s" repeatCount="indefinite" additive="sum"/></g></svg><span class="demo-tag">Animated demo</span></div></a>
-    <a class="card c7" href="/secondary-processes/"><div class="txt"><div><span class="n">07 / 07</span><span class="soon">Coming soon</span><h3>Laser<br>Engraving</h3><p>Permanent, high-resolution markings, including serial numbers, QR codes and fine-detail graphics.</p></div><span class="go">All processes &rarr;</span></div><div class="art demo"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="110,130 290,130 330,330 70,330" fill="rgba(0,0,0,.25)"/>
+    <a class="card wide c7" href="/secondary-processes/"><div class="txt"><div><span class="n">07 / 07</span><span class="soon">Coming soon</span><h3>Laser<br>Engraving</h3><p>Permanent, high-resolution markings, including serial numbers, QR codes and fine-detail graphics.</p></div><span class="go">All processes &rarr;</span></div><div class="art demo"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon points="110,130 290,130 330,330 70,330" fill="rgba(0,0,0,.25)"/>
 <rect x="115" y="135" width="170" height="170" rx="10" fill="#f3e3e7"/>
 <rect x="130" y="150" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.000;0.010;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="150" y="150" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.023;0.033;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="170" y="150" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.046;0.056;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="210" y="150" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.069;0.079;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="230" y="150" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.091;0.101;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="250" y="150" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.114;0.124;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="130" y="170" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.137;0.147;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="170" y="170" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.160;0.170;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="190" y="170" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.183;0.193;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="210" y="170" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.206;0.216;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="250" y="170" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.229;0.239;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="130" y="190" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.251;0.261;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="150" y="190" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.274;0.284;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="170" y="190" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.297;0.307;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="210" y="190" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.320;0.330;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="230" y="190" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.343;0.353;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="250" y="190" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.366;0.376;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="150" y="210" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.389;0.399;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="190" y="210" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.411;0.421;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="230" y="210" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.434;0.444;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="130" y="230" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.457;0.467;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="150" y="230" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.480;0.490;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="170" y="230" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.503;0.513;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="210" y="230" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.526;0.536;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="250" y="230" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.549;0.559;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="130" y="250" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.571;0.581;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="170" y="250" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.594;0.604;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="190" y="250" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.617;0.627;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="230" y="250" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.640;0.650;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="250" y="250" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.663;0.673;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="130" y="270" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.686;0.696;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="150" y="270" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.709;0.719;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="170" y="270" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.731;0.741;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="210" y="270" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.754;0.764;.95;1" dur="5s" repeatCount="indefinite"/></rect><rect x="230" y="270" width="18" height="18" fill="#2a0b14" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.777;0.787;.95;1" dur="5s" repeatCount="indefinite"/></rect>
 <g><g transform="translate(-139 -159)"><line x1="139" y1="40" x2="139" y2="159" stroke="#ff3355" stroke-width="3" filter="drop-shadow(0 0 6px #ff3355)"/><circle cx="139" cy="159" r="6" fill="#fff" filter="drop-shadow(0 0 8px #ff3355)"/><rect x="119" y="10" width="40" height="34" rx="5" fill="#1a0a10" stroke="rgba(255,255,255,.5)"/></g>
@@ -1744,10 +1747,10 @@
 
   /* ---------- MANIFESTO ---------- */
   var wordsEl=document.getElementById('words');
-  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|(\S+)/g,function(m,hl,w){
-    if(hl)return hl.split(' ').map(function(x){return '<span class="hl">'+x+'</span>'}).join(' ');
-    return '<span>'+w+'</span>';
-  });
+  var CJK='\u3000-\u30ff\u3400-\u9fff\uff00-\uffef';
+  var tokRe=new RegExp('['+CJK+']|[^\\s'+CJK+']+','g');
+  function tok(t,c){return t.replace(tokRe,function(w){return '<span'+c+'>'+w+'</span>'})}
+  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|[^\[]+/g,function(m,hl){return hl?tok(hl,' class="hl"'):tok(m,'')});
   var wordSpans=wordsEl.querySelectorAll('span');
 
   var $=function(id){return document.getElementById(id)};
@@ -1766,20 +1769,6 @@
       for(var i=0;i<n;i++)u.children[i].classList.toggle('lit',i<Math.round(t*n));
     });
     figImgs.forEach(function(im){var r=im.parentNode.getBoundingClientRect();var c=(r.left+r.width/2-innerWidth/2)/innerWidth;im.style.transform='translateX('+(-8-c*8)+'%)'});
-  }
-
-  /* ---------- STACK CARDS ---------- */
-  var cards=[].slice.call(document.querySelectorAll('.card'));
-  cards.forEach(function(c,i){c.style.top=(12+i*1.6)+'vh'});
-  function stack(){
-    cards.forEach(function(c,i){
-      var next=cards[i+1];if(!next){c.style.transform='';return}
-      var r=next.getBoundingClientRect(),top=parseFloat(c.style.top)/100*vh;
-      var t=clamp(1-(r.top-top)/(vh*0.7),0,1);
-      var behind=cards.length-1-i;
-      c.style.transform='scale('+(1-t*0.04*Math.min(behind,3))+')';
-      c.style.filter='brightness('+(1-t*.35)+')';
-    });
   }
 
   /* ---------- GALLERY ---------- */
@@ -1809,7 +1798,7 @@
     var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
     for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
     fleet(prog(scenes.fleet));
-    if(!RM){stack();gallery(prog(scenes.gallery))}
+    if(!RM)gallery(prog(scenes.gallery))
     requestAnimationFrame(frame);
   }
   function resize(){vh=innerHeight;initParticles()}
