@@ -941,7 +941,7 @@
 #story .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue-hi)}
 #story .display{font-family:var(--head);font-weight:700;text-transform:uppercase;line-height:.9;letter-spacing:-.005em}
 /* 1 HERO */
-#story #hero{height:260vh}
+#story #hero{height:170vh}
 #story #hero canvas{position:absolute;inset:0;width:100%;height:100%}
 #story .hero-glow{position:absolute;inset:-20%;background:radial-gradient(40% 35% at 50% 55%,rgba(31,107,255,.22),transparent 70%),radial-gradient(30% 25% at 70% 30%,rgba(255,122,26,.08),transparent 70%);pointer-events:none}
 #story .hero-copy{position:absolute;left:0;right:0;bottom:12vh;text-align:center;padding:0 20px;pointer-events:none}
@@ -954,51 +954,12 @@
 #story .scroll-cue i{width:1px;height:44px;background:linear-gradient(var(--blue-hi),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 /* 2 MANIFESTO */
-#story #manifesto{height:220vh}
+#story #manifesto{height:150vh}
 #story #manifesto .pin{display:grid;place-items:center;padding:0 clamp(20px,8vw,140px)}
 #story .words{font-size:clamp(20px,2.6vw,38px);font-weight:500;line-height:1.45;letter-spacing:-.01em;max-width:880px}
 #story .words span{color:rgba(232,238,248,.22);transition:color .25s}
 #story .words span.on{color:var(--text)}
 #story .words span.hl.on{color:var(--blue-hi)}
-/* 3 MACHINE */
-#story #machine{height:auto}
-#story #machine .pin{position:relative}
-#story .mplay{display:inline-flex;align-items:center;gap:8px;margin-left:auto;align-self:flex-end;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(16,29,51,.7);color:var(--text);font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
-#story .mplay:hover{background:rgba(31,107,255,.25)}
-#story .mplay:focus-visible{outline:2px solid var(--blue-hi);outline-offset:3px}
-#story #machine .pin{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(16px,3vw,48px);align-items:center;padding:80px clamp(18px,4vw,56px) 40px}
-#story .steps{list-style:none;display:flex;flex-direction:column;gap:6px}
-#story .steps li{padding:14px 16px;border-left:2px solid var(--line);opacity:.35;transition:opacity .35s,border-color .35s,background .35s}
-#story .steps li.on{opacity:1;border-color:var(--blue-hi);background:linear-gradient(90deg,rgba(31,107,255,.12),transparent)}
-#story .steps b{display:block;font-family:var(--head);font-size:24px;letter-spacing:.04em;text-transform:uppercase}
-#story .steps small{font-family:var(--mono);font-size:11px;color:var(--blue-hi);letter-spacing:.2em}
-#story .steps p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
-#story .stage{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center}
-#story .stage svg{width:100%;height:auto;max-height:72vh;overflow:visible}
-#story .hud{display:flex;gap:clamp(12px,3vw,40px);flex-wrap:wrap;margin-top:8px;font-family:var(--mono)}
-#story .hud div{min-width:120px}
-#story .hud small{display:block;font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
-#story .hud b{font-size:clamp(20px,2.4vw,32px);font-weight:700}
-#story .hud .note{font-size:10px;color:var(--muted);align-self:flex-end;letter-spacing:.08em}
-#story .machine-title{position:absolute;top:0;left:0}
-@media (max-width:860px){#story #machine .pin{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding-top:70px;gap:6px}
-#story .steps{flex-direction:row;overflow:hidden;gap:4px}
-#story .steps li{flex:1;padding:8px 6px;border-left:0;border-top:2px solid var(--line)}
-#story .steps li p{display:none}
-#story .steps b{font-size:15px}
-#story .hud div{min-width:90px}
-
-}
-/* 4 REVEAL */
-#story #reveal{height:260vh}
-#story .reveal-img{position:absolute;inset:0;clip-path:inset(30% 32% round 28px);will-change:clip-path}
-#story .reveal-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.35);will-change:transform}
-#story .reveal-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,15,.15),rgba(5,9,15,.75))}
-#story .reveal-copy{position:absolute;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:12vh;opacity:0}
-#story .reveal-copy h2{font-size:clamp(46px,8vw,130px)}
-#story .reveal-copy p{max-width:560px;margin-top:16px;color:#c7d3e6;font-size:clamp(15px,1.4vw,19px);line-height:1.55}
-#story .reveal-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
-#story .reveal-label .display{font-size:clamp(28px,4vw,56px)}
 /* 5 STATS */
 #story #stats{padding:18vh clamp(20px,6vw,90px);display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
 #story #stats > div{background:var(--bg);padding:40px 24px 34px}
@@ -1009,7 +970,7 @@
 @media (max-width:860px){#story #stats{grid-template-columns:1fr 1fr}
 }
 /* 6 FLEET (horizontal) */
-#story #story-fleet{height:420vh}
+#story #story-fleet{height:300vh}
 #story .track{position:absolute;top:0;left:0;height:100%;display:flex;will-change:transform}
 #story .panel{flex:0 0 auto;width:min(86vw,1100px);height:100%;padding:12vh clamp(20px,4vw,60px) 8vh;display:flex;flex-direction:column;justify-content:center;position:relative}
 #story .panel.intro{width:min(70vw,780px)}
@@ -1045,7 +1006,7 @@
 #story .finish-head h2{font-size:clamp(46px,7vw,110px);margin-top:14px}
 #story .finish-head p{color:var(--muted);margin-top:16px;line-height:1.6}
 #story .cards{max-width:1100px;margin:0 auto}
-#story .card{position:sticky;height:min(70vh,560px);margin-bottom:8vh;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;border:1px solid rgba(255,255,255,.08);transform-origin:50% 0;will-change:transform;text-decoration:none;box-shadow:0 -20px 60px rgba(0,0,0,.45)}
+#story .card{position:sticky;height:min(60vh,480px);margin-bottom:4vh;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;border:1px solid rgba(255,255,255,.08);transform-origin:50% 0;will-change:transform;text-decoration:none;box-shadow:0 -20px 60px rgba(0,0,0,.45)}
 #story .card .txt{padding:clamp(26px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between}
 #story .card .n{font-family:var(--mono);font-size:13px;letter-spacing:.2em;opacity:.7}
 #story .card h3{font-family:var(--head);font-size:clamp(38px,5vw,76px);text-transform:uppercase;line-height:.92}
@@ -1071,7 +1032,7 @@
 #story .card p{margin-top:10px}
 }
 /* 8 PARALLAX GALLERY */
-#story #gallery{position:relative;height:220vh}
+#story #gallery{position:relative;height:160vh}
 #story #gallery .pin{display:grid;place-items:center}
 #story .cols{position:absolute;inset:-30vh 4vw;display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
 #story .col{display:flex;flex-direction:column;gap:2vw;will-change:transform}
@@ -1101,7 +1062,6 @@
 #story .btn.ghost:hover{background:rgba(255,255,255,.08)}
 #story .contact{position:relative;margin-top:48px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:2;letter-spacing:.06em}
 #story footer{padding:28px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
-@media (max-width:860px){#story .steps li{min-width:0;padding:8px 3px}
 #story .steps b{font-size:12px;letter-spacing:.01em;line-height:1.15}
 #story .steps small{font-size:9px;letter-spacing:.1em}
 }
@@ -1116,17 +1076,13 @@
 #story{position:relative;overflow-x:clip}
 #story section{padding:0 !important;margin:0;border:0}
 #story #stats{padding:18vh clamp(20px,6vw,90px) !important}
-#story #finish{padding:16vh clamp(16px,5vw,80px) 10vh !important}
+#story #finish{padding:10vh clamp(16px,5vw,80px) 6vh !important}
 #story h1,#story h2,#story h3{font-weight:700 !important;margin:0}
 #story p{margin:0}
 #story .progress{z-index:1001}
 #story .hero-copy .display{font-size:clamp(44px,9vw,150px)}
 #story{line-height:1.5}
 #story ol,#story ul{margin:0;padding:0}
-#story .steps li{padding:10px 16px}
-#story .steps p{margin-top:2px}
-#story #machine .pin{padding-top:96px}
-@media (max-width:860px){#story .steps li{min-width:0;padding:8px 3px}#story .steps b{font-size:12px;letter-spacing:.01em;line-height:1.15}#story .steps small{font-size:9px;letter-spacing:.1em}#story #machine .pin{padding-top:72px}}
 @media (max-width:640px){#story .hero-copy{bottom:20vh}}
 </style>
 </head>
@@ -1182,167 +1138,6 @@
 <section id="manifesto" class="scene" data-scene="manifesto" aria-label="About Nikkoplas">
   <div class="pin">
     <p class="words" id="words">Since 1988 we have turned [raw resin] into parts people trust: housings, enclosures, connectors and covers for [electronics], [telecom] and [engineering] brands. One factory in Tampoi does the moulding, the finishing and the assembly, under [ISO 9001] and [ISO 14001].</p>
-  </div>
-</section>
-
-<!-- 3 MACHINE: scroll-driven injection moulding cycle -->
-<section id="machine" class="scene" data-scene="machine" aria-label="The injection moulding cycle">
-  <div class="pin">
-    <ol class="steps" id="steps">
-      <li><small>01</small><b>Feed</b><p>Dried resin pellets drop from the hopper into the barrel.</p></li>
-      <li><small>02</small><b>Melt</b><p>The rotating screw and heater bands melt the resin to a uniform shot.</p></li>
-      <li><small>03</small><b>Inject</b><p>The screw drives forward and fills the mould cavity under high pressure.</p></li>
-      <li><small>04</small><b>Cool</b><p>The part solidifies in the closed mould and holds its shape.</p></li>
-      <li><small>05</small><b>Eject</b><p>The mould opens and ejector pins push the finished part free.</p></li>
-      <li><small>06</small><b>Pick &amp; place</b><p>A robot arm lifts the part out and sets it on the conveyor to finishing.</p></li>
-    </ol>
-    <div class="stage">
-      <svg viewBox="0 0 1500 560" id="rig" role="img" aria-label="Diagram of an injection moulding machine moving through its cycle, with a robot arm placing the finished part on a conveyor">
-        <defs>
-          <linearGradient id="gMelt" x1="0" x2="1"><stop offset="0" stop-color="#ff5a0a"/><stop offset="1" stop-color="#ffc25a"/></linearGradient>
-          <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a57"/><stop offset=".5" stop-color="#18253d"/><stop offset="1" stop-color="#0d1628"/></linearGradient>
-          <linearGradient id="gMold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4c6b"/><stop offset="1" stop-color="#1a2640"/></linearGradient>
-          <pattern id="flights" width="36" height="40" patternUnits="userSpaceOnUse">
-            <path d="M0 40 L18 0 L26 0 L8 40Z" fill="#7f93b8"/>
-          </pattern>
-          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <clipPath id="barrelClip"><rect x="130" y="262" width="640" height="56" rx="6"/></clipPath>
-          <clipPath id="cavClip"><rect id="cavFill" x="846" y="190" width="0" height="200"/></clipPath>
-          <path id="partShape" d="M846 200 h56 v20 h-36 v140 h36 v20 h-56 z"/>
-        </defs>
-
-        <!-- floor grid -->
-        <g stroke="rgba(140,170,220,.08)">
-          <path d="M0 480 H1500"/><path d="M0 520 H1500"/>
-        </g>
-
-        <!-- machine body: bed, guard, clamp cylinder, controls -->
-        <g id="machineBody">
-          <linearGradient id="gBed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22324f"/><stop offset="1" stop-color="#0e1729"/></linearGradient>
-          <rect x="810" y="96" width="390" height="268" rx="10" fill="rgba(90,162,255,.05)" stroke="rgba(140,180,240,.28)"/>
-          <path d="M810 120 H1200" stroke="rgba(140,180,240,.15)"/>
-          <rect x="30" y="348" width="1170" height="112" rx="10" fill="url(#gBed)" stroke="#3c5379"/>
-          <path d="M30 372 H1200" stroke="rgba(140,180,240,.18)"/>
-          <g stroke="rgba(140,180,240,.14)"><path d="M300 372 V460"/><path d="M640 372 V460"/><path d="M810 372 V460"/></g>
-          <g fill="rgba(140,180,240,.18)"><rect x="70" y="392" width="180" height="4" rx="2"/><rect x="70" y="404" width="180" height="4" rx="2"/><rect x="70" y="416" width="180" height="4" rx="2"/><rect x="70" y="428" width="180" height="4" rx="2"/></g>
-          <rect x="130" y="330" width="640" height="18" fill="#18243d" stroke="#3c5379"/>
-          <rect x="340" y="384" width="150" height="62" rx="6" fill="#071022" stroke="#4a6188"/>
-          <path d="M352 430 L372 412 L392 420 L412 398 L432 406 L452 394 L476 400" stroke="#5aa2ff" stroke-width="2" fill="none"/>
-          <rect x="352" y="394" width="36" height="5" rx="2" fill="#ffc25a" opacity=".8"/>
-          <circle cx="520" cy="414" r="12" fill="#c2243f" stroke="#ffd34d" stroke-width="3"/>
-          <text x="560" y="420" fill="rgba(207,226,255,.7)" font-family="JetBrains Mono, monospace" font-size="13" letter-spacing="4">NIKKOPLAS</text>
-          <g fill="#0a1220" stroke="#3c5379"><rect x="60" y="460" width="60" height="16" rx="3"/><rect x="560" y="460" width="60" height="16" rx="3"/><rect x="1110" y="460" width="60" height="16" rx="3"/></g>
-          <rect x="1150" y="120" width="16" height="228" fill="#22314e" stroke="#3c5379"/>
-          <!-- conveyor to finishing -->
-          <g fill="#0a1220" stroke="#3c5379"><rect x="1250" y="438" width="14" height="40"/><rect x="1440" y="438" width="14" height="40"/></g>
-          <rect x="1215" y="420" width="300" height="18" rx="9" fill="#18253d" stroke="#4a6188"/>
-          <path id="beltDash" d="M1224 420 H1510" stroke="#5aa2ff" stroke-width="2" stroke-dasharray="10 12" opacity=".7"/>
-          <g id="rollers" fill="#22314e" stroke="#8fa3c6" stroke-dasharray="4 4"><circle cx="1226" cy="429" r="7"/><circle cx="1290" cy="429" r="7"/><circle cx="1354" cy="429" r="7"/><circle cx="1418" cy="429" r="7"/><circle cx="1482" cy="429" r="7"/></g>
-          <text x="1290" y="506" fill="rgba(207,226,255,.65)" font-family="JetBrains Mono, monospace" font-size="13" letter-spacing="3">TO FINISHING &#8594;</text>
-        </g>
-
-        <!-- hopper -->
-        <path d="M150 70 H290 L245 200 H195 Z" fill="url(#gSteel)" stroke="#3c5379"/>
-        <rect x="205" y="200" width="30" height="62" fill="#18253d" stroke="#3c5379"/>
-        <clipPath id="hopClip"><path d="M150 70 H290 L245 200 H195 Z"/></clipPath>
-        <g clip-path="url(#hopClip)"><g id="hopperPellets"></g></g>
-        <g id="fallingPellets"></g>
-
-        <!-- barrel -->
-        <rect x="120" y="250" width="660" height="80" rx="10" fill="url(#gSteel)" stroke="#3c5379"/>
-        <g clip-path="url(#barrelClip)">
-          <rect x="130" y="262" width="640" height="56" fill="#0b1322"/>
-          <rect id="melt" x="770" y="262" width="0" height="56" fill="url(#gMelt)" filter="url(#glow)"/>
-          <g id="screw"><rect x="60" y="270" width="660" height="40" fill="url(#flights)"/><rect x="60" y="286" width="660" height="8" fill="#5c6f93"/></g>
-        </g>
-        <!-- heater bands -->
-        <g id="heaters">
-          <rect x="320" y="240" width="56" height="100" rx="6"/>
-          <rect x="440" y="240" width="56" height="100" rx="6"/>
-          <rect x="560" y="240" width="56" height="100" rx="6"/>
-          <rect x="680" y="240" width="56" height="100" rx="6"/>
-        </g>
-        <!-- drive -->
-        <rect x="40" y="235" width="80" height="110" rx="8" fill="#141f35" stroke="#3c5379"/>
-        <circle id="motor" cx="80" cy="290" r="26" fill="none" stroke="#5aa2ff" stroke-width="3" stroke-dasharray="20 12"/>
-        <!-- nozzle -->
-        <path d="M780 266 L830 280 V300 L780 314 Z" fill="#2a3a57" stroke="#3c5379"/>
-        <rect id="nozzleMelt" x="780" y="284" width="0" height="12" fill="#ff8a2a" filter="url(#glow)"/>
-
-        <!-- fixed platen + mould half -->
-        <rect x="830" y="120" width="16" height="340" fill="#22314e" stroke="#3c5379"/>
-        <rect x="846" y="150" width="56" height="280" fill="url(#gMold)" stroke="#4a6188"/>
-        <!-- moving half -->
-        <g id="moving">
-          <rect x="902" y="150" width="70" height="280" fill="url(#gMold)" stroke="#4a6188"/>
-          <rect x="972" y="120" width="16" height="340" fill="#22314e" stroke="#3c5379"/>
-          <rect x="988" y="270" width="80" height="40" fill="#8fa3c6" stroke="#3c5379"/>
-          <g id="pins" fill="#9fb3d6"><rect x="902" y="225" width="0" height="8"/><rect x="902" y="345" width="0" height="8"/></g>
-        </g>
-        <!-- cavity outline + fill -->
-        <use href="#partShape" fill="#0b1322" id="cavity"/>
-        <g clip-path="url(#cavClip)"><use href="#partShape" id="partFill" fill="#ff8a2a"/></g>
-        <!-- ejected part -->
-        <g id="ejected" opacity="0">
-          <use id="ejProfile" href="#partShape" fill="#5aa2ff" stroke="#cfe2ff" stroke-width="1.5"/>
-          <!-- the U profile is the cross-section of this base housing -->
-          <g id="ejCover" opacity="0">
-            <linearGradient id="gCover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c838f"/><stop offset=".5" stop-color="#4d535d"/><stop offset="1" stop-color="#30343b"/></linearGradient>
-            <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <clipPath id="coverClip"><rect x="799" y="215" width="150" height="150" rx="18"/></clipPath>
-            <rect x="805" y="223" width="150" height="150" rx="18" fill="#1c1f24"/>
-            <rect x="799" y="215" width="150" height="150" rx="18" fill="url(#gCover)" stroke="#c9ced6" stroke-width="1.5"/>
-            <rect x="810" y="226" width="128" height="128" rx="11" fill="#2c3037" stroke="rgba(255,255,255,.12)"/>
-            <g stroke="#565c67" stroke-width="3"><path d="M812 290 H936"/><path d="M874 228 V352"/></g>
-            <rect x="846" y="238" width="56" height="16" rx="8" fill="#0b0d11"/>
-            <rect x="846" y="326" width="56" height="16" rx="8" fill="#0b0d11"/>
-            <g fill="#5f6570" stroke="#8b929e"><circle cx="826" cy="242" r="9"/><circle cx="922" cy="242" r="9"/><circle cx="826" cy="338" r="9"/><circle cx="922" cy="338" r="9"/><circle cx="874" cy="290" r="11"/></g>
-            <g fill="#15171b"><circle cx="826" cy="242" r="3.5"/><circle cx="922" cy="242" r="3.5"/><circle cx="826" cy="338" r="3.5"/><circle cx="922" cy="338" r="3.5"/><circle cx="874" cy="290" r="4.5"/></g>
-            <g clip-path="url(#coverClip)"><rect id="coverSheen" x="780" y="180" width="40" height="230" fill="url(#gSheen)" transform="skewX(-20)"/></g>
-          </g>
-        </g>
-        <text id="doneTag" x="1218" y="250" fill="#cfe2ff" font-family="JetBrains Mono, monospace" font-size="15" letter-spacing="3" opacity="0">FINISHED PART ✓</text>
-        <text id="doneSub" x="1218" y="272" fill="#8a99b2" font-family="Inter, sans-serif" font-size="14" opacity="0">Base housing</text>
-
-        <!-- tie bars -->
-        <g stroke="#56709c" stroke-width="5" opacity=".7"><path d="M846 138 H1160"/><path d="M846 442 H1160"/></g>
-        <!-- clamp cylinder (in front of the ram so it retracts into it) -->
-        <rect x="1100" y="250" width="66" height="80" rx="6" fill="url(#gSteel)" stroke="#4a6188"/>
-        <rect x="1166" y="262" width="26" height="56" rx="4" fill="#18253d" stroke="#3c5379"/>
-        <!-- take-out robot on a gantry -->
-        <rect x="832" y="24" width="14" height="96" fill="#22314e" stroke="#3c5379"/>
-        <rect x="832" y="18" width="560" height="16" rx="4" fill="url(#gSteel)" stroke="#4a6188"/>
-        <path d="M846 26 H1384" stroke="#ffc25a" stroke-width="2" stroke-dasharray="14 10" opacity=".55"/>
-        <g id="robot">
-          <rect id="robotArm" x="-7" y="40" width="14" height="30" fill="#8fa3c6" stroke="#3c5379"/>
-          <rect x="-28" y="8" width="56" height="34" rx="6" fill="#ffb02e" stroke="#ffe0a3"/>
-          <circle cx="0" cy="25" r="7" fill="#3b2c06"/>
-          <rect id="wrist" x="-22" y="66" width="44" height="10" rx="3" fill="#cfd8ea"/>
-          <rect id="jawL" x="-24" y="72" width="7" height="22" rx="2" fill="#cfd8ea"/>
-          <rect id="jawR" x="17" y="72" width="7" height="22" rx="2" fill="#cfd8ea"/>
-        </g>
-      </svg>
-      <div class="hud" aria-live="off">
-        <div><small>Barrel temp</small><b id="hudT">25 °C</b></div>
-        <div><small>Inj. pressure</small><b id="hudP">0 bar</b></div>
-        <div><small>Cycle</small><b id="hudC">0.0 s</b></div>
-        <span class="note">Illustrative values</span>
-        <button type="button" class="mplay" id="mplay" aria-pressed="false">&#10073;&#10073; Pause</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 4 REVEAL: factory opens up -->
-<section id="reveal" class="scene" data-scene="reveal" aria-label="Our factory">
-  <div class="pin">
-    <div class="reveal-img"><img src="/Factory-outerview.webp" alt="Industri Nikkoplas factory in Tampoi, Johor Bahru" width="1510" height="656"></div>
-    <div class="reveal-label"><span class="eyebrow">Tampoi Industrial Estate</span></div>
-    <div class="reveal-copy">
-      <span class="eyebrow">Johor Bahru, Malaysia</span>
-      <h2 class="display">One roof.<br>Every step.</h2>
-      <p>Moulding, spray painting, printing, hot stamping, welding and sub-assembly all happen in one Johor Bahru facility, 30 minutes from Singapore. That means no outsourcing, no hand-offs and full traceability.</p>
-    </div>
   </div>
 </section>
 
@@ -1955,93 +1750,7 @@
   });
   var wordSpans=wordsEl.querySelectorAll('span');
 
-  /* ---------- MACHINE ---------- */
   var $=function(id){return document.getElementById(id)};
-  var svgNS='http://www.w3.org/2000/svg';
-  var hop=$('hopperPellets'),fall=$('fallingPellets'),fallers=[];
-  for(var i=0;i<34;i++){var c=document.createElementNS(svgNS,'circle');c.setAttribute('cx',165+((i*37)%110));c.setAttribute('cy',95+((i*53)%60)+(i%3)*8);c.setAttribute('r',5);c.setAttribute('fill',i%4?'#cfe2ff':'#5aa2ff');hop.appendChild(c)}
-  for(var j=0;j<8;j++){var f=document.createElementNS(svgNS,'circle');f.setAttribute('r',4.5);f.setAttribute('fill','#cfe2ff');f.setAttribute('cx',214+(j%3)*6);fall.appendChild(f);fallers.push(f)}
-  var steps=document.querySelectorAll('#steps li'),heaters=document.querySelectorAll('#heaters rect');
-  function mixColor(a,b,t){var pa=a.match(/\w\w/g).map(function(h){return parseInt(h,16)}),pb=b.match(/\w\w/g).map(function(h){return parseInt(h,16)});return 'rgb('+pa.map(function(v,i){return Math.round(lerp(v,pb[i],t))}).join(',')+')'}
-  function machine(p){
-    var feed=seg(p,0,.14),melt=seg(p,.11,.34),inj=seg(p,.34,.5),cool=seg(p,.5,.62),ej=seg(p,.62,.74),pick=seg(p,.74,.93),conv=seg(p,.93,1);
-    var phase=p<.12?0:p<.34?1:p<.5?2:p<.62?3:p<.74?4:5;
-    steps.forEach(function(s,i){s.classList.toggle('on',i===phase)});
-    /* falling pellets */
-    fallers.forEach(function(f,i){var t=(feed*3+i/8)%1;f.setAttribute('cy',200+t*70);f.setAttribute('opacity',feed>0&&feed<1&&melt<.95?1:0)});
-    hop.setAttribute('transform','translate(0,'+(feed*30+melt*10)+')');hop.setAttribute('opacity',1-melt*.6);
-    /* screw rotation (flight offset) + forward stroke */
-    var rot=(p*900)%36;var fwd=inj*60-ej*0;
-    $('screw').setAttribute('transform','translate('+(rot+fwd)+',0)');
-    $('motor').setAttribute('transform','rotate('+(p*1440)+' 80 290)');
-    /* heaters glow */
-    var heat=Math.max(melt,0)*(1-cool*.6);
-    heaters.forEach(function(h,i){var t=clamp(heat*1.3-i*.08,0,1);h.setAttribute('fill',mixColor('1c2944','ff5a0a',t));h.setAttribute('stroke',mixColor('3c5379','ffc25a',t));h.style.filter=t>.4?'drop-shadow(0 0 '+(t*14)+'px rgba(255,110,20,.8))':'none'});
-    /* melt in barrel: grows from front (770) backwards, then pushed out */
-    var mw=ease(melt)*420*(1-inj*.85);
-    $('melt').setAttribute('x',770-mw);$('melt').setAttribute('width',mw);
-    $('melt').setAttribute('opacity',1-cool*.0);
-    $('nozzleMelt').setAttribute('width',inj>0&&cool<1?50*(inj>0?1:0)*(1-cool):0);
-    /* cavity fill + cooling colour */
-    $('cavFill').setAttribute('width',ease(inj)*60);
-    $('partFill').setAttribute('fill',mixColor('ff8a2a','5aa2ff',cool));
-    /* open mould */
-    var open=ease(seg(ej,0,.45))*150;
-    $('moving').setAttribute('transform','translate('+open+',0)');
-    var push=ease(seg(ej,.45,.7));
-    var pins=$('pins').children;for(var k=0;k<pins.length;k++)pins[k].setAttribute('width',push*30),pins[k].setAttribute('x',902-push*30+0);
-    /* part leaves the cavity, robot picks it, places it on the conveyor */
-    var vis=ej>0;
-    $('cavity').setAttribute('opacity',1);
-    $('partFill').parentNode.setAttribute('opacity',vis?0:1);
-    var ejd=$('ejected');ejd.setAttribute('opacity',vis?1:0);
-    var S=.6,HX=1060,HY=40,TY=98,PX=934,CX=1330,BELT=420;
-    var morph=seg(pick,.3,.5),half=lerp(90,75*S,morph);
-    var px=874+60*ease(seg(ej,0,.45)),py=290,cx=HX,gy=HY,grip=0;
-    var reach=ease(seg(pick,0,.2));cx=lerp(HX,PX,reach);gy=lerp(HY,200,reach);
-    grip=seg(pick,.2,.27)*(1-seg(pick,.88,.93));
-    if(pick>=.27){
-      var up=ease(seg(pick,.27,.5)),tr=ease(seg(pick,.5,.72)),dn=ease(seg(pick,.72,.88));
-      cx=lerp(PX,CX,tr);gy=lerp(lerp(200,TY,up),BELT-2*half,dn);
-      px=cx;py=gy+half;
-    }
-    if(pick>=.88){
-      px=CX+ease(conv)*240;py=BELT-half;
-      gy=lerp(BELT-2*half,HY,ease(seg(pick,.9,1)));cx=lerp(CX,HX,ease(conv));
-    }
-    if(pick<=0&&ej<1){cx=HX;gy=HY}
-    $('robot').setAttribute('transform','translate('+cx+',0)');
-    $('robotArm').setAttribute('height',Math.max(gy-40,0));
-    $('wrist').setAttribute('y',gy-10);
-    var jaw=lerp(40,34,grip);
-    $('jawL').setAttribute('y',gy-4);$('jawR').setAttribute('y',gy-4);
-    $('jawL').setAttribute('x',-jaw+5);$('jawR').setAttribute('x',jaw-12);
-    ejd.setAttribute('transform','translate('+(px-874)+','+(py-290)+')');
-    ejd.style.filter=morph>.2?'drop-shadow(0 0 '+(morph*18)+'px rgba(200,215,240,.55))':'none';
-    $('ejProfile').setAttribute('opacity',1-morph);
-    var cov=$('ejCover');cov.setAttribute('opacity',morph);
-    cov.setAttribute('transform','translate(874 290) scale('+S+') translate(-874 -290)');
-    $('coverSheen').setAttribute('x',760+seg(pick,.5,.9)*200);
-    var tag=seg(pick,.85,.95);
-    $('doneTag').setAttribute('opacity',tag);$('doneSub').setAttribute('opacity',tag);
-    $('beltDash').setAttribute('stroke-dashoffset',-conv*240-p*120);
-    $('rollers').setAttribute('stroke-dashoffset',-conv*60);
-    /* HUD */
-    var T=Math.round(lerp(25,230,ease(melt))-cool*40);
-    var Pr=Math.round(inj<1?ease(inj)*1200:lerp(1200,450,cool)*(1-seg(ej,0,.2)));
-    $('hudT').textContent=T+' °C';$('hudP').textContent=Pr+' bar';$('hudC').textContent=(p*24).toFixed(1)+' s';
-  }
-
-  /* ---------- REVEAL ---------- */
-  var rImg=document.querySelector('.reveal-img'),rIn=rImg.querySelector('img'),rCopy=document.querySelector('.reveal-copy'),rLabel=document.querySelector('.reveal-label');
-  function reveal(p){
-    var t=ease(seg(p,0,.6));
-    var iy=lerp(30,0,t),ix=lerp(32,0,t),rad=lerp(28,0,t);
-    rImg.style.clipPath='inset('+iy+'% '+ix+'% round '+rad+'px)';
-    rIn.style.transform='scale('+lerp(1.35,1.05,t)+') translateY('+(p*-3)+'%)';
-    rLabel.style.opacity=1-seg(p,.1,.35);
-    var c=seg(p,.55,.8);rCopy.style.opacity=c;rCopy.style.transform='translateY('+(1-c)*60+'px)';
-  }
 
   /* ---------- FLEET ---------- */
   var track=$('track'),bar=$('fleetBar');
@@ -2089,14 +1798,7 @@
   if(RM)document.querySelectorAll('.card .demo svg').forEach(function(v){v.pauseAnimations&&v.pauseAnimations()});
 
   /* ---------- LOOP ---------- */
-  var scenes={hero:$('hero'),manifesto:$('manifesto'),reveal:$('reveal'),fleet:$('story-fleet'),gallery:$('gallery')};
-  /* moulding cycle plays on its own while in view (one loop ~16 s), with a pause button */
-  var mT=0,mInView=false,mPaused=false,mLast=performance.now(),MDUR=16000,mBtn=$('mplay');
-  var mio=new IntersectionObserver(function(es){mInView=es[0].isIntersecting},{threshold:.3});
-  mio.observe($('machine'));
-  function mLabel(){mBtn.innerHTML=mPaused?'&#9654; Play':'&#10073;&#10073; Pause';mBtn.setAttribute('aria-pressed',mPaused?'true':'false')}
-  mBtn.addEventListener('click',function(){mPaused=!mPaused;mLabel()});
-  if(RM){mPaused=true;mBtn.hidden=true}
+  var scenes={hero:$('hero'),manifesto:$('manifesto'),fleet:$('story-fleet'),gallery:$('gallery')};
   var bar0=document.querySelector('.progress');
   function frame(){
     var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
@@ -2106,11 +1808,6 @@
     drawParticles();
     var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
     for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
-    var now=performance.now();
-    if(mInView&&!mPaused){mT+=(now-mLast)/MDUR;if(mT>1.1)mT=0}
-    mLast=now;
-    machine(RM?.93:Math.min(mT,1));
-    reveal(RM?1:prog(scenes.reveal));
     fleet(prog(scenes.fleet));
     if(!RM){stack();gallery(prog(scenes.gallery))}
     requestAnimationFrame(frame);
