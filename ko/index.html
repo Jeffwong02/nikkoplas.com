@@ -124,7 +124,7 @@
     <link rel="preload" as="image" href="/Factory-outerview.webp" type="image/webp" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
       :root {
         --primary: #005aab;
@@ -893,7 +893,7 @@
   --bg:#05090f; --ink:#0a1424; --steel:#101d33; --line:rgba(140,170,220,.14);
   --blue:#1f6bff; --blue-hi:#5aa2ff; --ice:#cfe2ff; --melt:#ff7a1a; --melt-hi:#ffc25a;
   --text:#e8eef8; --muted:#8a99b2;
-  --head:'Barlow Condensed',Inter,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:'Barlow Condensed',Inter,system-ui,sans-serif; --mono:Inter,system-ui,sans-serif;
 }
 #story *{box-sizing:border-box;margin:0;padding:0}
 #story{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -1062,6 +1062,7 @@
 #story .hero-copy .display{max-width:none;width:100%}
 #story .card h3{font-size:clamp(24px,2.3vw,36px);line-height:1.15}
 #story .words{line-height:1.6}
+#story .eyebrow,#story .card .n,#story .card .go,#story .units-label,#story .gallery-title a,#story .hero-after p,#story .scroll-cue{font-weight:600}
 </style>
 </head>
 <body>

@@ -23,7 +23,7 @@
   --card-shadow-hover: 0 20px 50px -12px rgba(31,107,255,.28);
   --rule: linear-gradient(90deg, #1f6bff, #5aa2ff);
   --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --mono: 'Inter', system-ui, sans-serif;
 }
 body { font-family: 'Inter', system-ui, sans-serif; background: #fff; line-height: 1.7; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, .logo-text, .hero h1, .section-header h2, .about-content h2, .service-card h3,
@@ -481,3 +481,6 @@ footer > strong { font-family: var(--head) !important; font-size: 1.6rem !import
   nav a { padding: 10px 4px !important; font-size: .64rem !important; letter-spacing: .02em !important; }
   nav a.cta-btn { padding: 9px 10px !important; }
 }
+
+/* One typeface for every control: buttons and form fields inherit the page font */
+button, input, select, textarea { font-family: inherit; }
