@@ -838,6 +838,13 @@
       .ix-row:hover { background: #fff; }
       .ix-row:hover h3 { color: var(--blue, #1f6bff); }
       .ix-row:hover .ix-go { transform: translateX(4px); }
+      /* Compact link index: titles only, three across */
+      .ix-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
+      .ix-row { padding: 18px 4px; align-items: center; }
+      .ix-row h3 { margin: 0; font-size: 1.15rem; }
+      .ix-go { grid-row: 1; }
+      @media (max-width: 900px) { .ix-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+      @media (max-width: 560px) { .ix-list { grid-template-columns: 1fr; } }
 
       /* Finishing cards are a menu, not a sequence: no numbers */
       #secondary a.sec-card::after { content: none !important; }
@@ -1113,13 +1120,6 @@
   </div>
 </section>
 
-<!-- 2 MANIFESTO: words light up -->
-<section id="manifesto" class="scene" data-scene="manifesto" aria-label="Nikkoplasについて">
-  <div class="pin">
-    <p class="words" id="words">1988年から、私たちは[プラスチック樹脂]を信頼される部品へと成形してきました。[電子機器]、[通信]、[エンジニアリング]ブランド向けのハウジング、筐体、コネクター、カバーです。タンポイの一つの工場で、成形・表面加工・組立までを[ISO 9001]と[ISO 14001]のもとで行います。</p>
-  </div>
-</section>
-
 <!-- 6 FLEET: horizontal track -->
 <section id="story-fleet" class="scene" data-scene="fleet" aria-label="成形機">
   <div class="pin">
@@ -1324,33 +1324,11 @@
       <span class="section-label">会社概要</span>
       <h2 class="reveal">1988年創業、マレーシアで信頼されるプラスチック射出成形パートナー</h2>
       <p class="reveal">Industri Nikkoplas Sdn. Bhd.は、マレーシア・ジョホールバルを拠点とするISO 9001:2015及びISO 14001:2015認証取得の精密プラスチック射出成形メーカーです。38年以上にわたり、幅広い業界の大手OEMメーカーへ高品質なプラスチック部品を供給してきました。</p>
-      <p class="reveal">26台の成形機フリート(50T〜450T)により、PS、ABS、PC、PP及び各種エンジニアリング樹脂を高精度な公差で加工します。すべての部品は、スプレー塗装、シルクスクリーン印刷、ホットスタンピング、パッド印刷、超音波溶接といった社内二次加工によって、ISO管理下の同一施設内で仕上げられます。</p>
       <p class="reveal">当社のジョホールバル拠点は、ジョホール・シンガポール経済特区(JS-SEZ)内に位置しており、OEM及びティア1のお客様にスムーズな国境間物流と、シンガポールのサプライチェーン・港湾網への容易なアクセスを提供します。同時に、マレーシアの競争力ある製造コストという強みも兼ね備えています。</p>
       <a href="/ja/about/" class="card-link" style="margin-top:28px;">会社概要を詳しく見る &rarr;</a>
     </div>
   </div>
 
-  <!-- PROCESS (redesign) -->
-  <section class="np-process" id="process" aria-labelledby="process-heading">
-    <div class="section-header">
-      <span class="section-label">ご依頼の流れ</span>
-      <h2 class="reveal" id="process-heading">図面から完成品まで</h2>
-      <p class="reveal">ひとつの生産スケジュール、ひとつの品質システム、ひとつの窓口 &mdash; ジョホールバル工場での部品の流れをご紹介します。</p>
-      <div class="divider"></div>
-    </div>
-    <ol class="np-steps">
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">01</span><h3>図面のご送付</h3><p>3Dデータ（STEP / IGS）、材料、仕上げ、年間数量をお知らせください。</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">02</span><h3>トン数確認・見積</h3><p>部品に最適な機械クラスを選定し、5営業日以内にお見積りを回答します。</p></li>
-      <li class="np-step reveal reveal-delay-3"><span class="np-step-num">03</span><h3>金型・DFM</h3><p>金型パートナーと金型設計およびDFMレビュー &mdash; 肉厚、抜き勾配、ゲート、ウェルドライン。</p></li>
-      <li class="np-step reveal reveal-delay-4"><span class="np-step-num">04</span><h3>射出成形</h3><p>50T〜450Tの成形機26台で、PS・ABS・PC・PP・エンプラ部品を生産。</p></li>
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">05</span><h3>仕上げ・組立</h3><p>塗装、印刷、ホットスタンプ、超音波溶着、サブアッセンブリまで &mdash; すべて社内対応。</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">06</span><h3>検査・出荷</h3><p>ISO 9001に基づく検査記録とトレーサビリティ。そのまま組付け可能な状態で出荷。</p></li>
-    </ol>
-    <div class="process-cta reveal">
-      <p>まずはステップ1から：図面・材料・表面処理・年間数量をお送りください。</p>
-      <a href="#contact" class="hero-cta">図面を送る</a>
-    </div>
-  </section>
     <!-- CAPABILITIES (index) -->
   <section id="capabilities" class="ix" aria-labelledby="ix-heading">
     <div class="ix-head">
@@ -1361,32 +1339,26 @@
     <div class="ix-list">
       <a href="/ja/capabilities/" class="ix-row reveal">
         <h3>精密射出成形</h3>
-        <p>50Tから450Tまでの型締力を持つ26台の横型成形機を保有。単一キャビティから多数個取り、ファミリー金型まで対応し、PS、ABS、PC、PP及びエンジニアリング樹脂部品を効率的に生産します。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ja/machinery/" class="ix-row reveal">
         <h3>設備・機械フリート</h3>
-        <p>稼働率を維持するために整備された26台の横型射出成形機による最新鋭のフリート。最大450Tの大型対応力により、中大型のエンジニアリング部品や産業用部品にも対応します。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ja/secondary-processes/" class="ix-row reveal">
         <h3>社内二次加工</h3>
-        <p>シルクスクリーン印刷、パッド印刷、スプレー塗装、ホットスタンピング、超音波溶接 —— すべてをISO認証を受けた同一施設内で実施し、外注による遅延や品質リスクを排除します。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ja/portfolio/" class="ix-row reveal">
         <h3>実績・トラックレコード</h3>
-        <p>家電、通信機器、家庭用電化製品、産業用筐体など、数十年にわたる生産実績。当社が製造する部品の幅広いラインナップをご覧ください。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ja/certifications/" class="ix-row reveal">
         <h3>品質・認証</h3>
-        <p>ISO 9001:2015及びISO 14001:2015認証取得。完全な検査記録、トレーサビリティ、主要顧客ごとの品質管理プロトコルを整備しています。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ja/industries/electronics-telecom-engineering/" class="ix-row reveal">
         <h3>電子・通信・エンジニアリングプラスチック</h3>
-        <p>コネクターハウジング、通信機器筐体、精密エンジニアリンググレード部品。厳格な公差、FAI(初品検査)文書、そしてOEMのお客様に信頼いただけるサプライチェーンを提供します。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -1400,16 +1372,6 @@
       <div class="divider"></div>
     </div>
     <div class="faq-wrap" itemscope itemtype="https://schema.org/FAQPage">
-
-      <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplasではどのような材料を成形できますか?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">PS(ポリスチレン)、ABS(アクリロニトリルブタジエンスチレン)、PC(ポリカーボネート)、PC/ABSブレンド、PP(ポリプロピレン)、PE、ナイロン(PA6、PA66)、その他エンジニアリンググレード材料など、幅広い熱可塑性樹脂に対応しています。当社の成形機は50Tから450Tまでの型締力で樹脂を加工します。</div>
-        </div>
-      </div>
 
       <div class="faq-item reveal reveal-delay-1" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
         <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
@@ -1428,26 +1390,6 @@
         </button>
         <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
           <div itemprop="text">当社では直接実施しておりませんが、外部委託パートナーが肉厚、抜き勾配、ゲート位置、ウェルドラインなどの潜在的な問題を特定するDFM解析を行います。後工程での高額な金型修正を避けるため、お見積もりと合わせて書面によるDFMフィードバックを提供します。</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplasはどこにありますか?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">当社の製造拠点は 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia にあります。ジョホールバル市街地から約8km、コーズウェイ経由でシンガポールへも容易にアクセスできます。</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-4" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri NikkoplasはISO認証を取得していますか?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">はい。ISO 9001:2015(品質マネジメント)及びISO 14001:2015(環境マネジメント)の認証を取得しております。これらは定期的な第三者監査により維持されています。最新の認証書の写しは認証ページでご覧いただくか、お問い合わせにより入手いただけます。</div>
         </div>
       </div>
 
@@ -1690,13 +1632,6 @@
   cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
   cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-1e4});
 
-  /* ---------- MANIFESTO ---------- */
-  var wordsEl=document.getElementById('words');
-  var CJK='\u3000-\u30ff\u3400-\u9fff\uff00-\uffef';
-  var tokRe=new RegExp('['+CJK+']|[^\\s'+CJK+']+','g');
-  function tok(t,c){return t.replace(tokRe,function(w){return '<span'+c+'>'+w+'</span>'})}
-  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|[^\[]+/g,function(m,hl){return hl?tok(hl,' class="hl"'):tok(m,'')});
-  var wordSpans=wordsEl.querySelectorAll('span');
 
   var $=function(id){return document.getElementById(id)};
 
@@ -1732,7 +1667,7 @@
   if(RM)document.querySelectorAll('.card .demo svg').forEach(function(v){v.pauseAnimations&&v.pauseAnimations()});
 
   /* ---------- LOOP ---------- */
-  var scenes={hero:$('hero'),manifesto:$('manifesto'),fleet:$('story-fleet'),gallery:$('gallery')};
+  var scenes={hero:$('hero'),fleet:$('story-fleet'),gallery:$('gallery')};
   var bar0=document.querySelector('.progress');
   function frame(){
     var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
@@ -1740,8 +1675,6 @@
     heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
     heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
     drawParticles();
-    var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
-    for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
     fleet(prog(scenes.fleet));
     if(!RM)gallery(prog(scenes.gallery))
     requestAnimationFrame(frame);

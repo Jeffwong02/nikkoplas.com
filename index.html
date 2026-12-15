@@ -871,6 +871,13 @@
       .ix-row:hover { background: #fff; }
       .ix-row:hover h3 { color: var(--blue, #1f6bff); }
       .ix-row:hover .ix-go { transform: translateX(4px); }
+      /* Compact link index: titles only, three across */
+      .ix-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
+      .ix-row { padding: 18px 4px; align-items: center; }
+      .ix-row h3 { margin: 0; font-size: 1.15rem; }
+      .ix-go { grid-row: 1; }
+      @media (max-width: 900px) { .ix-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+      @media (max-width: 560px) { .ix-list { grid-template-columns: 1fr; } }
 
       /* Finishing cards are a menu, not a sequence: no numbers */
       #secondary a.sec-card::after { content: none !important; }
@@ -1138,13 +1145,6 @@
   </div>
 </section>
 
-<!-- 2 MANIFESTO: words light up -->
-<section id="manifesto" class="scene" data-scene="manifesto" aria-label="About Nikkoplas">
-  <div class="pin">
-    <p class="words" id="words">Since 1988 we have turned [raw resin] into parts people trust: housings, enclosures, connectors and covers for [electronics], [telecom] and [engineering] brands. One factory in Tampoi does the moulding, the finishing and the assembly, under [ISO 9001] and [ISO 14001].</p>
-  </div>
-</section>
-
 <!-- 6 FLEET: horizontal track -->
 <section id="story-fleet" class="scene" data-scene="fleet" aria-label="Machine fleet">
   <div class="pin">
@@ -1349,7 +1349,6 @@
       <span class="section-label">About Us</span>
       <h2 class="reveal">Malaysia&rsquo;s Trusted Plastic Injection Moulding Partner Since 1988</h2>
       <p class="reveal">Industri Nikkoplas Sdn. Bhd. is an ISO 9001:2015 and ISO 14001:2015 certified precision plastic injection moulding manufacturer based in Johor Bahru, Malaysia. We have supplied quality plastic components to leading OEM clients across a wide range of industries for more than 38 years.</p>
-      <p class="reveal">Our 26-machine fleet (50T&ndash;450T) processes PS, ABS, PC, PP, and engineering resins with tight tolerances. Every part is backed by in-house secondary processing &mdash; spray painting, silk screen printing, hot stamping, pad printing, and ultrasonic welding &mdash; under one ISO-controlled roof.</p>
       <p class="reveal">Our Johor Bahru facility sits within the Johor&ndash;Singapore Special Economic Zone (JS-SEZ), giving OEM and Tier 1 buyers streamlined cross-border logistics and easy access to the Singapore supply chain and port network &mdash; alongside Malaysia&rsquo;s competitive manufacturing cost base.</p>
       <blockquote class="policy reveal">
         <span class="policy-label">Our quality policy</span>
@@ -1359,27 +1358,6 @@
     </div>
   </div>
 
-  <!-- PROCESS (redesign) -->
-  <section class="np-process" id="process" aria-labelledby="process-heading">
-    <div class="section-header">
-      <span class="section-label">How We Work</span>
-      <h2 class="reveal" id="process-heading">From Drawing to Finished Part</h2>
-      <p class="reveal">One production schedule, one quality system, one point of contact &mdash; here is how a part moves through our Johor Bahru facility.</p>
-      <div class="divider"></div>
-    </div>
-    <ol class="np-steps">
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">01</span><h3>Send Your Drawings</h3><p>Share 3D files (STEP / IGS), material, finish and annual volume.</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">02</span><h3>Tonnage Fit &amp; RFQ</h3><p>We match your part to the right machine tier and reply with an RFQ within 5 working days.</p></li>
-      <li class="np-step reveal reveal-delay-3"><span class="np-step-num">03</span><h3>Tooling &amp; DFM</h3><p>Mould design and DFM review with our tooling partner &mdash; wall thickness, draft, gates, weld lines.</p></li>
-      <li class="np-step reveal reveal-delay-4"><span class="np-step-num">04</span><h3>Injection Moulding</h3><p>Production on 26 machines from 50T to 450T in PS, ABS, PC, PP and engineering resins.</p></li>
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">05</span><h3>Finishing &amp; Assembly</h3><p>Spray painting, printing, hot stamping, ultrasonic welding and sub-assembly &mdash; all in-house.</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">06</span><h3>Inspection &amp; Delivery</h3><p>ISO 9001 controlled inspection records and traceability, shipped ready to install.</p></li>
-    </ol>
-    <div class="process-cta reveal">
-      <p>Start with step one: send your drawing, material, finish and annual volume.</p>
-      <a href="#contact" class="hero-cta">Send your drawing</a>
-    </div>
-  </section>
     <!-- CAPABILITIES (index) -->
   <section id="capabilities" class="ix" aria-labelledby="ix-heading">
     <div class="ix-head">
@@ -1390,32 +1368,26 @@
     <div class="ix-list">
       <a href="/capabilities/" class="ix-row reveal">
         <h3>Precision Injection Moulding</h3>
-        <p>26 horizontal machines from 50T to 450T clamping force. Single-cavity to multi-cavity and family tooling for efficient production of PS, ABS, PC, PP, and engineering resin components.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/machinery/" class="ix-row reveal">
         <h3>Machinery &amp; Fleet</h3>
-        <p>A modern fleet of 26 horizontal injection moulding machines maintained for uptime. Large-tonnage capability (up to 450T) supports medium-to-large engineering and industrial parts.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/secondary-processes/" class="ix-row reveal">
         <h3>In-House Secondary Processing</h3>
-        <p>Silk screen printing, pad printing, spray painting, hot stamping, and ultrasonic welding &mdash; all under one ISO-certified roof, eliminating outsourcing delays and quality risks.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/portfolio/" class="ix-row reveal">
         <h3>Portfolio &amp; Track Record</h3>
-        <p>Decades of production across consumer electronics, telecommunication equipment, home appliances, and industrial enclosures. See the range of components we manufacture.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/certifications/" class="ix-row reveal">
         <h3>Quality &amp; Certifications</h3>
-        <p>ISO 9001:2015 and ISO 14001:2015 certified. Full inspection records, traceability, and supplier-specific quality protocols for major clients.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/industries/electronics-telecom-engineering/" class="ix-row reveal">
         <h3>Electronic, Telecom &amp; Engineering Plastics</h3>
-        <p>Connector housings, telecom enclosures and precision engineering-grade components. Tight tolerances, FAI documentation, and supply chain reliability for OEM buyers.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -1446,16 +1418,6 @@
     </div>
     <div class="faq-wrap" itemscope itemtype="https://schema.org/FAQPage">
 
-      <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">What materials can Industri Nikkoplas mould?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">We process a wide range of thermoplastics including PS (Polystyrene), ABS (Acrylonitrile Butadiene Styrene), PC (Polycarbonate), PC/ABS blends, PP (Polypropylene), PE, Nylon (PA6, PA66), and other engineering grades material. Our machines handle resins from 50T to 450T clamping force.</div>
-        </div>
-      </div>
-
       <div class="faq-item reveal reveal-delay-1" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
         <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
           <span itemprop="name">What is the minimum order quantity (MOQ)?</span>
@@ -1473,36 +1435,6 @@
         </button>
         <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
           <div itemprop="text">No, but our outsource partner will performs a DFM analysis to identify potential issues with wall thickness, draft angles, gate locations, and weld lines. We provide written DFM feedback with our quotation to avoid costly mould modifications later.</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Where is Industri Nikkoplas located?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">Our manufacturing facility is located at 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia. We are approximately 8 km from the Johor Bahru city centre and within easy reach of Singapore via the Causeway.</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Do you supply customers in Singapore and other countries?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">Yes. Besides Johor and the rest of Peninsular Malaysia, we supply customers in Singapore and other Southeast Asian countries such as Indonesia, Thailand and Vietnam. Parts can be delivered to Singapore by road or shipped via Johor and Singapore ports. See our <a href="/locations/">service areas</a> for details.</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-4" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Is Industri Nikkoplas ISO certified?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">Yes. We hold ISO 9001:2015 (Quality Management) and ISO 14001:2015 (Environmental Management) certifications. These are maintained through regular third-party audits. Copies of our current certificates are available on the Certifications page or on request.</div>
         </div>
       </div>
 
@@ -1746,13 +1678,6 @@
   cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
   cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-1e4});
 
-  /* ---------- MANIFESTO ---------- */
-  var wordsEl=document.getElementById('words');
-  var CJK='\u3000-\u30ff\u3400-\u9fff\uff00-\uffef';
-  var tokRe=new RegExp('['+CJK+']|[^\\s'+CJK+']+','g');
-  function tok(t,c){return t.replace(tokRe,function(w){return '<span'+c+'>'+w+'</span>'})}
-  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|[^\[]+/g,function(m,hl){return hl?tok(hl,' class="hl"'):tok(m,'')});
-  var wordSpans=wordsEl.querySelectorAll('span');
 
   var $=function(id){return document.getElementById(id)};
 
@@ -1788,7 +1713,7 @@
   if(RM)document.querySelectorAll('.card .demo svg').forEach(function(v){v.pauseAnimations&&v.pauseAnimations()});
 
   /* ---------- LOOP ---------- */
-  var scenes={hero:$('hero'),manifesto:$('manifesto'),fleet:$('story-fleet'),gallery:$('gallery')};
+  var scenes={hero:$('hero'),fleet:$('story-fleet'),gallery:$('gallery')};
   var bar0=document.querySelector('.progress');
   function frame(){
     var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
@@ -1796,8 +1721,6 @@
     heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
     heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
     drawParticles();
-    var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
-    for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
     fleet(prog(scenes.fleet));
     if(!RM)gallery(prog(scenes.gallery))
     requestAnimationFrame(frame);

@@ -836,6 +836,13 @@
       .ix-row:hover { background: #fff; }
       .ix-row:hover h3 { color: var(--blue, #1f6bff); }
       .ix-row:hover .ix-go { transform: translateX(4px); }
+      /* Compact link index: titles only, three across */
+      .ix-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
+      .ix-row { padding: 18px 4px; align-items: center; }
+      .ix-row h3 { margin: 0; font-size: 1.15rem; }
+      .ix-go { grid-row: 1; }
+      @media (max-width: 900px) { .ix-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+      @media (max-width: 560px) { .ix-list { grid-template-columns: 1fr; } }
 
       /* Finishing cards are a menu, not a sequence: no numbers */
       #secondary a.sec-card::after { content: none !important; }
@@ -1110,13 +1117,6 @@
   </div>
 </section>
 
-<!-- 2 MANIFESTO: words light up -->
-<section id="manifesto" class="scene" data-scene="manifesto" aria-label="關於 Nikkoplas">
-  <div class="pin">
-    <p class="words" id="words">自1988年起，我們將[塑膠原料]成型為值得信賴的零件：為[電子]、[電信]與[工程]品牌生產外殼、機殼、連接器與蓋板。位於Tampoi的單一工廠，在[ISO 9001]與[ISO 14001]體系下完成成型、表面加工與組裝。</p>
-  </div>
-</section>
-
 <!-- 6 FLEET: horizontal track -->
 <section id="story-fleet" class="scene" data-scene="fleet" aria-label="機台">
   <div class="pin">
@@ -1321,33 +1321,11 @@
       <span class="section-label">關於我們</span>
       <h2 class="reveal">馬來西亞值得信賴的塑膠射出成型夥伴,自 1988 年起</h2>
       <p class="reveal">Industri Nikkoplas Sdn. Bhd. 是一家 ISO 9001:2015 與 ISO 14001:2015 認證的精密塑膠射出成型製造商,總部位於馬來西亞新山。38 年多來,我們持續為各行業領先的 OEM 客戶供應優質塑膠零件。</p>
-      <p class="reveal">我們擁有 26 台射出成型機(50噸至450噸),可加工 PS、ABS、PC、PP 及各類工程樹脂,並維持嚴謹公差。每一個零件都由廠內二次加工全程支援 ── 噴漆、網版印刷、熱燙印、移印與超音波熔接 ── 皆在同一座 ISO 管控的廠房內完成。</p>
       <p class="reveal">我們位於新山的廠房座落於柔佛－新加坡經濟特區(JS-SEZ)內,讓 OEM 與一級供應商客戶享有便捷的跨境物流,並可輕鬆對接新加坡供應鏈與港口網路 ── 同時保有馬來西亞具競爭力的製造成本優勢。</p>
       <a href="/zh/about/" class="card-link" style="margin-top:28px;">深入了解我們 &rarr;</a>
     </div>
   </div>
 
-  <!-- PROCESS (redesign) -->
-  <section class="np-process" id="process" aria-labelledby="process-heading">
-    <div class="section-header">
-      <span class="section-label">合作流程</span>
-      <h2 class="reveal" id="process-heading">從圖紙到成品</h2>
-      <p class="reveal">同一個生產排程、同一套品質系統、同一個聯絡窗口 &mdash; 這是零件在我們新山廠內的完整流程。</p>
-      <div class="divider"></div>
-    </div>
-    <ol class="np-steps">
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">01</span><h3>提供圖紙</h3><p>提供 3D 檔案（STEP / IGS）、材料、表面處理要求及年用量。</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">02</span><h3>噸位評估與報價</h3><p>依零件匹配合適的機台級別，並於 5 個工作天內回覆報價。</p></li>
-      <li class="np-step reveal reveal-delay-3"><span class="np-step-num">03</span><h3>模具與 DFM</h3><p>與模具合作夥伴進行模具設計及 DFM 審查 &mdash; 壁厚、拔模角、澆口及熔接線。</p></li>
-      <li class="np-step reveal reveal-delay-4"><span class="np-step-num">04</span><h3>射出成型</h3><p>以 26 台 50T 至 450T 機台生產 PS、ABS、PC、PP 及工程塑膠零件。</p></li>
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">05</span><h3>表面處理與組裝</h3><p>噴漆、印刷、燙金、超音波熔接及次組裝 &mdash; 全部廠內完成。</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">06</span><h3>檢驗與交貨</h3><p>依 ISO 9001 管控的檢驗紀錄與可追溯性，出貨即可安裝。</p></li>
-    </ol>
-    <div class="process-cta reveal">
-      <p>從第一步開始：提供圖紙、材料、表面處理要求及年用量。</p>
-      <a href="#contact" class="hero-cta">提供圖紙</a>
-    </div>
-  </section>
     <!-- CAPABILITIES (index) -->
   <section id="capabilities" class="ix" aria-labelledby="ix-heading">
     <div class="ix-head">
@@ -1358,32 +1336,26 @@
     <div class="ix-list">
       <a href="/zh/capabilities/" class="ix-row reveal">
         <h3>精密射出成型</h3>
-        <p>26 台臥式射出成型機,鎖模力從 50 噸至 450 噸。從單穴到多穴及家族模具,高效生產 PS、ABS、PC、PP 及工程樹脂零件。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/zh/machinery/" class="ix-row reveal">
         <h3>機械設備陣容</h3>
-        <p>26 台臥式射出成型機組成的現代化機隊,妥善維護以確保稼動率。最大鎖模力可達 450 噸,支援中大型工程與工業零件生產。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/zh/secondary-processes/" class="ix-row reveal">
         <h3>廠內二次加工</h3>
-        <p>網版印刷、移印、噴漆、熱燙印與超音波熔接 ── 全部在同一座 ISO 認證廠房內完成,免去外包延誤與品質風險。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/zh/portfolio/" class="ix-row reveal">
         <h3>產品實績</h3>
-        <p>數十年來持續生產消費電子、電信設備、家電及工業外殼零件。歡迎瀏覽我們製造的產品範疇。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/zh/certifications/" class="ix-row reveal">
         <h3>品質與認證</h3>
-        <p>ISO 9001:2015 與 ISO 14001:2015 認證。完整的檢驗記錄、可追溯性,以及為主要客戶量身打造的品質管制流程。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/zh/industries/electronics-telecom-engineering/" class="ix-row reveal">
         <h3>電子、電信與工程塑膠</h3>
-        <p>連接器外殼、電信設備外殼與精密工程級零件。嚴謹公差、FAI 首件檢驗文件,以及穩定可靠的供應鏈,滿足 OEM 客戶需求。</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -1397,16 +1369,6 @@
       <div class="divider"></div>
     </div>
     <div class="faq-wrap" itemscope itemtype="https://schema.org/FAQPage">
-
-      <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplas 可以射出成型哪些材料?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">我們可加工多種熱塑性材料,包括 PS(聚苯乙烯)、ABS(丙烯腈丁二烯苯乙烯)、PC(聚碳酸酯)、PC/ABS 合金、PP(聚丙烯)、PE、尼龍(PA6、PA66)及其他工程級材料。機台可處理鎖模力從 50 噸至 450 噸的樹脂零件。</div>
-        </div>
-      </div>
 
       <div class="faq-item reveal reveal-delay-1" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
         <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
@@ -1425,26 +1387,6 @@
         </button>
         <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
           <div itemprop="text">我們的外部合作夥伴會進行 DFM 分析,找出壁厚、脫模角度、澆口位置及熔接線等潛在問題,並隨報價提供書面 DFM 意見,避免日後高成本的模具修改。</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplas 位於哪裡?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">我們的製造廠位於 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia。距新山市中心約 8 公里,並可透過新柔長堤輕鬆前往新加坡。</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-4" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplas 是否通過 ISO 認證?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">是的。我們持有 ISO 9001:2015(品質管理)與 ISO 14001:2015(環境管理)認證,並定期接受第三方稽核。現行證書副本可於「認證」頁面查閱,或依需求索取。</div>
         </div>
       </div>
 
@@ -1687,13 +1629,6 @@
   cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
   cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-1e4});
 
-  /* ---------- MANIFESTO ---------- */
-  var wordsEl=document.getElementById('words');
-  var CJK='\u3000-\u30ff\u3400-\u9fff\uff00-\uffef';
-  var tokRe=new RegExp('['+CJK+']|[^\\s'+CJK+']+','g');
-  function tok(t,c){return t.replace(tokRe,function(w){return '<span'+c+'>'+w+'</span>'})}
-  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|[^\[]+/g,function(m,hl){return hl?tok(hl,' class="hl"'):tok(m,'')});
-  var wordSpans=wordsEl.querySelectorAll('span');
 
   var $=function(id){return document.getElementById(id)};
 
@@ -1729,7 +1664,7 @@
   if(RM)document.querySelectorAll('.card .demo svg').forEach(function(v){v.pauseAnimations&&v.pauseAnimations()});
 
   /* ---------- LOOP ---------- */
-  var scenes={hero:$('hero'),manifesto:$('manifesto'),fleet:$('story-fleet'),gallery:$('gallery')};
+  var scenes={hero:$('hero'),fleet:$('story-fleet'),gallery:$('gallery')};
   var bar0=document.querySelector('.progress');
   function frame(){
     var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
@@ -1737,8 +1672,6 @@
     heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
     heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
     drawParticles();
-    var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
-    for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
     fleet(prog(scenes.fleet));
     if(!RM)gallery(prog(scenes.gallery))
     requestAnimationFrame(frame);

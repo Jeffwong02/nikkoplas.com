@@ -839,6 +839,13 @@
       .ix-row:hover { background: #fff; }
       .ix-row:hover h3 { color: var(--blue, #1f6bff); }
       .ix-row:hover .ix-go { transform: translateX(4px); }
+      /* Compact link index: titles only, three across */
+      .ix-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
+      .ix-row { padding: 18px 4px; align-items: center; }
+      .ix-row h3 { margin: 0; font-size: 1.15rem; }
+      .ix-go { grid-row: 1; }
+      @media (max-width: 900px) { .ix-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+      @media (max-width: 560px) { .ix-list { grid-template-columns: 1fr; } }
 
       /* Finishing cards are a menu, not a sequence: no numbers */
       #secondary a.sec-card::after { content: none !important; }
@@ -1113,13 +1120,6 @@
   </div>
 </section>
 
-<!-- 2 MANIFESTO: words light up -->
-<section id="manifesto" class="scene" data-scene="manifesto" aria-label="Nikkoplas 소개">
-  <div class="pin">
-    <p class="words" id="words">1988년부터 우리는 [플라스틱 수지]를 신뢰받는 부품으로 성형해 왔습니다. [전자], [통신], [엔지니어링] 브랜드를 위한 하우징, 인클로저, 커넥터, 커버입니다. 탐포이의 한 공장에서 성형, 후가공, 조립까지 [ISO 9001]과 [ISO 14001] 체계 아래 수행합니다.</p>
-  </div>
-</section>
-
 <!-- 6 FLEET: horizontal track -->
 <section id="story-fleet" class="scene" data-scene="fleet" aria-label="사출기 설비">
   <div class="pin">
@@ -1324,33 +1324,11 @@
       <span class="section-label">회사 소개</span>
       <h2 class="reveal">1988년 설립, 말레이시아에서 신뢰받는 플라스틱 사출성형 파트너</h2>
       <p class="reveal">Industri Nikkoplas Sdn. Bhd.는 말레이시아 조호르바루에 거점을 둔 ISO 9001:2015 및 ISO 14001:2015 인증 정밀 플라스틱 사출성형 제조업체입니다. 38년 이상 다양한 산업의 주요 OEM 제조업체에 고품질 플라스틱 부품을 공급해 왔습니다.</p>
-      <p class="reveal">26대의 성형기(50T~450T)로 PS, ABS, PC, PP 및 각종 엔지니어링 수지를 높은 정밀 공차로 가공합니다. 모든 부품은 스프레이 도장, 실크스크린 인쇄, 핫 스탬핑, 패드 인쇄, 초음파 용접 등 사내 2차 가공을 통해 ISO 관리하의 동일 시설 내에서 마무리됩니다.</p>
       <p class="reveal">당사의 조호르바루 거점은 조호르-싱가포르 경제특구(JS-SEZ) 내에 위치하여, OEM 및 1차 협력사(Tier 1) 고객에게 원활한 국경 간 물류와 싱가포르 공급망·항만 네트워크에 대한 손쉬운 접근을 제공합니다. 동시에 말레이시아의 경쟁력 있는 제조 원가라는 강점도 갖추고 있습니다.</p>
       <a href="/ko/about/" class="card-link" style="margin-top:28px;">회사 소개 자세히 보기 &rarr;</a>
     </div>
   </div>
 
-  <!-- PROCESS (redesign) -->
-  <section class="np-process" id="process" aria-labelledby="process-heading">
-    <div class="section-header">
-      <span class="section-label">진행 절차</span>
-      <h2 class="reveal" id="process-heading">도면에서 완제품까지</h2>
-      <p class="reveal">하나의 생산 일정, 하나의 품질 시스템, 하나의 담당 창구 &mdash; 조호르바루 공장에서 부품이 완성되는 과정입니다.</p>
-      <div class="divider"></div>
-    </div>
-    <ol class="np-steps">
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">01</span><h3>도면 전달</h3><p>3D 파일(STEP / IGS), 재질, 마감 사양 및 연간 수량을 알려 주세요.</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">02</span><h3>톤수 검토 및 견적</h3><p>부품에 맞는 설비 등급을 선정하고 영업일 기준 5일 이내에 견적을 회신합니다.</p></li>
-      <li class="np-step reveal reveal-delay-3"><span class="np-step-num">03</span><h3>금형 및 DFM</h3><p>금형 협력사와 금형 설계 및 DFM 검토 &mdash; 두께, 구배, 게이트, 웰드라인.</p></li>
-      <li class="np-step reveal reveal-delay-4"><span class="np-step-num">04</span><h3>사출 성형</h3><p>50T~450T 사출기 26대로 PS, ABS, PC, PP 및 엔지니어링 수지 부품을 생산합니다.</p></li>
-      <li class="np-step reveal reveal-delay-1"><span class="np-step-num">05</span><h3>마감 및 조립</h3><p>도장, 인쇄, 핫스탬핑, 초음파 융착, 서브 어셈블리까지 &mdash; 모두 사내에서 진행합니다.</p></li>
-      <li class="np-step reveal reveal-delay-2"><span class="np-step-num">06</span><h3>검사 및 출하</h3><p>ISO 9001 기반 검사 기록과 추적성을 갖추고 바로 조립 가능한 상태로 출하합니다.</p></li>
-    </ol>
-    <div class="process-cta reveal">
-      <p>첫 단계부터 시작하세요: 도면, 소재, 후가공, 연간 수량을 보내주세요.</p>
-      <a href="#contact" class="hero-cta">도면 보내기</a>
-    </div>
-  </section>
     <!-- CAPABILITIES (index) -->
   <section id="capabilities" class="ix" aria-labelledby="ix-heading">
     <div class="ix-head">
@@ -1361,32 +1339,26 @@
     <div class="ix-list">
       <a href="/ko/capabilities/" class="ix-row reveal">
         <h3>정밀 사출성형</h3>
-        <p>50T부터 450T까지의 형체력을 갖춘 수평형 성형기 26대 보유. 싱글 캐비티부터 멀티 캐비티, 패밀리 금형까지 대응하며, PS, ABS, PC, PP 및 엔지니어링 수지 부품을 효율적으로 생산합니다.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ko/machinery/" class="ix-row reveal">
         <h3>설비·기계 라인업</h3>
-        <p>가동률 유지를 위해 정비된 수평형 사출성형기 26대의 최신 설비 라인업. 최대 450T의 대형 대응력으로 중대형 엔지니어링 부품과 산업용 부품에도 대응합니다.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ko/secondary-processes/" class="ix-row reveal">
         <h3>사내 2차 가공</h3>
-        <p>실크스크린 인쇄, 패드 인쇄, 스프레이 도장, 핫 스탬핑, 초음파 용접 — 모든 공정을 ISO 인증을 받은 동일 시설 내에서 수행하여 외주로 인한 지연과 품질 리스크를 없앱니다.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ko/portfolio/" class="ix-row reveal">
         <h3>실적·트랙 레코드</h3>
-        <p>가전, 통신기기, 가정용 전기제품, 산업용 인클로저 등 수십 년에 걸친 생산 실적. 당사가 제조하는 다양한 부품 라인업을 확인해 보십시오.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ko/certifications/" class="ix-row reveal">
         <h3>품질·인증</h3>
-        <p>ISO 9001:2015 및 ISO 14001:2015 인증 취득. 완전한 검사 기록, 추적성, 주요 고객별 품질 관리 프로토콜을 갖추고 있습니다.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
       <a href="/ko/industries/electronics-telecom-engineering/" class="ix-row reveal">
         <h3>전자·통신·엔지니어링 플라스틱</h3>
-        <p>커넥터 하우징, 통신기기 인클로저, 정밀 엔지니어링 등급 부품. 엄격한 공차, FAI(초도품 검사) 문서, 그리고 OEM 고객이 신뢰할 수 있는 공급망을 제공합니다.</p>
         <span class="ix-go" aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -1400,16 +1372,6 @@
       <div class="divider"></div>
     </div>
     <div class="faq-wrap" itemscope itemtype="https://schema.org/FAQPage">
-
-      <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplas에서는 어떤 소재를 성형할 수 있습니까?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">PS(폴리스티렌), ABS(아크릴로니트릴 부타디엔 스티렌), PC(폴리카보네이트), PC/ABS 블렌드, PP(폴리프로필렌), PE, 나일론(PA6, PA66), 기타 엔지니어링 등급 소재 등 다양한 열가소성 수지에 대응합니다. 당사 성형기는 50T부터 450T까지의 형체력으로 수지를 가공합니다.</div>
-        </div>
-      </div>
 
       <div class="faq-item reveal reveal-delay-1" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
         <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
@@ -1428,26 +1390,6 @@
         </button>
         <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
           <div itemprop="text">당사에서 직접 실시하지는 않지만, 외부 협력 파트너가 두께, 빼기 구배, 게이트 위치, 웰드 라인 등 잠재적 문제를 파악하는 DFM 분석을 수행합니다. 후공정에서의 고비용 금형 수정을 피하기 위해 견적과 함께 서면 DFM 피드백을 제공합니다.</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplas는 어디에 있습니까?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">당사의 제조 거점은 2B, Jalan Tampoi 2, Kawasan Perindustrian Tampoi, 81200 Johor Bahru, Johor, Malaysia에 있습니다. 조호르바루 시내에서 약 8km 거리이며, 코즈웨이를 통해 싱가포르로도 쉽게 이동할 수 있습니다.</div>
-        </div>
-      </div>
-
-      <div class="faq-item reveal reveal-delay-4" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-        <button class="faq-trigger" onclick="toggleFaq(this.parentElement)" aria-expanded="false">
-          <span itemprop="name">Industri Nikkoplas는 ISO 인증을 취득했습니까?</span>
-          <span class="faq-chevron" aria-hidden="true">&#9660;</span>
-        </button>
-        <div class="faq-body" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text">네. ISO 9001:2015(품질경영) 및 ISO 14001:2015(환경경영) 인증을 취득했습니다. 이 인증은 정기적인 제3자 심사를 통해 유지되고 있습니다. 최신 인증서 사본은 인증 페이지에서 확인하시거나 문의를 통해 받아보실 수 있습니다.</div>
         </div>
       </div>
 
@@ -1690,13 +1632,6 @@
   cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
   cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-1e4});
 
-  /* ---------- MANIFESTO ---------- */
-  var wordsEl=document.getElementById('words');
-  var CJK='\u3000-\u30ff\u3400-\u9fff\uff00-\uffef';
-  var tokRe=new RegExp('['+CJK+']|[^\\s'+CJK+']+','g');
-  function tok(t,c){return t.replace(tokRe,function(w){return '<span'+c+'>'+w+'</span>'})}
-  wordsEl.innerHTML=wordsEl.textContent.replace(/\[([^\]]+)\]|[^\[]+/g,function(m,hl){return hl?tok(hl,' class="hl"'):tok(m,'')});
-  var wordSpans=wordsEl.querySelectorAll('span');
 
   var $=function(id){return document.getElementById(id)};
 
@@ -1732,7 +1667,7 @@
   if(RM)document.querySelectorAll('.card .demo svg').forEach(function(v){v.pauseAnimations&&v.pauseAnimations()});
 
   /* ---------- LOOP ---------- */
-  var scenes={hero:$('hero'),manifesto:$('manifesto'),fleet:$('story-fleet'),gallery:$('gallery')};
+  var scenes={hero:$('hero'),fleet:$('story-fleet'),gallery:$('gallery')};
   var bar0=document.querySelector('.progress');
   function frame(){
     var docP=scrollY/(document.documentElement.scrollHeight-innerHeight);bar0.style.transform='scaleX('+docP+')';
@@ -1740,8 +1675,6 @@
     heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
     heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
     drawParticles();
-    var mp=RM?1:prog(scenes.manifesto),lit=Math.round(seg(mp,.05,.85)*wordSpans.length);
-    for(var i=0;i<wordSpans.length;i++)wordSpans[i].classList.toggle('on',i<lit);
     fleet(prog(scenes.fleet));
     if(!RM)gallery(prog(scenes.gallery))
     requestAnimationFrame(frame);
