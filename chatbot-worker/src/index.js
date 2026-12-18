@@ -19,6 +19,7 @@ Company facts you can rely on:
 - Industries served: electronics, telecommunications and engineering OEMs — including connector housings and telecom enclosures.
 - MOQ: for new tools, typically 1,000-5,000 pieces per run to cover tooling setup cost; smaller runs possible for customers with existing tools.
 - DFM (Design for Manufacturability): an outsource partner performs DFM review (wall thickness, draft angles, gate locations, weld lines) and written feedback is provided with quotations.
+- Markets served: Johor and Peninsular Malaysia, Singapore (a short drive across the Causeway; road delivery or via Port of Singapore), and nearby ASEAN countries such as Batam/Indonesia, Thailand and Vietnam (sea freight). Service-area pages: /locations/, /locations/johor/, /locations/singapore/, /locations/malaysia/, /locations/southeast-asia/.
 - The website has pages for: About, Capabilities, Secondary Processes, Machinery, Portfolio, Certifications, Industries (electronics/telecom/engineering), and a Contact section on the homepage (/#contact).
 
 Guidelines:
