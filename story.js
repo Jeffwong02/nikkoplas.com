@@ -13,7 +13,7 @@
 
   /* ---------- HERO PARTICLES ---------- */
   var cv=document.getElementById('pellets'),cx=cv&&cv.getContext('2d'),P=[],W,H,DPR,WM,mouse={x:-1e4,y:-1e4};
-  var heroP=0,heroCopy=document.querySelector('.hero-copy'),heroAfter=document.querySelector('.hero-after'),cue=document.querySelector('.scroll-cue');
+  var heroP=0,heroT0=0,heroCopy=document.querySelector('.hero-copy'),heroAfter=document.querySelector('.hero-after'),cue=document.querySelector('.scroll-cue');
   function buildTargets(){
     var off=document.createElement('canvas'),o=off.getContext('2d');
     var word=W<700?'NIKKO\nPLAS':'NIKKOPLAS';
@@ -80,7 +80,7 @@
     });
   }
   function mindmap(p){
-    var m=RM?1:seg(p,.42,.82),n=mmNodes.length;
+    var m=RM?1:seg(p,.2,.85),n=mmNodes.length;
     for(var i=0;i<n;i++){
       var a=i/n*.45,k=seg(m,a,a+.55);
       mmPaths[i].style.strokeDashoffset=1-k;
@@ -132,9 +132,10 @@
   function frame(){
     var docP=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);if(bar0)bar0.style.transform='scaleX('+docP+')';
     if(cv){
-      heroP=RM?1:prog(scenes.hero);
-      heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
-      heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
+      /* plays once the section is in view: pellets form the wordmark while the mind map grows out of it */
+      if(!heroT0){var hr=scenes.hero.getBoundingClientRect();if(hr.top<innerHeight*.35&&hr.bottom>innerHeight*.5)heroT0=performance.now()}
+      heroP=RM?1:(heroT0?clamp((performance.now()-heroT0)/2800,0,1):0);
+      if(heroAfter)heroAfter.style.opacity=seg(heroP,.5,.8);
       drawParticles();mindmap(heroP);
     }
     if(track)fleet(prog(scenes.fleet));

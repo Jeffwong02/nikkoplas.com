@@ -18,7 +18,7 @@
 #story .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue-hi)}
 #story .display{font-family:var(--head);font-weight:700;text-transform:uppercase;line-height:.9;letter-spacing:-.005em}
 /* 1 HERO */
-#story #hero{height:170vh}
+#story #hero{height:100vh;height:100svh}
 #story #hero canvas{position:absolute;inset:0;width:100%;height:100%}
 #story .hero-glow{position:absolute;inset:-20%;background:radial-gradient(40% 35% at 50% 55%,rgba(31,107,255,.22),transparent 70%),radial-gradient(30% 25% at 70% 30%,rgba(255,122,26,.08),transparent 70%);pointer-events:none}
 #story .hero-copy{position:absolute;left:0;right:0;bottom:12vh;text-align:center;padding:0 20px;pointer-events:none}
