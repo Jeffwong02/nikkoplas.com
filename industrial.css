@@ -137,6 +137,9 @@ section { padding: 104px 5%; }
 
 .about-strip { background: var(--bg-light) !important; }
 .why-banner, .cta-banner { background: radial-gradient(ellipse at 100% 0%, rgba(31,107,255,.4), transparent 60%), var(--ink) !important; border: 0 !important; border-left: 3px solid var(--blue) !important; border-radius: 2px !important; color: #fff; }
+.why-banner h2, .cta-banner h2 { color: #fff !important; }
+.why-banner p, .cta-banner p { color: #cbd5e3 !important; opacity: 1 !important; }
+.why-banner p a, .cta-banner p a { color: #8fc1ff !important; }
 
 /* ---------- Tables ---------- */
 table { border-collapse: collapse; }
