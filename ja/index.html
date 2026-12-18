@@ -922,8 +922,27 @@
 #story .hero-copy .display{font-size:clamp(44px,9vw,150px)}
 #story .hero-copy .display span{display:block;background:linear-gradient(180deg,#fff 30%,#8fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #story .hero-copy p{margin:18px auto 0;max-width:760px;color:var(--muted);font-size:clamp(14px,1.4vw,18px)}
-#story .hero-after{position:absolute;left:0;right:0;bottom:14vh;text-align:center;opacity:0;pointer-events:none;padding:0 20px}
+#story .hero-after{position:absolute;left:0;right:0;top:24vh;text-align:center;opacity:0;pointer-events:none;padding:0 20px}
 #story .hero-after p{font-family:var(--mono);font-size:clamp(11px,1.1vw,14px);letter-spacing:.3em;text-transform:uppercase;color:var(--ice)}
+/* mind map: the wordmark branches out to the sections below */
+#story .mindmap{position:absolute;inset:0;pointer-events:none;list-style:none}
+#story .mm-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#story .mm-lines path{fill:none;stroke:rgba(90,162,255,.5);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1}
+#story .mm-lines circle{fill:var(--blue-hi);opacity:0}
+#story .mm-node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:max-content;max-width:230px;padding:13px 16px 14px;border:1px solid rgba(140,170,220,.24);border-radius:10px;background:rgba(10,20,36,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none;opacity:0;visibility:hidden;pointer-events:auto;transition:border-color .2s,background .2s}
+#story .mm-node:hover,#story .mm-node:focus-visible{border-color:var(--blue-hi);background:rgba(16,29,51,.92);outline:none}
+#story .mm-node .k{display:block;white-space:nowrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue-hi)}
+#story .mm-node strong{display:block;font-family:var(--head);font-weight:700;font-size:22px;line-height:1.05;text-transform:uppercase;letter-spacing:.03em;color:#fff;margin-top:4px}
+#story .mm-node .d{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:4px;white-space:normal;text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif}
+#story .mm-node.quote{border-color:var(--blue);background:rgba(31,107,255,.22)}
+@media (max-width:1100px){#story .mm-node{max-width:180px;padding:10px 12px}#story .mm-node strong{font-size:18px}#story .mm-node .d{display:none}}
+@media (max-width:700px){
+  #story .mindmap{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:end;padding:0 14px 10vh}
+  #story .mm-node{position:relative;left:auto;top:auto;transform:none;width:auto;max-width:none}
+  #story .mm-node.quote{grid-column:1/-1;text-align:center}
+  #story .mm-lines{display:none}
+  #story .hero-after{display:none}
+}
 #story .scroll-cue{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--muted)}
 #story .scroll-cue i{width:1px;height:44px;background:linear-gradient(var(--blue-hi),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
@@ -1116,6 +1135,16 @@
       <p>ジョホールバルで38年以上、プラスチック射出成形と表面加工を受託しています。お客様の図面どおりにカスタム部品を製造します。スクロールして設備と加工をご覧いただくか、<a href="#quote" style="pointer-events:auto;color:#cfe2ff">お見積りへ進む</a>。</p>
     </div>
     <div class="hero-after"><p>Industri Nikkoplas &middot; ジョホールバル &middot; 1988年創業</p></div>
+    <nav class="mindmap" id="mindmap" aria-label="LABEL">
+      <svg class="mm-lines" id="mmLines" aria-hidden="true"></svg>
+      <a class="mm-node" href="#story-fleet" style="--x:13%;--y:24%"><span class="k">01 &middot; 設備</span><strong>成形機 26 台</strong><span class="d">50&ndash;450T の 3 クラス、PS からナイロンまで</span></a>
+      <a class="mm-node" href="#finish" style="--x:12%;--y:50%"><span class="k">02 &middot; 二次加工</span><strong>7 つの加工</strong><span class="d">塗装・印刷・ホットスタンプ・溶着を社内で</span></a>
+      <a class="mm-node" href="#gallery" style="--x:14%;--y:76%"><span class="k">03 &middot; 実績</span><strong>ジョホールバル製</strong><span class="d">当社で製造した部品</span></a>
+      <a class="mm-node" href="#about" style="--x:87%;--y:24%"><span class="k">04 &middot; 会社概要</span><strong>1988 年創業</strong><span class="d">ISO 9001・14001 認証取得</span></a>
+      <a class="mm-node" href="#capabilities" style="--x:88%;--y:50%"><span class="k">05 &middot; 製造能力</span><strong>製造品目</strong><span class="d">電子・通信・エンジニアリング部品</span></a>
+      <a class="mm-node" href="#faq" style="--x:86%;--y:76%"><span class="k">06 &middot; よくある質問</span><strong>よくある質問</strong><span class="d">MOQ・納期・見積りの流れ</span></a>
+      <a class="mm-node quote" href="#contact" style="--x:50%;--y:80%"><span class="k">07 &middot; お問い合わせ</span><strong>見積りを依頼</strong></a>
+    </nav>
     <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
   </div>
 </section>
@@ -1583,19 +1612,21 @@
   function prog(el){var r=el.getBoundingClientRect();var d=r.height-vh;return d<=0?0:clamp(-r.top/d,0,1)}
 
   /* ---------- HERO PARTICLES ---------- */
-  var cv=document.getElementById('pellets'),cx=cv.getContext('2d'),P=[],W,H,DPR,mouse={x:-1e4,y:-1e4};
+  var cv=document.getElementById('pellets'),cx=cv.getContext('2d'),P=[],W,H,DPR,WM,mouse={x:-1e4,y:-1e4};
   var heroP=0,heroCopy=document.querySelector('.hero-copy'),heroAfter=document.querySelector('.hero-after'),cue=document.querySelector('.scroll-cue');
   function buildTargets(){
     var off=document.createElement('canvas'),o=off.getContext('2d');
     var word=W<700?'NIKKO\nPLAS':'NIKKOPLAS';
     var lines=word.split('\n');
-    var fs=Math.min(W/(lines[0].length*0.56),H*(lines.length>1?0.22:0.3));
+    var fs=lines.length>1?Math.min(W/(lines[0].length*0.6),H*0.13):Math.min(W*0.5/(lines[0].length*0.56),H*0.2);
     off.width=W;off.height=H;
     o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';
     o.font='700 '+fs+'px "Barlow Condensed", Inter, sans-serif';
-    lines.forEach(function(l,i){o.fillText(l,W/2,H*0.42+(i-(lines.length-1)/2)*fs*0.92)});
-    var d=o.getImageData(0,0,W,H).data,pts=[],gap=W<700?5:6;
-    for(var y=0;y<H;y+=gap)for(var x=0;x<W;x+=gap)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
+    var cy=lines.length>1?H*0.26:H*0.47;
+    lines.forEach(function(l,i){o.fillText(l,W/2,cy+(i-(lines.length-1)/2)*fs*0.92)});
+    var d=o.getImageData(0,0,W,H).data,pts=[],gap=W<700?5:(fs<170?4:6);
+    WM={l:W,r:0,t:H,b:0};
+    for(var y=0;y<H;y+=gap)for(var x=0;x<W;x+=gap)if(d[(y*W+x)*4+3]>128){pts.push([x,y]);if(x<WM.l)WM.l=x;if(x>WM.r)WM.r=x;if(y<WM.t)WM.t=y;if(y>WM.b)WM.b=y}
     return pts;
   }
   var palette=['#1f6bff','#5aa2ff','#cfe2ff','#ffffff','#3d82ff','#ff9a3d'];
@@ -1629,6 +1660,35 @@
     }
     cx.globalAlpha=1;
   }
+  /* ---------- MIND MAP ---------- */
+  var mmNodes=[].slice.call(document.querySelectorAll('#mindmap .mm-node')),mmSvg=document.getElementById('mmLines'),mmPaths=[],mmDots=[];
+  function layoutMindmap(){
+    var box=cv.getBoundingClientRect(),ns='http://www.w3.org/2000/svg';
+    mmSvg.setAttribute('viewBox','0 0 '+W+' '+H);mmSvg.innerHTML='';mmPaths=[];mmDots=[];
+    mmNodes.forEach(function(n){
+      n.style.visibility='hidden';n.style.opacity=0;
+      var r=n.getBoundingClientRect(),tx=r.left-box.left+r.width/2,ty=r.top-box.top+r.height/2;
+      var sx=clamp(tx,WM.l,WM.r),sy=clamp(ty,WM.t,WM.b);
+      /* end on the node edge facing the wordmark */
+      var ex=tx,ey=ty;
+      if(Math.abs(tx-sx)>Math.abs(ty-sy)){ex=tx+(tx<sx?r.width/2:-r.width/2);}else{ey=ty+(ty<sy?r.height/2:-r.height/2);}
+      var horiz=Math.abs(ex-sx)>Math.abs(ey-sy),d=horiz?
+        'M'+sx+','+sy+' C'+(sx+(ex-sx)*.55)+','+sy+' '+(sx+(ex-sx)*.45)+','+ey+' '+ex+','+ey:
+        'M'+sx+','+sy+' C'+sx+','+(sy+(ey-sy)*.55)+' '+ex+','+(sy+(ey-sy)*.45)+' '+ex+','+ey;
+      var p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('pathLength','1');mmSvg.appendChild(p);mmPaths.push(p);
+      var c=document.createElementNS(ns,'circle');c.setAttribute('cx',ex);c.setAttribute('cy',ey);c.setAttribute('r',3.5);mmSvg.appendChild(c);mmDots.push(c);
+    });
+  }
+  function mindmap(p){
+    var m=RM?1:seg(p,.42,.82),n=mmNodes.length;
+    for(var i=0;i<n;i++){
+      var a=i/n*.45,k=seg(m,a,a+.55);
+      mmPaths[i].style.strokeDashoffset=1-k;
+      var v=seg(k,.55,1);mmDots[i].style.opacity=v;
+      mmNodes[i].style.opacity=v;mmNodes[i].style.visibility=v>0.05?'visible':'hidden';
+    }
+  }
+
   cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
   cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-1e4});
 
@@ -1674,12 +1734,12 @@
     heroP=RM?1:prog(scenes.hero);
     heroCopy.style.opacity=1-seg(heroP,0,.3);heroCopy.style.transform='translateY('+(-seg(heroP,0,.3)*60)+'px)';
     heroAfter.style.opacity=seg(heroP,.55,.75);cue.style.opacity=1-seg(heroP,0,.1);
-    drawParticles();
+    drawParticles();mindmap(heroP);
     fleet(prog(scenes.fleet));
     if(!RM)gallery(prog(scenes.gallery))
     requestAnimationFrame(frame);
   }
-  function resize(){vh=innerHeight;initParticles()}
+  function resize(){vh=innerHeight;initParticles();layoutMindmap()}
   addEventListener('resize',function(){clearTimeout(resize.t);resize.t=setTimeout(resize,150)});
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){resize();requestAnimationFrame(frame)});
 })();
