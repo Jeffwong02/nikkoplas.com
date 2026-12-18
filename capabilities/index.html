@@ -125,6 +125,7 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <link rel="stylesheet" href="/story.css">
 </head>
 <body>
 
@@ -161,6 +162,56 @@
         <h1>One-Stop Manufacturing<br>Moulding to Sub-Assembly</h1>
         <p>ISO 9001:2015 &amp; ISO 14001:2015 certified. 38+ years. 26 machines. Moulding, secondary process, and sub-assembly under one roof.</p>
     </div>
+
+<div id="story">
+<div class="progress" aria-hidden="true"></div>
+<!-- 6 FLEET: horizontal track -->
+<section id="story-fleet" class="scene" data-scene="fleet" aria-label="Machine fleet">
+  <div class="pin">
+    <div class="track" id="track">
+      <div class="panel intro">
+        <span class="eyebrow">The fleet</span>
+        <h2 class="display">26 machines.<br>Three tiers.</h2>
+        <p>Every part runs on the most efficient machine for its size and geometry, from small precision parts to large enclosures.</p>
+      </div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">50<em>–</em>100<em>T</em></div>
+          <h3>Precision micro moulding</h3>
+          <p>For small, tight-tolerance parts such as connector housings, clips and fine detail components.</p>
+          <div class="units" data-units="5"></div><div class="units-label">5 UNITS</div>
+        </div>
+        <figure><img src="/precision-plastic-molded-parts2.webp" alt="Precision plastic moulded parts" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">120<em>–</em>250<em>T</em></div>
+          <h3>Mid-range industrial</h3>
+          <p>The core of the floor, used for housings, covers and assemblies for electronics and appliance brands.</p>
+          <div class="units" data-units="11"></div><div class="units-label">11 UNITS</div>
+        </div>
+        <figure><img src="/precision-base-housing-cover.jpg" alt="Precision base housing cover" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">260<em>–</em>450<em>T</em></div>
+          <h3>Large format capacity</h3>
+          <p>For large enclosures and structural parts that need high clamping force and big shot volumes.</p>
+          <div class="units" data-units="10"></div><div class="units-label">10 UNITS</div>
+        </div>
+        <figure><img src="/factory-floor.webp" alt="Injection moulding factory floor" loading="lazy"></figure>
+      </div></div>
+      <div class="panel resins">
+        <span class="eyebrow">Resins we mould</span>
+        <h2 class="display">Commodity to engineering grade.</h2>
+        <div class="chips"><span>PS</span><span>ABS</span><span>PC</span><span>PC/ABS</span><span>PP</span><span>PE</span><span>PA6</span><span>PA66</span><span>+ on request</span></div>
+        <p style="margin-top:26px"><a href="/machinery/" style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;color:var(--blue-hi)">SEE THE FULL MACHINE LIST &rarr;</a></p>
+      </div>
+    </div>
+    <div class="fleet-bar"><i id="fleetBar"></i></div>
+  </div>
+</section>
+</div>
 
     <section style="background: white;">
         <div class="section-header reveal">
@@ -264,5 +315,6 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RDDKHMQFDB');</script>
   <script src="/site.js" defer></script>
   <script src="/chatbot.js" defer></script>
+<script src="/story.js" defer></script>
 </body>
 </html>

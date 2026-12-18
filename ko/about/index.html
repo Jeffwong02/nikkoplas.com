@@ -125,6 +125,7 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <link rel="stylesheet" href="/story.css">
 </head>
 <body>
 
@@ -161,6 +162,61 @@
         <h1>Industri Nikkoplas<br>Sdn. Bhd. 소개</h1>
         <p>말레이시아 조호르바루의 정밀 플라스틱 사출성형 제조업체 — 1988년 설립.</p>
     </div>
+
+<div id="story">
+<div class="progress" aria-hidden="true"></div>
+<!-- 1 HERO: pellets assemble into the wordmark -->
+<section id="hero" class="scene" data-scene="hero" aria-label="소개">
+  <div class="pin">
+    <div class="hero-glow"></div>
+    <canvas id="pellets" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="display" role="presentation"><span>플라스틱 부품을</span><span>정밀하게 성형합니다.</span></p>
+      <p>조호르바루에서 38년 이상 플라스틱 사출 성형과 후가공을 수탁해 왔습니다. 고객의 도면에 맞춰 맞춤 부품을 생산합니다. <a href="/ko/#contact" style="pointer-events:auto;color:#cfe2ff">견적 요청하기</a>.</p>
+    </div>
+    <div class="hero-after"><p>Industri Nikkoplas &middot; 조호르바루 &middot; 1988년 설립</p></div>
+    <nav class="mindmap" id="mindmap" aria-label="LABEL">
+      <svg class="mm-lines" id="mmLines" aria-hidden="true"></svg>
+      <a class="mm-node" href="/ko/machinery/" style="--x:13%;--y:24%"><span class="k">01 &middot; 설비</span><strong>사출기 26대</strong><span class="d">50&ndash;450T 세 가지 등급, PS부터 나일론까지</span></a>
+      <a class="mm-node" href="/ko/secondary-processes/" style="--x:12%;--y:50%"><span class="k">02 &middot; 후가공</span><strong>7가지 가공</strong><span class="d">도장, 인쇄, 핫스탬핑, 용착을 사내에서</span></a>
+      <a class="mm-node" href="/ko/portfolio/" style="--x:14%;--y:76%"><span class="k">03 &middot; 포트폴리오</span><strong>조호르바루 제조</strong><span class="d">당사가 생산한 부품</span></a>
+      <a class="mm-node" href="/ko/certifications/" style="--x:87%;--y:24%"><span class="k">04 &middot; 인증</span><strong>ISO 9001 및 14001</strong><span class="d">품질 및 환경 경영</span></a>
+      <a class="mm-node" href="/ko/capabilities/" style="--x:88%;--y:50%"><span class="k">05 &middot; 제조 역량</span><strong>제조 품목</strong><span class="d">전자, 통신, 엔지니어링 부품</span></a>
+      <a class="mm-node" href="/ko/#faq" style="--x:86%;--y:76%"><span class="k">06 &middot; 자주 묻는 질문</span><strong>자주 묻는 질문</strong><span class="d">MOQ, 납기, 견적 절차</span></a>
+      <a class="mm-node quote" href="/ko/#contact" style="--x:50%;--y:80%"><span class="k">07 &middot; 문의하기</span><strong>견적 요청</strong></a>
+    </nav>
+    <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
+  </div>
+</section>
+
+<!-- 8 GALLERY parallax -->
+<section id="gallery" class="scene" data-scene="gallery" aria-label="작업 사례">
+  <div class="pin">
+    <div class="cols">
+      <div class="col" data-speed="-0.35">
+        <img src="/precision-plastic-molded-parts.jpeg" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly2.jpg" alt="" loading="lazy">
+        <img src="/factory-floor.webp" alt="" loading="lazy">
+      </div>
+      <div class="col" data-speed="0.25">
+        <img src="/precision-base-housing-cover.jpg" alt="" loading="lazy">
+        <img src="/mini-steamer-product-line.jpeg" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly3.jpg" alt="" loading="lazy">
+      </div>
+      <div class="col" data-speed="-0.5">
+        <img src="/precision-plastic-molded-parts2.webp" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly1.jpg" alt="" loading="lazy">
+        <img src="/factory-overview.jpg" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="gallery-title">
+      <span class="eyebrow">포트폴리오</span>
+      <h2 class="display">조호르바루에서<br>만듭니다.</h2>
+      <a href="/ko/portfolio/">포트폴리오 보기 &rarr;</a>
+    </div>
+  </div>
+</section>
+</div>
 
     <section class="stats-section">
         <div class="stats-grid">
@@ -258,5 +314,6 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RDDKHMQFDB');</script>
   <script src="/site.js" defer></script>
   <script src="/chatbot.js" defer></script>
+<script src="/story.js" defer></script>
 </body>
 </html>

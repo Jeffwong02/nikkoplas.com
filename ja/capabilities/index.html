@@ -125,6 +125,7 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <link rel="stylesheet" href="/story.css">
 </head>
 <body>
 
@@ -161,6 +162,56 @@
         <h1>ワンストップ製造<br>成形から組立まで</h1>
         <p>ISO 9001:2015及びISO 14001:2015認証取得。38年以上の実績。26台の成形機。成形、二次加工、組立を一つの施設で完結します。</p>
     </div>
+
+<div id="story">
+<div class="progress" aria-hidden="true"></div>
+<!-- 6 FLEET: horizontal track -->
+<section id="story-fleet" class="scene" data-scene="fleet" aria-label="成形機">
+  <div class="pin">
+    <div class="track" id="track">
+      <div class="panel intro">
+        <span class="eyebrow">設備</span>
+        <h2 class="display">成形機26台。<br>3つのクラス。</h2>
+        <p>小型精密部品から大型筐体まで、部品のサイズと形状に最も効率的な成形機で生産します。</p>
+      </div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">50<em>–</em>100<em>T</em></div>
+          <h3>精密小型成形</h3>
+          <p>コネクターハウジング、クリップ、精細部品など、公差の厳しい小型部品向け。</p>
+          <div class="units" data-units="5"></div><div class="units-label">5台</div>
+        </div>
+        <figure><img src="/precision-plastic-molded-parts2.webp" alt="精密プラスチック成形部品" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">120<em>–</em>250<em>T</em></div>
+          <h3>中型工業部品</h3>
+          <p>工場の中核。電子機器・家電ブランド向けのハウジング、カバー、組立品を生産します。</p>
+          <div class="units" data-units="11"></div><div class="units-label">11台</div>
+        </div>
+        <figure><img src="/precision-base-housing-cover.jpg" alt="精密ベースハウジングカバー" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">260<em>–</em>450<em>T</em></div>
+          <h3>大型部品対応</h3>
+          <p>高い型締力と大きなショット容量が必要な大型筐体や構造部品向け。</p>
+          <div class="units" data-units="10"></div><div class="units-label">10台</div>
+        </div>
+        <figure><img src="/factory-floor.webp" alt="射出成形工場のフロア" loading="lazy"></figure>
+      </div></div>
+      <div class="panel resins">
+        <span class="eyebrow">対応樹脂</span>
+        <h2 class="display">汎用樹脂からエンプラまで。</h2>
+        <div class="chips"><span>PS</span><span>ABS</span><span>PC</span><span>PC/ABS</span><span>PP</span><span>PE</span><span>PA6</span><span>PA66</span><span>+ ご相談ください</span></div>
+        <p style="margin-top:26px"><a href="/ja/machinery/" style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;color:var(--blue-hi)">成形機一覧を見る &rarr;</a></p>
+      </div>
+    </div>
+    <div class="fleet-bar"><i id="fleetBar"></i></div>
+  </div>
+</section>
+</div>
 
     <section style="background: white;">
         <div class="section-header reveal">
@@ -263,5 +314,6 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RDDKHMQFDB');</script>
   <script src="/site.js" defer></script>
   <script src="/chatbot.js" defer></script>
+<script src="/story.js" defer></script>
 </body>
 </html>
