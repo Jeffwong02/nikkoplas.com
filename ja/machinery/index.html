@@ -167,6 +167,7 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <link rel="stylesheet" href="/machinery-3d.css">
 </head>
 <body>
 
@@ -278,6 +279,27 @@
         </div>
     </section>
 
+    <!-- 3D FLOOR LAYOUT: machines coloured by estimated monthly usage (data in /machinery-3d.js) -->
+    <section class="m3d" aria-labelledby="m3d-heading">
+        <div class="section-header reveal">
+            <span class="section-label">3D 工場レイアウト</span>
+            <h2 id="m3d-heading">26 台の成形機と稼働状況</h2>
+            <p style="color:var(--text-muted);max-width:680px;margin:14px auto 0;font-size:0.95rem;">各成形機は型締力に応じた縮尺で表示し、月間推定稼働率で色分けしています。回転、クラス別の絞り込み、成形機の選択で詳細をご覧ください。</p>
+        </div>
+        <div class="m3d-wrap">
+            <div class="m3d-stage" id="m3dStage">
+                <canvas id="m3dCanvas" role="img" aria-label="射出成形機 26 台の 3D レイアウト"></canvas>
+                <div class="m3d-labels" id="m3dLabels" aria-hidden="true"></div>
+                <div class="m3d-tip" id="m3dTip" hidden></div>
+                <div class="m3d-filters" id="m3dFilters"></div>
+                <p class="m3d-hint" id="m3dHint"></p>
+            </div>
+            <aside class="m3d-panel" id="m3dPanel" aria-live="polite"></aside>
+        </div>
+        <div class="m3d-bars" id="m3dBars"></div>
+        <p class="m3d-note" id="m3dNote"></p>
+    </section>
+
     <!-- Machine Tonnage Specification Sheet (downloadable) -->
     <section class="spec-section">
         <div class="spec-download-wrap">
@@ -383,5 +405,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RDDKHMQFDB');</script>
   <script src="/site.js" defer></script>
   <script src="/chatbot.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="/machinery-3d.js"></script>
 </body>
 </html>
