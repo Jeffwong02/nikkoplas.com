@@ -124,6 +124,7 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <link rel="stylesheet" href="/story.css">
 </head>
 <body>
 
@@ -139,7 +140,6 @@
             <li><a href="/zh/secondary-processes/">二次加工</a></li>
             <li><a href="/zh/machinery/">機械設備</a></li>
             <li><a href="/zh/portfolio/">產品實績</a></li>
-            <li><a href="/builder/">3D 零件模擬</a></li>
             <li><a href="/zh/#faq">常見問題</a></li>
             <li><a href="/zh/#contact" class="cta-btn">聯絡我們</a></li>
             <li class="lang-menu"><details>
@@ -160,6 +160,56 @@
         <h1>關於 Industri Nikkoplas<br>Sdn. Bhd.</h1>
         <p>馬來西亞新山精密塑膠射出成型製造商 — 成立於1988年。</p>
     </div>
+
+<div id="story">
+<div class="progress" aria-hidden="true"></div>
+<!-- 1 HERO: pellets assemble into the wordmark -->
+<section id="hero" class="scene" data-scene="hero" aria-label="簡介">
+  <div class="pin">
+    <div class="hero-glow"></div>
+    <canvas id="pellets" aria-hidden="true"></canvas>
+    <div class="hero-after"><p>Industri Nikkoplas &middot; 新山 &middot; 創立於1988年</p></div>
+    <nav class="mindmap" id="mindmap" aria-label="LABEL">
+      <svg class="mm-lines" id="mmLines" aria-hidden="true"></svg>
+      <a class="mm-node" href="/zh/machinery/" style="--x:13%;--y:24%"><span class="k">01 &middot; 機台</span><strong>26 台射出機</strong><span class="d">50&ndash;450T,三個級別,PS 到尼龍</span></a>
+      <a class="mm-node" href="/zh/secondary-processes/" style="--x:12%;--y:50%"><span class="k">02 &middot; 二次加工</span><strong>七種加工</strong><span class="d">噴漆、印刷、燙金與熔接,全部廠內完成</span></a>
+      <a class="mm-node" href="/zh/portfolio/" style="--x:14%;--y:76%"><span class="k">03 &middot; 作品集</span><strong>新山製造</strong><span class="d">我們生產的塑膠零件</span></a>
+      <a class="mm-node" href="/zh/certifications/" style="--x:87%;--y:24%"><span class="k">04 &middot; 認證</span><strong>ISO 9001 與 14001</strong><span class="d">品質與環境管理系統</span></a>
+      <a class="mm-node" href="/zh/capabilities/" style="--x:88%;--y:50%"><span class="k">05 &middot; 能力</span><strong>我們製造什麼</strong><span class="d">電子、電信與工程塑膠零件</span></a>
+      <a class="mm-node" href="/zh/#faq" style="--x:86%;--y:76%"><span class="k">06 &middot; 常見問題</span><strong>常見問題</strong><span class="d">MOQ、交期與報價流程</span></a>
+      <a class="mm-node quote" href="/zh/#contact" style="--x:50%;--y:80%"><span class="k">07 &middot; 聯絡我們</span><strong>索取報價</strong></a>
+    </nav>
+  </div>
+</section>
+
+<!-- 8 GALLERY parallax -->
+<section id="gallery" class="scene" data-scene="gallery" aria-label="作品">
+  <div class="pin">
+    <div class="cols">
+      <div class="col" data-speed="-0.35">
+        <img src="/precision-plastic-molded-parts.jpeg" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly2.jpg" alt="" loading="lazy">
+        <img src="/factory-floor.webp" alt="" loading="lazy">
+      </div>
+      <div class="col" data-speed="0.25">
+        <img src="/precision-base-housing-cover.jpg" alt="" loading="lazy">
+        <img src="/mini-steamer-product-line.jpeg" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly3.jpg" alt="" loading="lazy">
+      </div>
+      <div class="col" data-speed="-0.5">
+        <img src="/precision-plastic-molded-parts2.webp" alt="" loading="lazy">
+        <img src="/air-filtration-cartridge-assembly1.jpg" alt="" loading="lazy">
+        <img src="/factory-overview.jpg" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="gallery-title">
+      <span class="eyebrow">作品集</span>
+      <h2 class="display">新山<br>製造。</h2>
+      <a href="/zh/portfolio/">查看作品集 &rarr;</a>
+    </div>
+  </div>
+</section>
+</div>
 
     <section class="stats-section">
         <div class="stats-grid">
@@ -257,5 +307,6 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RDDKHMQFDB');</script>
   <script src="/site.js" defer></script>
   <script src="/chatbot.js" defer></script>
+<script src="/story.js" defer></script>
 </body>
 </html>

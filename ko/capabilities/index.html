@@ -126,6 +126,7 @@
     </style>
     <script>document.addEventListener('click',function(e){document.querySelectorAll('.lang-menu details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});</script>
     <link rel="stylesheet" href="/industrial.css">
+    <link rel="stylesheet" href="/story.css">
 </head>
 <body>
 
@@ -141,7 +142,6 @@
             <li><a href="/ko/secondary-processes/">2차 가공</a></li>
             <li><a href="/ko/machinery/">설비</a></li>
             <li><a href="/ko/portfolio/">실적</a></li>
-            <li><a href="/builder/">3D 빌더</a></li>
             <li><a href="/ko/#faq">자주 묻는 질문</a></li>
             <li><a href="/ko/#contact" class="cta-btn">문의하기</a></li>
             <li class="lang-menu"><details>
@@ -162,6 +162,56 @@
         <h1>원스톱 제조<br>성형부터 조립까지</h1>
         <p>ISO 9001:2015 및 ISO 14001:2015 인증 취득. 38년 이상의 실적. 26대의 성형기. 성형, 2차 가공, 조립을 하나의 시설에서 완결합니다.</p>
     </div>
+
+<div id="story">
+<div class="progress" aria-hidden="true"></div>
+<!-- 6 FLEET: horizontal track -->
+<section id="story-fleet" class="scene" data-scene="fleet" aria-label="사출기 설비">
+  <div class="pin">
+    <div class="track" id="track">
+      <div class="panel intro">
+        <span class="eyebrow">설비</span>
+        <h2 class="display">사출기 26대.<br>세 가지 등급.</h2>
+        <p>소형 정밀 부품부터 대형 인클로저까지, 부품의 크기와 형상에 가장 효율적인 사출기에서 생산합니다.</p>
+      </div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">50<em>–</em>100<em>T</em></div>
+          <h3>정밀 소형 성형</h3>
+          <p>커넥터 하우징, 클립, 정밀 디테일 부품 등 공차가 엄격한 소형 부품용.</p>
+          <div class="units" data-units="5"></div><div class="units-label">5대</div>
+        </div>
+        <figure><img src="/precision-plastic-molded-parts2.webp" alt="정밀 플라스틱 성형 부품" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">120<em>–</em>250<em>T</em></div>
+          <h3>중형 산업 부품</h3>
+          <p>공장의 핵심. 전자 및 가전 브랜드를 위한 하우징, 커버, 조립품을 생산합니다.</p>
+          <div class="units" data-units="11"></div><div class="units-label">11대</div>
+        </div>
+        <figure><img src="/precision-base-housing-cover.jpg" alt="정밀 베이스 하우징 커버" loading="lazy"></figure>
+      </div></div>
+      <div class="panel"><div class="tier">
+        <div>
+          <div class="ton">260<em>–</em>450<em>T</em></div>
+          <h3>대형 부품 대응</h3>
+          <p>높은 형체력과 큰 사출량이 필요한 대형 인클로저 및 구조 부품용.</p>
+          <div class="units" data-units="10"></div><div class="units-label">10대</div>
+        </div>
+        <figure><img src="/factory-floor.webp" alt="사출 성형 공장 현장" loading="lazy"></figure>
+      </div></div>
+      <div class="panel resins">
+        <span class="eyebrow">가공 가능 수지</span>
+        <h2 class="display">범용 수지부터 엔지니어링 등급까지.</h2>
+        <div class="chips"><span>PS</span><span>ABS</span><span>PC</span><span>PC/ABS</span><span>PP</span><span>PE</span><span>PA6</span><span>PA66</span><span>+ 문의 가능</span></div>
+        <p style="margin-top:26px"><a href="/ko/machinery/" style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;color:var(--blue-hi)">전체 설비 목록 보기 &rarr;</a></p>
+      </div>
+    </div>
+    <div class="fleet-bar"><i id="fleetBar"></i></div>
+  </div>
+</section>
+</div>
 
     <section style="background: white;">
         <div class="section-header reveal">
@@ -264,5 +314,6 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RDDKHMQFDB');</script>
   <script src="/site.js" defer></script>
   <script src="/chatbot.js" defer></script>
+<script src="/story.js" defer></script>
 </body>
 </html>
