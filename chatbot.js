@@ -43,7 +43,7 @@
       id: 'prototype',
       q: 'Can you provide a 3D printed prototype or sample?',
       keywords: ['3d print', '3d printing', '3d printed', 'prototype', 'prototyping', 'sample'],
-      a: 'Yes. If needed, we can provide a 3D printed prototype or sample for your reference, so you can check shape, size and fit before tooling starts. A 3D print is a reference only: its surface finish and strength differ from the final injection moulded part. Send us your 3D drawing (STEP / IGS) and let us know you would like one.',
+      a: 'Yes. If needed, we can provide a 3D printed prototype or sample for your reference, so you can check shape, size and fit before tooling starts. A 3D print is a reference only: its surface finish and strength differ from the final injection moulded part. The sample is chargeable if the project does not proceed to tooling or production. Send us your 3D drawing (STEP / IGS) and let us know you would like one.',
       link: { href: '/capabilities/#3d-printed-samples', text: 'See prototypes & samples' }
     },
     {
@@ -141,7 +141,7 @@
       id: 'prototype',
       q: '可以提供 3D 列印的原型或樣品嗎?',
       keywords: ['3d列印', '3d 列印', '3d打印', '3d 打印', '原型', '樣品', '打樣', 'prototype', 'sample'],
-      a: '可以。如有需要,我們可提供 3D 列印原型(prototype)或樣品供您參考,讓您在開模前先確認外形、尺寸與裝配。3D 列印件僅供參考,其表面質感與強度與最終射出成型零件有所不同。請提供 3D 圖檔(STEP / IGS),並告知我們您需要樣品。',
+      a: '可以。如有需要,我們可提供 3D 列印原型(prototype)或樣品供您參考,讓您在開模前先確認外形、尺寸與裝配。3D 列印件僅供參考,其表面質感與強度與最終射出成型零件有所不同。若專案後續未進行開模或量產,樣品將另行收費。請提供 3D 圖檔(STEP / IGS),並告知我們您需要樣品。',
       link: { href: '/zh/capabilities/#3d-printed-samples', text: '查看原型與樣品說明' }
     },
     {
